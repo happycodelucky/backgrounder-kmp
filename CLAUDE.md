@@ -334,13 +334,16 @@ Gradle resolves the right per-target klib automatically. No extra setup needed o
 
 ### Release pipeline
 
-Releases are triggered via `workflow_dispatch` on `.github/workflows/release.yml`:
+Releases are **changeset-driven** (`.changeset/README.md`, `.github/PUBLISHING.md`):
 
-1. The runner picks `bumpType` (patch / minor / major). The version is computed from the latest GitHub Release — the chosen component is incremented and everything below it resets to zero. Runners never type a version number. An optional `versionSuffix` adds a SemVer pre-release identifier.
-2. `dryRun=true` (the default) runs `publishToMavenCentral`: uploads to Central Portal staging only — the deployment sits in "validated" state. Review it at https://central.sonatype.com/ and click Publish (or Drop). Nothing is tagged and no XCFramework is published. This is safe to run frequently.
-3. `dryRun=false` runs `publishAndReleaseToMavenCentral` (irreversible) **then** the SPM steps: `:backgrounder:kmmBridgePublish` builds + uploads `Backgrounder.xcframework.zip` to the `vX.Y.Z` GitHub Release and regenerates `Package.swift`; the workflow rewrites the asset URL to the public form, commits `Package.swift` to `main`, and force-moves the tag onto that commit.
+1. Every PR changing a file in release scope (`.changeset/config.toml`) adds a changeset via `mise run changeset` (or is labelled `no-changeset` when nothing reaches consumers).
+2. Merges to `main` maintain one rolling **Release vX.Y.Z** PR (`release/next`) via `.github/workflows/release-pr.yml`, which bumps `version=` in `gradle.properties`, updates `x-release-version`-marked snippets (e.g. `README.md`), inserts the release section into `docs/changelog.md`, and deletes consumed changesets. Never edit `version=` in `gradle.properties` by hand.
+3. Merging the Release PR triggers `.github/workflows/release.yml`, which publishes `:backgrounder`, `:background-monitor`, and `:backgrounder-gradle-plugin` to Maven Central (each jar/AAR bundled with `llms.txt` + `llms-full.txt` under `META-INF/com.happycodelucky.backgrounder/<artifactId>/`), runs `:backgrounder:kmmBridgePublish` to upload `Backgrounder.xcframework.zip` to the `vX.Y.Z` GitHub Release (tagging a detached release commit carrying the remote-binary `Package.swift`), and deploys the docs site.
+4. Manual `workflow_dispatch` on `.github/workflows/release.yml` (or `mise run publish:maven`) supports `dryRun=true` Central staging uploads, pre-releases (`X.Y.Z-rc.1`), and retries.
 
-The `automaticRelease = false` flag in `backgrounder/build.gradle.kts` is what makes dry-run behaviour correct. Do not flip it without reading the comment there.
+The `automaticRelease = false` flag in `mavenPublishing { }` is what makes dry-run behaviour correct. Do not flip it without reading the comment there.
+
+**Public-API stability:** Every module tracks its public surface under `<module>/api/` via KGP's `abiValidation`. `mise run check` runs `checkKotlinAbi` and fails on unintended changes; after an intentional public-API change, run `mise run api:dump` and commit the `api/` diff.
 
 **Secrets:** the four `MAVEN_CENTRAL_*` secrets live on the `continuous-deployment` GitHub environment, not the repository scope. The `release.yml` job binds to it via `environment: continuous-deployment`.
 
@@ -397,11 +400,12 @@ When starting any task:
 3. Need platform-specific behavior? Walk Section 5 in order. Don't skip to `expect`/`actual`.
 4. Considering a hand-written replacement? Section 6 process. Default answer is "use the library."
 5. Adding a public API consumed from Swift? Apply Section 8 rules at design time, not after.
-6. Done means: `./gradlew check` passes and `./gradlew :backgrounder:linkDebugFrameworkIosArm64` builds clean.
-7. Opting into experimental APIs? One-line comment explaining what's experimental and the rollback path.
-8. Wasm gap? `// TODO(wasm)` and ship Tier 1.
-9. **Stuck for more than a few minutes?** Grep [`.claude/lessons/LESSONS.md`](.claude/lessons/LESSONS.md) — we may have hit it before.
-10. **Learned something worth remembering?** Add an entry to [`.claude/lessons/LESSONS.md`](.claude/lessons/LESSONS.md) the moment you learn it — bugs hit, design decisions made, "never do this again" rules, or how you got unstuck. Terse: 1–3 lines. The file's own "How to add an entry" section has the format.
+6. Done means: `mise run check` passes (ktlint + ABI check + all tests + `compileKotlinMetadata`) and `mise run framework` (`./gradlew :backgrounder:linkDebugFrameworkIosArm64`) builds clean. If you changed public API intentionally, run `mise run api:dump` and commit the `api/` diff. If your change reaches consumers, add a changeset (`mise run changeset`).
+7. Opening a PR or issue via `gh`: build the body from `.github/PULL_REQUEST_TEMPLATE.md` or `.github/ISSUE_TEMPLATE/` and pass `--body-file`; open agent-authored PRs as `--draft`.
+8. Opting into experimental APIs? One-line comment explaining what's experimental and the rollback path.
+9. Wasm gap? `// TODO(wasm)` and ship Tier 1.
+10. **Stuck for more than a few minutes?** Grep [`.claude/lessons/LESSONS.md`](.claude/lessons/LESSONS.md) — we may have hit it before.
+11. **Learned something worth remembering?** Add an entry to [`.claude/lessons/LESSONS.md`](.claude/lessons/LESSONS.md) the moment you learn it — bugs hit, design decisions made, "never do this again" rules, or how you got unstuck. Terse: 1–3 lines. The file's own "How to add an entry" section has the format.
 
 ---
 

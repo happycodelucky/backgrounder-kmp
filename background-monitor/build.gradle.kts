@@ -23,6 +23,7 @@
  */
 
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import org.jetbrains.kotlin.gradle.dsl.abi.ExperimentalAbiValidation
 
 plugins {
     alias(libs.plugins.kotlin.multiplatform)
@@ -39,6 +40,7 @@ plugins {
     alias(libs.plugins.maven.publish)
     // Dokka v2: aggregated by the root `copyDokkaToDocs` into docs/api/.
     alias(libs.plugins.dokka)
+    id("backgrounder.llms-txt")
 }
 
 // CLAUDE.md §2: the bytecode level is a consumer contract. One catalog key pins
@@ -87,6 +89,10 @@ kotlin {
         languageVersion.set(org.jetbrains.kotlin.gradle.dsl.KotlinVersion.KOTLIN_2_4)
         apiVersion.set(org.jetbrains.kotlin.gradle.dsl.KotlinVersion.KOTLIN_2_4)
     }
+
+    // Track the public API/ABI across all targets in background-monitor/api/.
+    @OptIn(ExperimentalAbiValidation::class)
+    abiValidation { }
 
     sourceSets {
         commonMain.dependencies {

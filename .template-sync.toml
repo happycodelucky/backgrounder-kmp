@@ -1,0 +1,139 @@
+# Template sync state — maintained with the paul-template-sync skill.
+#
+# last_synced is the template commit this repo has been reconciled against: every template
+# change up to it was adopted, adapted, or deliberately skipped (see [[decision]] / [[ignore]]).
+# Advance it only with `template_sync.py record`, in the same PR that lands the sync.
+
+[template]
+repo = "https://github.com/happycodelucky/kmp-template"
+branch = "main"
+last_synced = "bf9d84ff22b163202d8de7746be8cd87de84f73a"
+last_synced_date = "2026-12-12"
+
+# Render map: how template paths and text read in this repo. Backgrounder
+# predates kmp-template and ships three modules (:backgrounder,
+# :background-monitor, :backgrounder-gradle-plugin) with shipped framework
+# name `Backgrounder`.
+[render]
+name = "backgrounder"
+display_name = "Backgrounder"
+framework = "Backgrounder"
+group = "com.happycodelucky"
+org = "happycodelucky"
+repo_name = "backgrounder-kmp"
+
+[[render.replace]]
+from = "github.com/happycodelucky/__PROJECT_NAME__"
+to = "github.com/happycodelucky/backgrounder-kmp"
+
+[[render.replace]]
+from = "__PROJECT_NAME__"
+to = "backgrounder"
+
+[[render.replace]]
+from = "__DISPLAY_NAME__"
+to = "Backgrounder"
+
+[[render.replace]]
+from = "__FRAMEWORK__"
+to = "Backgrounder"
+
+[[render.replace]]
+from = "LIBRARY_VERSION"
+to = "BACKGROUNDER_VERSION"
+
+[[render.replace]]
+from = "com.happycodelucky.src"
+to = "com.happycodelucky.backgrounder"
+
+[[render.replace]]
+from = ":src"
+to = ":backgrounder"
+
+[[render.replace]]
+from = "assembleSrcXCFramework"
+to = "assembleBackgrounderXCFramework"
+
+[[render.replace]]
+from = "if-no-files-found: warn"
+to = "if-no-files-found: error"
+
+[[render.path]]
+from = "^src/"
+to = "backgrounder/"
+
+[[render.path]]
+from = "/com/happycodelucky/src(/|$)"
+to = "/com/happycodelucky/backgrounder\\1"
+
+# Standing decisions: template paths this repo deliberately does not carry.
+[[ignore]]
+path = "TEMPLATE.md"
+reason = "Template scaffolding, removed at render."
+
+[[ignore]]
+path = "scripts/init.sh"
+reason = "Template scaffolding, removed at render."
+
+[[ignore]]
+path = "scripts/template-manifest.txt"
+reason = "Template scaffolding, removed at render."
+
+[[ignore]]
+path = "apps/"
+reason = "Backgrounder predates kmp-template and does not carry in-repo sample apps."
+
+[[ignore]]
+path = "src-testing/"
+reason = "Backgrounder ships :background-monitor and :backgrounder-gradle-plugin rather than a :*-testing module."
+
+[[ignore]]
+path = "config/detekt/"
+reason = "detekt is deferred until 2.x ships stable per CLAUDE.md §3."
+
+# Per-change decisions (full template adoption from pre-template repo through bf9d84f).
+
+[[decision]]
+change = "bf9d84f — full template adoption: changeset-driven releases (.changeset/, scripts/changeset.py, scripts/release.sh, changeset.yml, release-pr.yml, release.yml, gradle.properties version=0.13.0)"
+status = "adopted"
+reason = "Migrated Backgrounder from manual bumpType release.yml to changesets + rolling Release PR, seeded gradle.properties at 0.13.0, added x-release-version markers in README.md and changeset insertion marker in docs/changelog.md."
+
+[[decision]]
+change = "bf9d84f — llms.txt + llms-full.txt in docs site and published artifacts"
+status = "adopted"
+reason = "Enabled mkdocs-llmstxt plugin in mkdocs.yml, added docs/reference.md + main.py api_reference(), and added gradle/plugins/ backgrounder.llms-txt convention plugin + scripts/check-llms.sh across :backgrounder, :background-monitor, and :backgrounder-gradle-plugin."
+
+[[decision]]
+change = "bf9d84f — KGP abiValidation (api/ dumps)"
+status = "adopted"
+reason = "Enabled ExperimentalAbiValidation abiValidation {} in :backgrounder, :background-monitor, and :backgrounder-gradle-plugin with committed api/ dumps and mise api:check / api:dump tasks."
+
+[[decision]]
+change = "bf9d84f — CI and docs security updates (mise-action@v5, setup-gradle@v6 basic cache, docs/requirements.txt, two-leg CI)"
+status = "adopted"
+reason = "Updated mise-action to v5, setup-gradle to v6 with cache-provider: basic, docs/requirements.txt to mkdocs-material 9.8.2 / pymdown-extensions 13.1.2 / mkdocs-llmstxt 0.5.1, and split ci.yml into fast + apple legs with llms:check."
+
+[[decision]]
+change = "bf9d84f — .github/dependabot.yml replacing renovate.json5"
+status = "adapted"
+reason = "Replaced renovate.json5 with weekly Dependabot config (gradle, github-actions, pip; ignoring org.jetbrains.kotlin*) to match sibling KMP repos without duplicate bots."
+
+[[decision]]
+change = "bf9d84f — PR & issue templates and CONTRIBUTING.md"
+status = "adapted"
+reason = "Added .github/PULL_REQUEST_TEMPLATE.md and .github/ISSUE_TEMPLATE/* tailored to Backgrounder's CLAUDE.md rules (no CancellationException in @Throws, no detekt yet, three modules)."
+
+[[decision]]
+change = "kmp-template — <Name>Kit framework naming convention"
+status = "skipped"
+reason = "Backgrounder already shipped Backgrounder.xcframework through v0.13.0; renaming to BackgrounderKit would break Swift consumers. BackgroundTaskManager was already renamed to avoid module collision."
+
+[[decision]]
+change = "kmp-template — full kmp-library / publish convention plugin extraction"
+status = "skipped"
+reason = "Kept existing per-module KMP/publishing build scripts intact and extracted only backgrounder.llms-txt into gradle/plugins to avoid unnecessary churn across the three distinct modules."
+
+[[decision]]
+change = "bf9d84f — Gradle 9.9.4, Dokka 2.3.1, ktlint 15.0.1/2.0.0, Kermit 2.2.1 toolchain/library bumps"
+status = "deferred"
+reason = "Toolchain and dependency version bumps stay in a dedicated paul-update-repo pass."

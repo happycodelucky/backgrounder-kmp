@@ -1,0 +1,37 @@
+# Automated dependency update PRs (weekly, Monday morning).
+#
+# Dependabot handles the ongoing drift watch for Gradle, GitHub Actions, and
+# the MkDocs toolchain. Kotlin is ignored because it is a SKIE-paired manual
+# bump (CLAUDE.md §2, §8). Replaces renovate.json5 to match the rest of the
+# org's KMP libraries.
+version: 2
+updates:
+  - package-ecosystem: gradle
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 10
+    labels:
+      - dependencies
+    ignore:
+      # Kotlin + kotlin-serialization move in lockstep with SKIE (CLAUDE.md §2, §8).
+      - dependency-name: "org.jetbrains.kotlin*"
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    labels:
+      - dependencies
+
+  - package-ecosystem: pip
+    directory: /docs
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    labels:
+      - dependencies

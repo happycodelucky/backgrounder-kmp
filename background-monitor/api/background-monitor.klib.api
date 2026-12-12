@@ -1,0 +1,32 @@
+// Klib ABI Dump
+// Targets: [iosArm64, iosSimulatorArm64, macosArm64]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <com.happycodelucky.backgrounder:background-monitor>
+abstract interface com.happycodelucky.backgrounder.monitor/Monitor { // com.happycodelucky.backgrounder.monitor/Monitor|null[0]
+    abstract suspend fun onEvent(com.happycodelucky.backgrounder/MonitorEvent) // com.happycodelucky.backgrounder.monitor/Monitor.onEvent|onEvent(com.happycodelucky.backgrounder.MonitorEvent){}[0]
+}
+
+final class com.happycodelucky.backgrounder.monitor/AttachedMonitor { // com.happycodelucky.backgrounder.monitor/AttachedMonitor|null[0]
+    final val isActive // com.happycodelucky.backgrounder.monitor/AttachedMonitor.isActive|{}isActive[0]
+        final fun <get-isActive>(): kotlin/Boolean // com.happycodelucky.backgrounder.monitor/AttachedMonitor.isActive.<get-isActive>|<get-isActive>(){}[0]
+
+    final fun detach() // com.happycodelucky.backgrounder.monitor/AttachedMonitor.detach|detach(){}[0]
+}
+
+final class com.happycodelucky.backgrounder.monitor/SnapshotPoller { // com.happycodelucky.backgrounder.monitor/SnapshotPoller|null[0]
+    constructor <init>(com.happycodelucky.backgrounder/BackgroundTaskManager, kotlin.time/Duration) // com.happycodelucky.backgrounder.monitor/SnapshotPoller.<init>|<init>(com.happycodelucky.backgrounder.BackgroundTaskManager;kotlin.time.Duration){}[0]
+
+    final val diagnostics // com.happycodelucky.backgrounder.monitor/SnapshotPoller.diagnostics|{}diagnostics[0]
+        final fun <get-diagnostics>(): kotlinx.coroutines.flow/StateFlow<com.happycodelucky.backgrounder/PlatformDiagnostics> // com.happycodelucky.backgrounder.monitor/SnapshotPoller.diagnostics.<get-diagnostics>|<get-diagnostics>(){}[0]
+    final val scheduled // com.happycodelucky.backgrounder.monitor/SnapshotPoller.scheduled|{}scheduled[0]
+        final fun <get-scheduled>(): kotlinx.coroutines.flow/StateFlow<kotlin.collections/List<com.happycodelucky.backgrounder/ScheduledTask>?> // com.happycodelucky.backgrounder.monitor/SnapshotPoller.scheduled.<get-scheduled>|<get-scheduled>(){}[0]
+
+    final fun start(kotlinx.coroutines/CoroutineScope): kotlinx.coroutines/Job // com.happycodelucky.backgrounder.monitor/SnapshotPoller.start|start(kotlinx.coroutines.CoroutineScope){}[0]
+    final fun stop() // com.happycodelucky.backgrounder.monitor/SnapshotPoller.stop|stop(){}[0]
+}
+
+final fun (com.happycodelucky.backgrounder/BackgroundTaskManager).com.happycodelucky.backgrounder.monitor/attachMonitor(kotlinx.coroutines/CoroutineScope, com.happycodelucky.backgrounder.monitor/Monitor): com.happycodelucky.backgrounder.monitor/AttachedMonitor // com.happycodelucky.backgrounder.monitor/attachMonitor|attachMonitor@com.happycodelucky.backgrounder.BackgroundTaskManager(kotlinx.coroutines.CoroutineScope;com.happycodelucky.backgrounder.monitor.Monitor){}[0]

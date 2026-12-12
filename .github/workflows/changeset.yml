@@ -1,0 +1,49 @@
+name: Changeset
+
+# Every PR that reaches consumers carries a changeset (.changeset/README.md).
+# This check validates every pending changeset and, on a PR that changes a
+# file in release scope (.changeset/config.toml), fails unless the branch adds
+# or edits one. Docs, CI, and tests are out of scope. Two more ways past the
+# requirement:
+#
+#   * the `no-changeset` label — an in-scope change no consumer gets, such as
+#     a build-only dependency bump (including Dependabot PRs that touch only
+#     build tooling).
+#   * being the release PR itself (release/next), which consumes changesets.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: changeset-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  changeset:
+    name: Changeset
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Validate changesets
+        env:
+          REQUIRE: >-
+            ${{ github.event_name == 'pull_request'
+                && !(github.head_ref == 'release/next'
+                     && github.event.pull_request.head.repo.full_name == github.repository)
+                && !contains(github.event.pull_request.labels.*.name, 'no-changeset') }}
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          set -euo pipefail
+          if [[ "$REQUIRE" == "true" ]]; then
+            python3 scripts/changeset.py check --require-since "origin/$BASE_REF"
+          else
+            python3 scripts/changeset.py check
+          fi

@@ -2,58 +2,39 @@
 
 Backgrounder ships via two independent channels from `.github/workflows/release.yml`:
 
-- **Maven Central** — Android AAR, `kotlinMultiplatform` metadata, per-target klibs. For Gradle/KMP consumers.
-- **GitHub Releases** (via KMMBridge) — the SKIE-enhanced `Backgrounder.xcframework` zip. For pure-Swift SPM consumers.
+- **Maven Central** — `:backgrounder`, `:background-monitor`, and `:backgrounder-gradle-plugin` (Android AARs, `kotlinMultiplatform` metadata, per-target klibs, JVM JARs, Gradle plugin marker). Every published jar and AAR carries `llms.txt` + `llms-full.txt` under `META-INF/com.happycodelucky.backgrounder/<artifactId>/`.
+- **GitHub Releases** (via KMMBridge) — the SKIE-enhanced `Backgrounder.xcframework` zip, attached to the `vX.Y.Z` release and referenced from the tagged `Package.swift`. For pure-Swift SPM consumers.
 
-## Maven Central
+## Changeset-driven releases
 
-**Coordinates:** `com.happycodelucky.backgrounder:backgrounder`
+Releases are driven by changesets under [`.changeset/`](../.changeset/README.md):
 
-One Gradle invocation publishes:
+1. Every PR touching a file in release scope (`.changeset/config.toml`) adds a changeset (`mise run changeset`) — or carries the `no-changeset` label when nothing reaches consumers.
+2. Merging to `main` with pending changesets triggers `.github/workflows/release-pr.yml`, which maintains one rolling **Release vX.Y.Z** PR on `release/next`. That PR bumps `version=` in `gradle.properties`, rewrites every `x-release-version`-marked snippet (e.g. `README.md`), inserts the release section into `docs/changelog.md`, and deletes consumed changesets.
+3. Merging the Release PR triggers `.github/workflows/release.yml`, which publishes all three Maven artifacts to Central Portal, publishes `Backgrounder.xcframework.zip` to the `vX.Y.Z` GitHub Release (tagging a detached release commit carrying the remote-binary `Package.swift`), and deploys the docs site.
 
-- The Android AAR.
-- The `kotlinMultiplatform` metadata module (`.module` file) that ties every target together.
-- Per-target klibs: `backgrounder-iosarm64`, `backgrounder-iossimulatorarm64`, `backgrounder-macosarm64`, `backgrounder-android`.
-- Sources / javadoc jars next to each, with detached GPG signatures.
+Never edit `version=` in `gradle.properties` by hand.
 
-## Release pipeline
+## Manual releases, pre-releases, and dry runs
 
-Releases are triggered via `workflow_dispatch` on `release.yml`. No one types a version number — the workflow computes it.
+Via GitHub Actions (`workflow_dispatch` on `.github/workflows/release.yml`) or locally (`mise run publish:maven`):
 
-1. Choose `bumpType` (patch / minor / major). The version is derived from the latest GitHub Release; the chosen component increments and everything below it resets to zero. An optional `versionSuffix` adds a SemVer pre-release identifier.
-2. **`dryRun=true` (default)** — runs `publishToMavenCentral`: uploads to Central Portal staging only. The deployment sits in "validated" state; review it at https://central.sonatype.com/ and click Publish (or Drop). Nothing is tagged and no XCFramework is published. Safe to run frequently.
-3. **`dryRun=false`** — runs `publishAndReleaseToMavenCentral` (irreversible), then the SPM steps: `:backgrounder:kmmBridgePublish` builds and uploads `Backgrounder.xcframework.zip` to the `vX.Y.Z` GitHub Release and regenerates `Package.swift`; the workflow rewrites the asset URL to the public form, commits `Package.swift` to `main`, and force-moves the tag onto that commit.
+- **Dry run (`dryRun=true` / `--dryrun`)** — runs `publishToMavenCentral`, uploading to Central Portal staging only. Review at https://central.sonatype.com/ and Publish or Drop by hand. Nothing is tagged and no XCFramework is published.
+- **Pre-release** — pass `version=X.Y.Z-rc.1` (from any branch). Cuts a pre-release without touching `gradle.properties` or deploying the docs site.
+- **Retry** — leave `version` empty on `main` to resume a release whose Maven Central publish succeeded before SPM failed.
 
-The `automaticRelease = false` flag in `backgrounder/build.gradle.kts` is what makes dry-run behaviour correct. Do not flip it without reading the comment there.
+The `automaticRelease = false` flag in `mavenPublishing { }` is what keeps dry runs safe. Do not flip it.
 
-**Secrets:** the four `MAVEN_CENTRAL_*` secrets live on the `continuous-deployment` GitHub environment, not the repository scope. The `release.yml` job binds to it via `environment: continuous-deployment`.
+## Credentials
 
-## SPM distribution — KMMBridge → GitHub Releases
+The four `MAVEN_CENTRAL_*` secrets (`MAVEN_CENTRAL_USERNAME`, `MAVEN_CENTRAL_PASSWORD`, `MAVEN_CENTRAL_SIGNING_KEY`, `MAVEN_CENTRAL_SIGNING_KEY_PASSWORD`) live on the `continuous-deployment` GitHub environment. Local dry runs or manual publishes read the corresponding `ORG_GRADLE_PROJECT_*` env vars or `~/.gradle/gradle.properties`.
 
-Touchlab's KMMBridge publishes the Apple framework to pure-Swift SPM consumers. The pipeline (real publishes only, not dry-run):
-
-1. Gradle builds an `XCFramework` with `iosArm64` + `iosSimulatorArm64` + `macosArm64` slices. No x86. SKIE-enhanced (`produceDistributableFramework()` emits `.swiftinterface` files required by Xcode 26).
-2. KMMBridge zips the XCFramework and uploads it as a GitHub Release asset. GitHub *Releases*, not GitHub *Packages* — Packages requires a PAT to download even from public repos; Release assets are public and unauthenticated.
-3. KMMBridge regenerates the root `Package.swift` referencing the asset by URL + sha256 checksum. The workflow rewrites KMMBridge's API asset URL to the public `releases/download/…` form, commits `Package.swift` to `main`, and force-moves the version tag onto that commit so the tagged manifest matches the uploaded binary.
-4. Swift consumers add this repo's URL as an SPM dependency pinned to a version tag; the tagged `Package.swift` hands them the prebuilt binary.
-
-### Rules
-
-- KMMBridge config lives in the `kmmbridge { }` block in `backgrounder/build.gradle.kts`; the version pin lives in `gradle/libs.versions.toml`. Only `:backgrounder` gets KMMBridge — `:background-monitor` ships klibs via Maven Central only.
-- Do **not** redeclare `XCFramework("Backgrounder")` in the `kotlin { }` block: KMMBridge auto-creates the aggregator tasks (`assembleBackgrounder{Debug,Release}XCFramework`) at config time; a second declaration collides.
-- Versioning: the release workflow computes the version and passes `-Pversion=X.Y.Z`; KMMBridge tags `v${version}`. KMMBridge's own timestamp versioning is not used.
-- Publishing is CI-only: the `kmmBridgePublish` task only exists when `-PENABLE_PUBLISHING=true` is passed (the release workflow does this).
-- Don't vendor `XCFramework` zips into the repo. Everything flows through GitHub Release assets + the committed `Package.swift`.
-- `Package.swift` is generated — `kmmBridgePublish` writes the released form, `spmDevBuild` the local-dev form. Don't hand-edit it, and never commit the local-dev form.
-
-## Local XCFramework development
-
-The sample apps under `/iOSApp` and `/macOSApp` consume the root `Package.swift` as a local package.
+## Local verification
 
 ```bash
-mise run spm:dev      # rebuild debug XCFramework + flip Package.swift to local path
-mise run spm:restore  # restore the committed (remote-binary) Package.swift
-mise run xcframework  # rebuild release XCFramework without touching Package.swift
+mise run publish:local  # install next X.Y.Z-SNAPSHOT to ~/.m2
+mise run llms:check     # publish:local + verify llms.txt/llms-full.txt in every jar/AAR
+mise run spm:dev        # rebuild debug XCFramework + flip Package.swift to local path
+mise run spm:restore    # restore committed Package.swift
+mise run xcframework    # rebuild release Backgrounder.xcframework
 ```
-
-Until the first `dryRun=false` release runs, the committed `Package.swift` still points at the local build path — the first real release flips it to the remote-binary form.

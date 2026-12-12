@@ -1,0 +1,1126 @@
+public abstract interface class com/happycodelucky/backgrounder/AttemptFailureReason {
+}
+
+public final class com/happycodelucky/backgrounder/AttemptFailureReason$ExpiredByOS : com/happycodelucky/backgrounder/AttemptFailureReason {
+	public static final field INSTANCE Lcom/happycodelucky/backgrounder/AttemptFailureReason$ExpiredByOS;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/happycodelucky/backgrounder/AttemptFailureReason$FactoryThrew : com/happycodelucky/backgrounder/AttemptFailureReason {
+	public fun <init> (Ljava/lang/Throwable;Ljava/lang/String;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/Throwable;Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/Throwable;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/Throwable;Ljava/lang/String;Ljava/lang/String;)Lcom/happycodelucky/backgrounder/AttemptFailureReason$FactoryThrew;
+	public static synthetic fun copy$default (Lcom/happycodelucky/backgrounder/AttemptFailureReason$FactoryThrew;Ljava/lang/Throwable;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/happycodelucky/backgrounder/AttemptFailureReason$FactoryThrew;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCause ()Ljava/lang/Throwable;
+	public final fun getCauseMessage ()Ljava/lang/String;
+	public final fun getCauseType ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/happycodelucky/backgrounder/AttemptFailureReason$WorkerThrew : com/happycodelucky/backgrounder/AttemptFailureReason {
+	public fun <init> (Ljava/lang/Throwable;Ljava/lang/String;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/Throwable;Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/Throwable;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/Throwable;Ljava/lang/String;Ljava/lang/String;)Lcom/happycodelucky/backgrounder/AttemptFailureReason$WorkerThrew;
+	public static synthetic fun copy$default (Lcom/happycodelucky/backgrounder/AttemptFailureReason$WorkerThrew;Ljava/lang/Throwable;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/happycodelucky/backgrounder/AttemptFailureReason$WorkerThrew;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCause ()Ljava/lang/Throwable;
+	public final fun getCauseMessage ()Ljava/lang/String;
+	public final fun getCauseType ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface annotation class com/happycodelucky/backgrounder/BGTaskSchedulerPermittedIdentifier : java/lang/annotation/Annotation {
+}
+
+public final class com/happycodelucky/backgrounder/BackgroundTaskManager {
+	public static final field Companion Lcom/happycodelucky/backgrounder/BackgroundTaskManager$Companion;
+	public final fun cancel (Ljava/lang/String;)Lcom/happycodelucky/backgrounder/CancelOutcome;
+	public final fun cancelAll ()Lcom/happycodelucky/backgrounder/CancelOutcome;
+	public final fun diagnostics ()Lcom/happycodelucky/backgrounder/PlatformDiagnostics;
+	public final fun events ()Lkotlinx/coroutines/flow/SharedFlow;
+	public final fun guarantees ()Lcom/happycodelucky/backgrounder/SchedulerGuarantees;
+	public final fun register (Lcom/happycodelucky/backgrounder/BackgroundWorkerFactory;)V
+	public final fun register (Ljava/lang/String;Lkotlin/jvm/functions/Function0;)V
+	public final fun registeredFactories ()Ljava/util/List;
+	public final fun registeredTaskIds ()Ljava/util/Set;
+	public final fun runNow (Ljava/lang/String;Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun schedule (Lcom/happycodelucky/backgrounder/WorkRequest;Lcom/happycodelucky/backgrounder/ConflictPolicy;)Lcom/happycodelucky/backgrounder/ScheduleOutcome;
+	public static synthetic fun schedule$default (Lcom/happycodelucky/backgrounder/BackgroundTaskManager;Lcom/happycodelucky/backgrounder/WorkRequest;Lcom/happycodelucky/backgrounder/ConflictPolicy;ILjava/lang/Object;)Lcom/happycodelucky/backgrounder/ScheduleOutcome;
+	public final fun scheduled (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun shutdown ()V
+	public final fun start ()V
+}
+
+public final class com/happycodelucky/backgrounder/BackgroundTaskManager$Companion {
+}
+
+public final class com/happycodelucky/backgrounder/BackgroundTaskManagerSharedKt {
+	public static final fun getShared (Lcom/happycodelucky/backgrounder/BackgroundTaskManager$Companion;)Lcom/happycodelucky/backgrounder/BackgroundTaskManager;
+	public static final fun sharedInstance (Lcom/happycodelucky/backgrounder/BackgroundTaskManager$Companion;)Lcom/happycodelucky/backgrounder/BackgroundTaskManager;
+}
+
+public final class com/happycodelucky/backgrounder/BackgroundTaskManager_jvmKt {
+	public static final fun create (Lcom/happycodelucky/backgrounder/BackgroundTaskManager$Companion;Lcom/happycodelucky/backgrounder/BackgrounderEventListener;)Lcom/happycodelucky/backgrounder/BackgroundTaskManager;
+	public static synthetic fun create$default (Lcom/happycodelucky/backgrounder/BackgroundTaskManager$Companion;Lcom/happycodelucky/backgrounder/BackgrounderEventListener;ILjava/lang/Object;)Lcom/happycodelucky/backgrounder/BackgroundTaskManager;
+}
+
+public abstract interface class com/happycodelucky/backgrounder/BackgroundWorker {
+	public abstract fun execute (Lcom/happycodelucky/backgrounder/WorkerContext;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public abstract interface class com/happycodelucky/backgrounder/BackgroundWorkerFactory {
+	public abstract fun create (Ljava/lang/String;)Lcom/happycodelucky/backgrounder/BackgroundWorker;
+	public fun getFactoryId ()Ljava/lang/String;
+	public abstract fun getTaskIds ()Ljava/util/Set;
+}
+
+public final class com/happycodelucky/backgrounder/BackgroundWorkerFactory$DefaultImpls {
+	public static fun getFactoryId (Lcom/happycodelucky/backgrounder/BackgroundWorkerFactory;)Ljava/lang/String;
+}
+
+public abstract interface class com/happycodelucky/backgrounder/BackgrounderEventListener {
+	public static final field Companion Lcom/happycodelucky/backgrounder/BackgrounderEventListener$Companion;
+	public abstract fun onCancelled (Ljava/lang/String;)V
+	public abstract fun onCompleted (Ljava/lang/String;ILcom/happycodelucky/backgrounder/WorkResult;)V
+	public abstract fun onScheduled (Ljava/lang/String;Lcom/happycodelucky/backgrounder/WorkRequest;)V
+	public abstract fun onStarted (Ljava/lang/String;I)V
+}
+
+public final class com/happycodelucky/backgrounder/BackgrounderEventListener$Companion {
+	public final fun getNoop ()Lcom/happycodelucky/backgrounder/BackgrounderEventListener;
+}
+
+public abstract interface class com/happycodelucky/backgrounder/BackoffPolicy {
+	public static final field Companion Lcom/happycodelucky/backgrounder/BackoffPolicy$Companion;
+	public static final field DEFAULT_MAX_ATTEMPTS I
+	public static final field MAX_MAX_ATTEMPTS I
+	public abstract fun delayFor-5sfh64U (I)J
+	public abstract fun getMaxAttempts ()I
+}
+
+public final class com/happycodelucky/backgrounder/BackoffPolicy$Companion {
+	public static final field DEFAULT_MAX_ATTEMPTS I
+	public static final field MAX_MAX_ATTEMPTS I
+	public final fun exponential-VtjQ1oo (JI)Lcom/happycodelucky/backgrounder/BackoffPolicy;
+	public static synthetic fun exponential-VtjQ1oo$default (Lcom/happycodelucky/backgrounder/BackoffPolicy$Companion;JIILjava/lang/Object;)Lcom/happycodelucky/backgrounder/BackoffPolicy;
+	public final fun getMAX_BACKOFF-UwyO8pc ()J
+	public final fun getMIN_BACKOFF-UwyO8pc ()J
+	public final fun linear-VtjQ1oo (JI)Lcom/happycodelucky/backgrounder/BackoffPolicy;
+	public static synthetic fun linear-VtjQ1oo$default (Lcom/happycodelucky/backgrounder/BackoffPolicy$Companion;JIILjava/lang/Object;)Lcom/happycodelucky/backgrounder/BackoffPolicy;
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/happycodelucky/backgrounder/BackoffPolicy$Exponential : com/happycodelucky/backgrounder/BackoffPolicy {
+	public static final field Companion Lcom/happycodelucky/backgrounder/BackoffPolicy$Exponential$Companion;
+	public synthetic fun <init> (JIILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (JILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1-UwyO8pc ()J
+	public final fun component2 ()I
+	public final fun copy-VtjQ1oo (JI)Lcom/happycodelucky/backgrounder/BackoffPolicy$Exponential;
+	public static synthetic fun copy-VtjQ1oo$default (Lcom/happycodelucky/backgrounder/BackoffPolicy$Exponential;JIILjava/lang/Object;)Lcom/happycodelucky/backgrounder/BackoffPolicy$Exponential;
+	public fun delayFor-5sfh64U (I)J
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getInitialDelay-UwyO8pc ()J
+	public fun getMaxAttempts ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class com/happycodelucky/backgrounder/BackoffPolicy$Exponential$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/happycodelucky/backgrounder/BackoffPolicy$Exponential$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/happycodelucky/backgrounder/BackoffPolicy$Exponential;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/happycodelucky/backgrounder/BackoffPolicy$Exponential;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/happycodelucky/backgrounder/BackoffPolicy$Exponential$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/happycodelucky/backgrounder/BackoffPolicy$Linear : com/happycodelucky/backgrounder/BackoffPolicy {
+	public static final field Companion Lcom/happycodelucky/backgrounder/BackoffPolicy$Linear$Companion;
+	public synthetic fun <init> (JIILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (JILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1-UwyO8pc ()J
+	public final fun component2 ()I
+	public final fun copy-VtjQ1oo (JI)Lcom/happycodelucky/backgrounder/BackoffPolicy$Linear;
+	public static synthetic fun copy-VtjQ1oo$default (Lcom/happycodelucky/backgrounder/BackoffPolicy$Linear;JIILjava/lang/Object;)Lcom/happycodelucky/backgrounder/BackoffPolicy$Linear;
+	public fun delayFor-5sfh64U (I)J
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getInitialDelay-UwyO8pc ()J
+	public fun getMaxAttempts ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class com/happycodelucky/backgrounder/BackoffPolicy$Linear$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/happycodelucky/backgrounder/BackoffPolicy$Linear$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/happycodelucky/backgrounder/BackoffPolicy$Linear;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/happycodelucky/backgrounder/BackoffPolicy$Linear;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/happycodelucky/backgrounder/BackoffPolicy$Linear$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public abstract interface class com/happycodelucky/backgrounder/CancelOutcome {
+}
+
+public final class com/happycodelucky/backgrounder/CancelOutcome$Cancelled : com/happycodelucky/backgrounder/CancelOutcome {
+	public fun <init> (I)V
+	public final fun component1 ()I
+	public final fun copy (I)Lcom/happycodelucky/backgrounder/CancelOutcome$Cancelled;
+	public static synthetic fun copy$default (Lcom/happycodelucky/backgrounder/CancelOutcome$Cancelled;IILjava/lang/Object;)Lcom/happycodelucky/backgrounder/CancelOutcome$Cancelled;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getPendingCleared ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/happycodelucky/backgrounder/CancelOutcome$NoSuchTask : com/happycodelucky/backgrounder/CancelOutcome {
+	public static final field INSTANCE Lcom/happycodelucky/backgrounder/CancelOutcome$NoSuchTask;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/happycodelucky/backgrounder/CancelSource {
+}
+
+public final class com/happycodelucky/backgrounder/CancelSource$Replaced : com/happycodelucky/backgrounder/CancelSource {
+	public static final field INSTANCE Lcom/happycodelucky/backgrounder/CancelSource$Replaced;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/happycodelucky/backgrounder/CancelSource$Shutdown : com/happycodelucky/backgrounder/CancelSource {
+	public static final field INSTANCE Lcom/happycodelucky/backgrounder/CancelSource$Shutdown;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/happycodelucky/backgrounder/CancelSource$User : com/happycodelucky/backgrounder/CancelSource {
+	public static final field INSTANCE Lcom/happycodelucky/backgrounder/CancelSource$User;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/happycodelucky/backgrounder/ConflictPolicy : java/lang/Enum {
+	public static final field Keep Lcom/happycodelucky/backgrounder/ConflictPolicy;
+	public static final field Replace Lcom/happycodelucky/backgrounder/ConflictPolicy;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/happycodelucky/backgrounder/ConflictPolicy;
+	public static fun values ()[Lcom/happycodelucky/backgrounder/ConflictPolicy;
+}
+
+public abstract interface class com/happycodelucky/backgrounder/DeferralReason {
+}
+
+public final class com/happycodelucky/backgrounder/DeferralReason$BackoffWindow : com/happycodelucky/backgrounder/DeferralReason {
+	public fun <init> (Lkotlin/time/Instant;)V
+	public final fun component1 ()Lkotlin/time/Instant;
+	public final fun copy (Lkotlin/time/Instant;)Lcom/happycodelucky/backgrounder/DeferralReason$BackoffWindow;
+	public static synthetic fun copy$default (Lcom/happycodelucky/backgrounder/DeferralReason$BackoffWindow;Lkotlin/time/Instant;ILjava/lang/Object;)Lcom/happycodelucky/backgrounder/DeferralReason$BackoffWindow;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getUntil ()Lkotlin/time/Instant;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/happycodelucky/backgrounder/DeferralReason$ChargingNotMet : com/happycodelucky/backgrounder/DeferralReason {
+	public static final field INSTANCE Lcom/happycodelucky/backgrounder/DeferralReason$ChargingNotMet;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/happycodelucky/backgrounder/DeferralReason$NoMatchingTick : com/happycodelucky/backgrounder/DeferralReason {
+	public static final field INSTANCE Lcom/happycodelucky/backgrounder/DeferralReason$NoMatchingTick;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/happycodelucky/backgrounder/DeferralReason$ReachabilityTimeout : com/happycodelucky/backgrounder/DeferralReason {
+	public synthetic fun <init> (Lcom/happycodelucky/backgrounder/NetworkRequirement;JLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lcom/happycodelucky/backgrounder/NetworkRequirement;
+	public final fun component2-UwyO8pc ()J
+	public final fun copy-HG0u8IE (Lcom/happycodelucky/backgrounder/NetworkRequirement;J)Lcom/happycodelucky/backgrounder/DeferralReason$ReachabilityTimeout;
+	public static synthetic fun copy-HG0u8IE$default (Lcom/happycodelucky/backgrounder/DeferralReason$ReachabilityTimeout;Lcom/happycodelucky/backgrounder/NetworkRequirement;JILjava/lang/Object;)Lcom/happycodelucky/backgrounder/DeferralReason$ReachabilityTimeout;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getRequirement ()Lcom/happycodelucky/backgrounder/NetworkRequirement;
+	public final fun getWaited-UwyO8pc ()J
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/happycodelucky/backgrounder/ExecutionHint {
+	public static final field Companion Lcom/happycodelucky/backgrounder/ExecutionHint$Companion;
+}
+
+public final class com/happycodelucky/backgrounder/ExecutionHint$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/happycodelucky/backgrounder/ExecutionHint$Expedited : com/happycodelucky/backgrounder/ExecutionHint {
+	public static final field Companion Lcom/happycodelucky/backgrounder/ExecutionHint$Expedited$Companion;
+	public fun <init> (Lcom/happycodelucky/backgrounder/QuotaPolicy;)V
+	public final fun component1 ()Lcom/happycodelucky/backgrounder/QuotaPolicy;
+	public final fun copy (Lcom/happycodelucky/backgrounder/QuotaPolicy;)Lcom/happycodelucky/backgrounder/ExecutionHint$Expedited;
+	public static synthetic fun copy$default (Lcom/happycodelucky/backgrounder/ExecutionHint$Expedited;Lcom/happycodelucky/backgrounder/QuotaPolicy;ILjava/lang/Object;)Lcom/happycodelucky/backgrounder/ExecutionHint$Expedited;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getOnQuotaExhausted ()Lcom/happycodelucky/backgrounder/QuotaPolicy;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class com/happycodelucky/backgrounder/ExecutionHint$Expedited$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/happycodelucky/backgrounder/ExecutionHint$Expedited$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/happycodelucky/backgrounder/ExecutionHint$Expedited;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/happycodelucky/backgrounder/ExecutionHint$Expedited;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/happycodelucky/backgrounder/ExecutionHint$Expedited$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/happycodelucky/backgrounder/ExecutionHint$Standard : com/happycodelucky/backgrounder/ExecutionHint {
+	public static final field INSTANCE Lcom/happycodelucky/backgrounder/ExecutionHint$Standard;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/happycodelucky/backgrounder/FactoryDescriptor {
+	public abstract fun getFactoryId ()Ljava/lang/String;
+	public abstract fun getTaskIds ()Ljava/util/Set;
+}
+
+public final class com/happycodelucky/backgrounder/FactoryDescriptor$Bulk : com/happycodelucky/backgrounder/FactoryDescriptor {
+	public fun <init> (Ljava/lang/String;Ljava/util/Set;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/util/Set;
+	public final fun copy (Ljava/lang/String;Ljava/util/Set;)Lcom/happycodelucky/backgrounder/FactoryDescriptor$Bulk;
+	public static synthetic fun copy$default (Lcom/happycodelucky/backgrounder/FactoryDescriptor$Bulk;Ljava/lang/String;Ljava/util/Set;ILjava/lang/Object;)Lcom/happycodelucky/backgrounder/FactoryDescriptor$Bulk;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getFactoryId ()Ljava/lang/String;
+	public fun getTaskIds ()Ljava/util/Set;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/happycodelucky/backgrounder/FactoryDescriptor$PerId : com/happycodelucky/backgrounder/FactoryDescriptor {
+	public fun <init> (Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;)Lcom/happycodelucky/backgrounder/FactoryDescriptor$PerId;
+	public static synthetic fun copy$default (Lcom/happycodelucky/backgrounder/FactoryDescriptor$PerId;Ljava/lang/String;ILjava/lang/Object;)Lcom/happycodelucky/backgrounder/FactoryDescriptor$PerId;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getFactoryId ()Ljava/lang/String;
+	public final fun getTaskId ()Ljava/lang/String;
+	public fun getTaskIds ()Ljava/util/Set;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/happycodelucky/backgrounder/MonitorEvent {
+	public abstract fun getAt ()Lkotlin/time/Instant;
+	public abstract fun getTaskId ()Ljava/lang/String;
+}
+
+public final class com/happycodelucky/backgrounder/MonitorEvent$AttemptDeferred : com/happycodelucky/backgrounder/MonitorEvent {
+	public fun <init> (Ljava/lang/String;Lkotlin/time/Instant;ILcom/happycodelucky/backgrounder/DeferralReason;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Lkotlin/time/Instant;
+	public final fun component3 ()I
+	public final fun component4 ()Lcom/happycodelucky/backgrounder/DeferralReason;
+	public final fun copy (Ljava/lang/String;Lkotlin/time/Instant;ILcom/happycodelucky/backgrounder/DeferralReason;)Lcom/happycodelucky/backgrounder/MonitorEvent$AttemptDeferred;
+	public static synthetic fun copy$default (Lcom/happycodelucky/backgrounder/MonitorEvent$AttemptDeferred;Ljava/lang/String;Lkotlin/time/Instant;ILcom/happycodelucky/backgrounder/DeferralReason;ILjava/lang/Object;)Lcom/happycodelucky/backgrounder/MonitorEvent$AttemptDeferred;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getAt ()Lkotlin/time/Instant;
+	public final fun getAttempt ()I
+	public final fun getReason ()Lcom/happycodelucky/backgrounder/DeferralReason;
+	public fun getTaskId ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/happycodelucky/backgrounder/MonitorEvent$AttemptFailed : com/happycodelucky/backgrounder/MonitorEvent {
+	public fun <init> (Ljava/lang/String;Lkotlin/time/Instant;ILcom/happycodelucky/backgrounder/AttemptFailureReason;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Lkotlin/time/Instant;
+	public final fun component3 ()I
+	public final fun component4 ()Lcom/happycodelucky/backgrounder/AttemptFailureReason;
+	public final fun copy (Ljava/lang/String;Lkotlin/time/Instant;ILcom/happycodelucky/backgrounder/AttemptFailureReason;)Lcom/happycodelucky/backgrounder/MonitorEvent$AttemptFailed;
+	public static synthetic fun copy$default (Lcom/happycodelucky/backgrounder/MonitorEvent$AttemptFailed;Ljava/lang/String;Lkotlin/time/Instant;ILcom/happycodelucky/backgrounder/AttemptFailureReason;ILjava/lang/Object;)Lcom/happycodelucky/backgrounder/MonitorEvent$AttemptFailed;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getAt ()Lkotlin/time/Instant;
+	public final fun getAttempt ()I
+	public final fun getReason ()Lcom/happycodelucky/backgrounder/AttemptFailureReason;
+	public fun getTaskId ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/happycodelucky/backgrounder/MonitorEvent$Cancelled : com/happycodelucky/backgrounder/MonitorEvent {
+	public fun <init> (Ljava/lang/String;Lkotlin/time/Instant;Lcom/happycodelucky/backgrounder/CancelSource;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Lkotlin/time/Instant;
+	public final fun component3 ()Lcom/happycodelucky/backgrounder/CancelSource;
+	public final fun copy (Ljava/lang/String;Lkotlin/time/Instant;Lcom/happycodelucky/backgrounder/CancelSource;)Lcom/happycodelucky/backgrounder/MonitorEvent$Cancelled;
+	public static synthetic fun copy$default (Lcom/happycodelucky/backgrounder/MonitorEvent$Cancelled;Ljava/lang/String;Lkotlin/time/Instant;Lcom/happycodelucky/backgrounder/CancelSource;ILjava/lang/Object;)Lcom/happycodelucky/backgrounder/MonitorEvent$Cancelled;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getAt ()Lkotlin/time/Instant;
+	public final fun getSource ()Lcom/happycodelucky/backgrounder/CancelSource;
+	public fun getTaskId ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/happycodelucky/backgrounder/MonitorEvent$LibraryError : com/happycodelucky/backgrounder/MonitorEvent {
+	public fun <init> (Ljava/lang/String;Lkotlin/time/Instant;Ljava/lang/String;Ljava/lang/Throwable;Ljava/lang/String;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Lkotlin/time/Instant;Ljava/lang/String;Ljava/lang/Throwable;Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Lkotlin/time/Instant;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/Throwable;
+	public final fun component5 ()Ljava/lang/String;
+	public final fun component6 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Lkotlin/time/Instant;Ljava/lang/String;Ljava/lang/Throwable;Ljava/lang/String;Ljava/lang/String;)Lcom/happycodelucky/backgrounder/MonitorEvent$LibraryError;
+	public static synthetic fun copy$default (Lcom/happycodelucky/backgrounder/MonitorEvent$LibraryError;Ljava/lang/String;Lkotlin/time/Instant;Ljava/lang/String;Ljava/lang/Throwable;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/happycodelucky/backgrounder/MonitorEvent$LibraryError;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getAt ()Lkotlin/time/Instant;
+	public final fun getCause ()Ljava/lang/Throwable;
+	public final fun getCauseMessage ()Ljava/lang/String;
+	public final fun getCauseType ()Ljava/lang/String;
+	public final fun getMessage ()Ljava/lang/String;
+	public fun getTaskId ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/happycodelucky/backgrounder/MonitorEvent$RetryScheduled : com/happycodelucky/backgrounder/MonitorEvent {
+	public synthetic fun <init> (Ljava/lang/String;Lkotlin/time/Instant;IJLkotlin/time/Instant;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Lkotlin/time/Instant;
+	public final fun component3 ()I
+	public final fun component4-UwyO8pc ()J
+	public final fun component5 ()Lkotlin/time/Instant;
+	public final fun copy-zkXUZaI (Ljava/lang/String;Lkotlin/time/Instant;IJLkotlin/time/Instant;)Lcom/happycodelucky/backgrounder/MonitorEvent$RetryScheduled;
+	public static synthetic fun copy-zkXUZaI$default (Lcom/happycodelucky/backgrounder/MonitorEvent$RetryScheduled;Ljava/lang/String;Lkotlin/time/Instant;IJLkotlin/time/Instant;ILjava/lang/Object;)Lcom/happycodelucky/backgrounder/MonitorEvent$RetryScheduled;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getAt ()Lkotlin/time/Instant;
+	public final fun getDelay-UwyO8pc ()J
+	public final fun getNextAttempt ()I
+	public final fun getNextRunHint ()Lkotlin/time/Instant;
+	public fun getTaskId ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/happycodelucky/backgrounder/MonitorEvent$ScheduleReplaced : com/happycodelucky/backgrounder/MonitorEvent {
+	public fun <init> (Ljava/lang/String;Lkotlin/time/Instant;Lcom/happycodelucky/backgrounder/ConflictPolicy;Lcom/happycodelucky/backgrounder/WorkRequest;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Lkotlin/time/Instant;
+	public final fun component3 ()Lcom/happycodelucky/backgrounder/ConflictPolicy;
+	public final fun component4 ()Lcom/happycodelucky/backgrounder/WorkRequest;
+	public final fun copy (Ljava/lang/String;Lkotlin/time/Instant;Lcom/happycodelucky/backgrounder/ConflictPolicy;Lcom/happycodelucky/backgrounder/WorkRequest;)Lcom/happycodelucky/backgrounder/MonitorEvent$ScheduleReplaced;
+	public static synthetic fun copy$default (Lcom/happycodelucky/backgrounder/MonitorEvent$ScheduleReplaced;Ljava/lang/String;Lkotlin/time/Instant;Lcom/happycodelucky/backgrounder/ConflictPolicy;Lcom/happycodelucky/backgrounder/WorkRequest;ILjava/lang/Object;)Lcom/happycodelucky/backgrounder/MonitorEvent$ScheduleReplaced;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getAt ()Lkotlin/time/Instant;
+	public final fun getCurrent ()Lcom/happycodelucky/backgrounder/WorkRequest;
+	public final fun getPolicy ()Lcom/happycodelucky/backgrounder/ConflictPolicy;
+	public fun getTaskId ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/happycodelucky/backgrounder/MonitorEvent$Scheduled : com/happycodelucky/backgrounder/MonitorEvent {
+	public fun <init> (Ljava/lang/String;Lkotlin/time/Instant;Lcom/happycodelucky/backgrounder/WorkRequest;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Lkotlin/time/Instant;
+	public final fun component3 ()Lcom/happycodelucky/backgrounder/WorkRequest;
+	public final fun copy (Ljava/lang/String;Lkotlin/time/Instant;Lcom/happycodelucky/backgrounder/WorkRequest;)Lcom/happycodelucky/backgrounder/MonitorEvent$Scheduled;
+	public static synthetic fun copy$default (Lcom/happycodelucky/backgrounder/MonitorEvent$Scheduled;Ljava/lang/String;Lkotlin/time/Instant;Lcom/happycodelucky/backgrounder/WorkRequest;ILjava/lang/Object;)Lcom/happycodelucky/backgrounder/MonitorEvent$Scheduled;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getAt ()Lkotlin/time/Instant;
+	public final fun getRequest ()Lcom/happycodelucky/backgrounder/WorkRequest;
+	public fun getTaskId ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/happycodelucky/backgrounder/MonitorEvent$Skipped : com/happycodelucky/backgrounder/MonitorEvent {
+	public fun <init> (Ljava/lang/String;Lkotlin/time/Instant;Lcom/happycodelucky/backgrounder/SkipReason;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Lkotlin/time/Instant;
+	public final fun component3 ()Lcom/happycodelucky/backgrounder/SkipReason;
+	public final fun copy (Ljava/lang/String;Lkotlin/time/Instant;Lcom/happycodelucky/backgrounder/SkipReason;)Lcom/happycodelucky/backgrounder/MonitorEvent$Skipped;
+	public static synthetic fun copy$default (Lcom/happycodelucky/backgrounder/MonitorEvent$Skipped;Ljava/lang/String;Lkotlin/time/Instant;Lcom/happycodelucky/backgrounder/SkipReason;ILjava/lang/Object;)Lcom/happycodelucky/backgrounder/MonitorEvent$Skipped;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getAt ()Lkotlin/time/Instant;
+	public final fun getReason ()Lcom/happycodelucky/backgrounder/SkipReason;
+	public fun getTaskId ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/happycodelucky/backgrounder/MonitorEvent$WorkCompleted : com/happycodelucky/backgrounder/MonitorEvent {
+	public synthetic fun <init> (Ljava/lang/String;Lkotlin/time/Instant;ILcom/happycodelucky/backgrounder/WorkResult;JLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Lkotlin/time/Instant;
+	public final fun component3 ()I
+	public final fun component4 ()Lcom/happycodelucky/backgrounder/WorkResult;
+	public final fun component5-UwyO8pc ()J
+	public final fun copy-9VgGkz4 (Ljava/lang/String;Lkotlin/time/Instant;ILcom/happycodelucky/backgrounder/WorkResult;J)Lcom/happycodelucky/backgrounder/MonitorEvent$WorkCompleted;
+	public static synthetic fun copy-9VgGkz4$default (Lcom/happycodelucky/backgrounder/MonitorEvent$WorkCompleted;Ljava/lang/String;Lkotlin/time/Instant;ILcom/happycodelucky/backgrounder/WorkResult;JILjava/lang/Object;)Lcom/happycodelucky/backgrounder/MonitorEvent$WorkCompleted;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getAt ()Lkotlin/time/Instant;
+	public final fun getAttempt ()I
+	public final fun getResult ()Lcom/happycodelucky/backgrounder/WorkResult;
+	public final fun getRuntime-UwyO8pc ()J
+	public fun getTaskId ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/happycodelucky/backgrounder/MonitorEvent$WorkStarted : com/happycodelucky/backgrounder/MonitorEvent {
+	public fun <init> (Ljava/lang/String;Lkotlin/time/Instant;ILkotlin/time/Instant;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Lkotlin/time/Instant;
+	public final fun component3 ()I
+	public final fun component4 ()Lkotlin/time/Instant;
+	public final fun copy (Ljava/lang/String;Lkotlin/time/Instant;ILkotlin/time/Instant;)Lcom/happycodelucky/backgrounder/MonitorEvent$WorkStarted;
+	public static synthetic fun copy$default (Lcom/happycodelucky/backgrounder/MonitorEvent$WorkStarted;Ljava/lang/String;Lkotlin/time/Instant;ILkotlin/time/Instant;ILjava/lang/Object;)Lcom/happycodelucky/backgrounder/MonitorEvent$WorkStarted;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getAt ()Lkotlin/time/Instant;
+	public final fun getAttempt ()I
+	public final fun getExpectedAt ()Lkotlin/time/Instant;
+	public fun getTaskId ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/happycodelucky/backgrounder/NetworkRequirement : java/lang/Enum {
+	public static final field Any Lcom/happycodelucky/backgrounder/NetworkRequirement;
+	public static final field None Lcom/happycodelucky/backgrounder/NetworkRequirement;
+	public static final field Unmetered Lcom/happycodelucky/backgrounder/NetworkRequirement;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/happycodelucky/backgrounder/NetworkRequirement;
+	public static fun values ()[Lcom/happycodelucky/backgrounder/NetworkRequirement;
+}
+
+public abstract interface class com/happycodelucky/backgrounder/PendingPredicate {
+}
+
+public final class com/happycodelucky/backgrounder/PendingPredicate$NetworkRequired : com/happycodelucky/backgrounder/PendingPredicate {
+	public fun <init> (Lcom/happycodelucky/backgrounder/NetworkRequirement;)V
+	public final fun component1 ()Lcom/happycodelucky/backgrounder/NetworkRequirement;
+	public final fun copy (Lcom/happycodelucky/backgrounder/NetworkRequirement;)Lcom/happycodelucky/backgrounder/PendingPredicate$NetworkRequired;
+	public static synthetic fun copy$default (Lcom/happycodelucky/backgrounder/PendingPredicate$NetworkRequired;Lcom/happycodelucky/backgrounder/NetworkRequirement;ILjava/lang/Object;)Lcom/happycodelucky/backgrounder/PendingPredicate$NetworkRequired;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getRequirement ()Lcom/happycodelucky/backgrounder/NetworkRequirement;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/happycodelucky/backgrounder/PendingPredicate$RequiresCharging : com/happycodelucky/backgrounder/PendingPredicate {
+	public static final field INSTANCE Lcom/happycodelucky/backgrounder/PendingPredicate$RequiresCharging;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/happycodelucky/backgrounder/PendingPredicate$RequiresDeviceIdle : com/happycodelucky/backgrounder/PendingPredicate {
+	public static final field INSTANCE Lcom/happycodelucky/backgrounder/PendingPredicate$RequiresDeviceIdle;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/happycodelucky/backgrounder/PendingPredicate$WaitingForBackoff : com/happycodelucky/backgrounder/PendingPredicate {
+	public fun <init> (Lkotlin/time/Instant;)V
+	public final fun component1 ()Lkotlin/time/Instant;
+	public final fun copy (Lkotlin/time/Instant;)Lcom/happycodelucky/backgrounder/PendingPredicate$WaitingForBackoff;
+	public static synthetic fun copy$default (Lcom/happycodelucky/backgrounder/PendingPredicate$WaitingForBackoff;Lkotlin/time/Instant;ILjava/lang/Object;)Lcom/happycodelucky/backgrounder/PendingPredicate$WaitingForBackoff;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getUntil ()Lkotlin/time/Instant;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/happycodelucky/backgrounder/PendingPredicate$WaitingForEarliestBeginDate : com/happycodelucky/backgrounder/PendingPredicate {
+	public fun <init> (Lkotlin/time/Instant;)V
+	public final fun component1 ()Lkotlin/time/Instant;
+	public final fun copy (Lkotlin/time/Instant;)Lcom/happycodelucky/backgrounder/PendingPredicate$WaitingForEarliestBeginDate;
+	public static synthetic fun copy$default (Lcom/happycodelucky/backgrounder/PendingPredicate$WaitingForEarliestBeginDate;Lkotlin/time/Instant;ILjava/lang/Object;)Lcom/happycodelucky/backgrounder/PendingPredicate$WaitingForEarliestBeginDate;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAt ()Lkotlin/time/Instant;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/happycodelucky/backgrounder/PlatformCapabilities {
+	public synthetic fun <init> (JZLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1-UwyO8pc ()J
+	public final fun component2 ()Z
+	public final fun copy-VtjQ1oo (JZ)Lcom/happycodelucky/backgrounder/PlatformCapabilities;
+	public static synthetic fun copy-VtjQ1oo$default (Lcom/happycodelucky/backgrounder/PlatformCapabilities;JZILjava/lang/Object;)Lcom/happycodelucky/backgrounder/PlatformCapabilities;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCancelsInFlight ()Z
+	public final fun getMaxExecutionTime-UwyO8pc ()J
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/happycodelucky/backgrounder/PlatformDiagnostic {
+}
+
+public final class com/happycodelucky/backgrounder/PlatformDiagnostic$BackgroundRefreshDisabled : com/happycodelucky/backgrounder/PlatformDiagnostic {
+	public static final field INSTANCE Lcom/happycodelucky/backgrounder/PlatformDiagnostic$BackgroundRefreshDisabled;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/happycodelucky/backgrounder/PlatformDiagnostic$MissingInfoPlistEntry : com/happycodelucky/backgrounder/PlatformDiagnostic {
+	public fun <init> (Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;)Lcom/happycodelucky/backgrounder/PlatformDiagnostic$MissingInfoPlistEntry;
+	public static synthetic fun copy$default (Lcom/happycodelucky/backgrounder/PlatformDiagnostic$MissingInfoPlistEntry;Ljava/lang/String;ILjava/lang/Object;)Lcom/happycodelucky/backgrounder/PlatformDiagnostic$MissingInfoPlistEntry;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getTaskId ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/happycodelucky/backgrounder/PlatformDiagnostic$RegistryNotSealed : com/happycodelucky/backgrounder/PlatformDiagnostic {
+	public static final field INSTANCE Lcom/happycodelucky/backgrounder/PlatformDiagnostic$RegistryNotSealed;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/happycodelucky/backgrounder/PlatformDiagnostic$WorkManagerNotInitialized : com/happycodelucky/backgrounder/PlatformDiagnostic {
+	public static final field INSTANCE Lcom/happycodelucky/backgrounder/PlatformDiagnostic$WorkManagerNotInitialized;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/happycodelucky/backgrounder/PlatformDiagnostics {
+	public static final field Companion Lcom/happycodelucky/backgrounder/PlatformDiagnostics$Companion;
+	public fun <init> (Ljava/util/List;)V
+	public final fun component1 ()Ljava/util/List;
+	public final fun copy (Ljava/util/List;)Lcom/happycodelucky/backgrounder/PlatformDiagnostics;
+	public static synthetic fun copy$default (Lcom/happycodelucky/backgrounder/PlatformDiagnostics;Ljava/util/List;ILjava/lang/Object;)Lcom/happycodelucky/backgrounder/PlatformDiagnostics;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDiagnostics ()Ljava/util/List;
+	public fun hashCode ()I
+	public final fun isHealthy ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/happycodelucky/backgrounder/PlatformDiagnostics$Companion {
+	public final fun getHealthy ()Lcom/happycodelucky/backgrounder/PlatformDiagnostics;
+}
+
+public final class com/happycodelucky/backgrounder/QuotaPolicy : java/lang/Enum {
+	public static final field Drop Lcom/happycodelucky/backgrounder/QuotaPolicy;
+	public static final field RunAsRegular Lcom/happycodelucky/backgrounder/QuotaPolicy;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/happycodelucky/backgrounder/QuotaPolicy;
+	public static fun values ()[Lcom/happycodelucky/backgrounder/QuotaPolicy;
+}
+
+public abstract interface class com/happycodelucky/backgrounder/ScheduleOutcome {
+}
+
+public final class com/happycodelucky/backgrounder/ScheduleOutcome$Rejected : com/happycodelucky/backgrounder/ScheduleOutcome {
+	public fun <init> (Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;)Lcom/happycodelucky/backgrounder/ScheduleOutcome$Rejected;
+	public static synthetic fun copy$default (Lcom/happycodelucky/backgrounder/ScheduleOutcome$Rejected;Ljava/lang/String;ILjava/lang/Object;)Lcom/happycodelucky/backgrounder/ScheduleOutcome$Rejected;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getReason ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/happycodelucky/backgrounder/ScheduleOutcome$Scheduled : com/happycodelucky/backgrounder/ScheduleOutcome {
+	public static final field INSTANCE Lcom/happycodelucky/backgrounder/ScheduleOutcome$Scheduled;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/happycodelucky/backgrounder/ScheduledTask {
+	public fun <init> (Ljava/lang/String;Lcom/happycodelucky/backgrounder/ScheduledTask$Kind;Lcom/happycodelucky/backgrounder/ScheduledTask$State;Lkotlin/time/Instant;IZLjava/util/List;)V
+	public synthetic fun <init> (Ljava/lang/String;Lcom/happycodelucky/backgrounder/ScheduledTask$Kind;Lcom/happycodelucky/backgrounder/ScheduledTask$State;Lkotlin/time/Instant;IZLjava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Lcom/happycodelucky/backgrounder/ScheduledTask$Kind;
+	public final fun component3 ()Lcom/happycodelucky/backgrounder/ScheduledTask$State;
+	public final fun component4 ()Lkotlin/time/Instant;
+	public final fun component5 ()I
+	public final fun component6 ()Z
+	public final fun component7 ()Ljava/util/List;
+	public final fun copy (Ljava/lang/String;Lcom/happycodelucky/backgrounder/ScheduledTask$Kind;Lcom/happycodelucky/backgrounder/ScheduledTask$State;Lkotlin/time/Instant;IZLjava/util/List;)Lcom/happycodelucky/backgrounder/ScheduledTask;
+	public static synthetic fun copy$default (Lcom/happycodelucky/backgrounder/ScheduledTask;Ljava/lang/String;Lcom/happycodelucky/backgrounder/ScheduledTask$Kind;Lcom/happycodelucky/backgrounder/ScheduledTask$State;Lkotlin/time/Instant;IZLjava/util/List;ILjava/lang/Object;)Lcom/happycodelucky/backgrounder/ScheduledTask;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAttempt ()I
+	public final fun getEphemeral ()Z
+	public final fun getKind ()Lcom/happycodelucky/backgrounder/ScheduledTask$Kind;
+	public final fun getNextRunHint ()Lkotlin/time/Instant;
+	public final fun getPendingPredicates ()Ljava/util/List;
+	public final fun getState ()Lcom/happycodelucky/backgrounder/ScheduledTask$State;
+	public final fun getTaskId ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/happycodelucky/backgrounder/ScheduledTask$Kind : java/lang/Enum {
+	public static final field OneTime Lcom/happycodelucky/backgrounder/ScheduledTask$Kind;
+	public static final field Periodic Lcom/happycodelucky/backgrounder/ScheduledTask$Kind;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/happycodelucky/backgrounder/ScheduledTask$Kind;
+	public static fun values ()[Lcom/happycodelucky/backgrounder/ScheduledTask$Kind;
+}
+
+public final class com/happycodelucky/backgrounder/ScheduledTask$State : java/lang/Enum {
+	public static final field Backoff Lcom/happycodelucky/backgrounder/ScheduledTask$State;
+	public static final field Blocked Lcom/happycodelucky/backgrounder/ScheduledTask$State;
+	public static final field Pending Lcom/happycodelucky/backgrounder/ScheduledTask$State;
+	public static final field Running Lcom/happycodelucky/backgrounder/ScheduledTask$State;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/happycodelucky/backgrounder/ScheduledTask$State;
+	public static fun values ()[Lcom/happycodelucky/backgrounder/ScheduledTask$State;
+}
+
+public final class com/happycodelucky/backgrounder/SchedulerGuarantees {
+	public synthetic fun <init> (ZZZZZZLkotlin/time/Duration;Ljava/lang/Integer;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Z
+	public final fun component2 ()Z
+	public final fun component3 ()Z
+	public final fun component4 ()Z
+	public final fun component5 ()Z
+	public final fun component6 ()Z
+	public final fun component7-FghU774 ()Lkotlin/time/Duration;
+	public final fun component8 ()Ljava/lang/Integer;
+	public final fun copy-rl3MWlM (ZZZZZZLkotlin/time/Duration;Ljava/lang/Integer;)Lcom/happycodelucky/backgrounder/SchedulerGuarantees;
+	public static synthetic fun copy-rl3MWlM$default (Lcom/happycodelucky/backgrounder/SchedulerGuarantees;ZZZZZZLkotlin/time/Duration;Ljava/lang/Integer;ILjava/lang/Object;)Lcom/happycodelucky/backgrounder/SchedulerGuarantees;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCancelsInFlight ()Z
+	public final fun getHonoursWallClock ()Z
+	public final fun getMaxConcurrentTasks ()Ljava/lang/Integer;
+	public final fun getMinimumPeriodicInterval-FghU774 ()Lkotlin/time/Duration;
+	public final fun getSupportsRetryBackoff ()Z
+	public final fun getSurvivesForceQuit ()Z
+	public final fun getSurvivesProcessDeath ()Z
+	public final fun getSurvivesReboot ()Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/happycodelucky/backgrounder/SkipReason {
+}
+
+public final class com/happycodelucky/backgrounder/SkipReason$EphemeralExpired : com/happycodelucky/backgrounder/SkipReason {
+	public static final field INSTANCE Lcom/happycodelucky/backgrounder/SkipReason$EphemeralExpired;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/happycodelucky/backgrounder/SkipReason$FactoryDeclined : com/happycodelucky/backgrounder/SkipReason {
+	public static final field INSTANCE Lcom/happycodelucky/backgrounder/SkipReason$FactoryDeclined;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/happycodelucky/backgrounder/SkipReason$NotRegistered : com/happycodelucky/backgrounder/SkipReason {
+	public static final field INSTANCE Lcom/happycodelucky/backgrounder/SkipReason$NotRegistered;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/happycodelucky/backgrounder/WorkConstraints {
+	public static final field Companion Lcom/happycodelucky/backgrounder/WorkConstraints$Companion;
+	public fun <init> ()V
+	public fun <init> (Lcom/happycodelucky/backgrounder/NetworkRequirement;ZZ)V
+	public synthetic fun <init> (Lcom/happycodelucky/backgrounder/NetworkRequirement;ZZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lcom/happycodelucky/backgrounder/NetworkRequirement;
+	public final fun component2 ()Z
+	public final fun component3 ()Z
+	public final fun copy (Lcom/happycodelucky/backgrounder/NetworkRequirement;ZZ)Lcom/happycodelucky/backgrounder/WorkConstraints;
+	public static synthetic fun copy$default (Lcom/happycodelucky/backgrounder/WorkConstraints;Lcom/happycodelucky/backgrounder/NetworkRequirement;ZZILjava/lang/Object;)Lcom/happycodelucky/backgrounder/WorkConstraints;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getNetworkRequired ()Lcom/happycodelucky/backgrounder/NetworkRequirement;
+	public final fun getRequiresCharging ()Z
+	public final fun getRequiresDeviceIdle ()Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class com/happycodelucky/backgrounder/WorkConstraints$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/happycodelucky/backgrounder/WorkConstraints$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/happycodelucky/backgrounder/WorkConstraints;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/happycodelucky/backgrounder/WorkConstraints;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/happycodelucky/backgrounder/WorkConstraints$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/happycodelucky/backgrounder/WorkInput {
+	public static final field Companion Lcom/happycodelucky/backgrounder/WorkInput$Companion;
+	public static final field MAX_SERIALIZED_BYTES I
+	public final fun entries ()Ljava/util/Set;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun get (Ljava/lang/String;)Lcom/happycodelucky/backgrounder/WorkValue;
+	public final fun getSize ()I
+	public fun hashCode ()I
+	public final fun isEmpty ()Z
+	public final fun keysSnapshot ()Ljava/util/Set;
+	public final fun toJson ()Ljava/lang/String;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class com/happycodelucky/backgrounder/WorkInput$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/happycodelucky/backgrounder/WorkInput$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/happycodelucky/backgrounder/WorkInput;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/happycodelucky/backgrounder/WorkInput;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/happycodelucky/backgrounder/WorkInput$Companion {
+	public final fun empty ()Lcom/happycodelucky/backgrounder/WorkInput;
+	public final fun of ([Lkotlin/Pair;)Lcom/happycodelucky/backgrounder/WorkInput;
+	public final fun ofMap (Ljava/util/Map;)Lcom/happycodelucky/backgrounder/WorkInput;
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public abstract interface class com/happycodelucky/backgrounder/WorkRequest {
+	public static final field Companion Lcom/happycodelucky/backgrounder/WorkRequest$Companion;
+	public abstract fun getConstraints ()Lcom/happycodelucky/backgrounder/WorkConstraints;
+	public abstract fun getEphemeral ()Z
+	public abstract fun getInput ()Lcom/happycodelucky/backgrounder/WorkInput;
+	public abstract fun getTaskId ()Ljava/lang/String;
+}
+
+public final class com/happycodelucky/backgrounder/WorkRequest$Companion {
+	public final fun getMIN_RECOMMENDED_INTERVAL-UwyO8pc ()J
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/happycodelucky/backgrounder/WorkRequest$OneTime : com/happycodelucky/backgrounder/WorkRequest {
+	public static final field Companion Lcom/happycodelucky/backgrounder/WorkRequest$OneTime$Companion;
+	public synthetic fun <init> (Ljava/lang/String;Lcom/happycodelucky/backgrounder/WorkConstraints;Lcom/happycodelucky/backgrounder/WorkInput;ZJLcom/happycodelucky/backgrounder/BackoffPolicy;Lcom/happycodelucky/backgrounder/ExecutionHint;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (Ljava/lang/String;Lcom/happycodelucky/backgrounder/WorkConstraints;Lcom/happycodelucky/backgrounder/WorkInput;ZJLcom/happycodelucky/backgrounder/BackoffPolicy;Lcom/happycodelucky/backgrounder/ExecutionHint;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Lcom/happycodelucky/backgrounder/WorkConstraints;
+	public final fun component3 ()Lcom/happycodelucky/backgrounder/WorkInput;
+	public final fun component4 ()Z
+	public final fun component5-UwyO8pc ()J
+	public final fun component6 ()Lcom/happycodelucky/backgrounder/BackoffPolicy;
+	public final fun component7 ()Lcom/happycodelucky/backgrounder/ExecutionHint;
+	public final fun copy-TUY-ock (Ljava/lang/String;Lcom/happycodelucky/backgrounder/WorkConstraints;Lcom/happycodelucky/backgrounder/WorkInput;ZJLcom/happycodelucky/backgrounder/BackoffPolicy;Lcom/happycodelucky/backgrounder/ExecutionHint;)Lcom/happycodelucky/backgrounder/WorkRequest$OneTime;
+	public static synthetic fun copy-TUY-ock$default (Lcom/happycodelucky/backgrounder/WorkRequest$OneTime;Ljava/lang/String;Lcom/happycodelucky/backgrounder/WorkConstraints;Lcom/happycodelucky/backgrounder/WorkInput;ZJLcom/happycodelucky/backgrounder/BackoffPolicy;Lcom/happycodelucky/backgrounder/ExecutionHint;ILjava/lang/Object;)Lcom/happycodelucky/backgrounder/WorkRequest$OneTime;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBackoff ()Lcom/happycodelucky/backgrounder/BackoffPolicy;
+	public fun getConstraints ()Lcom/happycodelucky/backgrounder/WorkConstraints;
+	public fun getEphemeral ()Z
+	public final fun getExecutionHint ()Lcom/happycodelucky/backgrounder/ExecutionHint;
+	public final fun getInitialDelay-UwyO8pc ()J
+	public fun getInput ()Lcom/happycodelucky/backgrounder/WorkInput;
+	public fun getTaskId ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class com/happycodelucky/backgrounder/WorkRequest$OneTime$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/happycodelucky/backgrounder/WorkRequest$OneTime$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/happycodelucky/backgrounder/WorkRequest$OneTime;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/happycodelucky/backgrounder/WorkRequest$OneTime;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/happycodelucky/backgrounder/WorkRequest$OneTime$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/happycodelucky/backgrounder/WorkRequest$Periodic : com/happycodelucky/backgrounder/WorkRequest {
+	public static final field Companion Lcom/happycodelucky/backgrounder/WorkRequest$Periodic$Companion;
+	public synthetic fun <init> (Ljava/lang/String;Lcom/happycodelucky/backgrounder/WorkConstraints;Lcom/happycodelucky/backgrounder/WorkInput;ZJLkotlin/time/Duration;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (Ljava/lang/String;Lcom/happycodelucky/backgrounder/WorkConstraints;Lcom/happycodelucky/backgrounder/WorkInput;ZJLkotlin/time/Duration;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Lcom/happycodelucky/backgrounder/WorkConstraints;
+	public final fun component3 ()Lcom/happycodelucky/backgrounder/WorkInput;
+	public final fun component4 ()Z
+	public final fun component5-UwyO8pc ()J
+	public final fun component6-FghU774 ()Lkotlin/time/Duration;
+	public final fun copy-WK97znc (Ljava/lang/String;Lcom/happycodelucky/backgrounder/WorkConstraints;Lcom/happycodelucky/backgrounder/WorkInput;ZJLkotlin/time/Duration;)Lcom/happycodelucky/backgrounder/WorkRequest$Periodic;
+	public static synthetic fun copy-WK97znc$default (Lcom/happycodelucky/backgrounder/WorkRequest$Periodic;Ljava/lang/String;Lcom/happycodelucky/backgrounder/WorkConstraints;Lcom/happycodelucky/backgrounder/WorkInput;ZJLkotlin/time/Duration;ILjava/lang/Object;)Lcom/happycodelucky/backgrounder/WorkRequest$Periodic;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getConstraints ()Lcom/happycodelucky/backgrounder/WorkConstraints;
+	public fun getEphemeral ()Z
+	public final fun getFlexWindow-FghU774 ()Lkotlin/time/Duration;
+	public fun getInput ()Lcom/happycodelucky/backgrounder/WorkInput;
+	public final fun getInterval-UwyO8pc ()J
+	public fun getTaskId ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class com/happycodelucky/backgrounder/WorkRequest$Periodic$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/happycodelucky/backgrounder/WorkRequest$Periodic$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/happycodelucky/backgrounder/WorkRequest$Periodic;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/happycodelucky/backgrounder/WorkRequest$Periodic;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/happycodelucky/backgrounder/WorkRequest$Periodic$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public abstract interface class com/happycodelucky/backgrounder/WorkResult {
+}
+
+public final class com/happycodelucky/backgrounder/WorkResult$Failure : com/happycodelucky/backgrounder/WorkResult {
+	public fun <init> (Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;)Lcom/happycodelucky/backgrounder/WorkResult$Failure;
+	public static synthetic fun copy$default (Lcom/happycodelucky/backgrounder/WorkResult$Failure;Ljava/lang/String;ILjava/lang/Object;)Lcom/happycodelucky/backgrounder/WorkResult$Failure;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getReason ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/happycodelucky/backgrounder/WorkResult$Retry : com/happycodelucky/backgrounder/WorkResult {
+	public static final field INSTANCE Lcom/happycodelucky/backgrounder/WorkResult$Retry;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/happycodelucky/backgrounder/WorkResult$Success : com/happycodelucky/backgrounder/WorkResult {
+	public static final field INSTANCE Lcom/happycodelucky/backgrounder/WorkResult$Success;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/happycodelucky/backgrounder/WorkValue {
+	public static final field Companion Lcom/happycodelucky/backgrounder/WorkValue$Companion;
+}
+
+public final class com/happycodelucky/backgrounder/WorkValue$BooleanValue : com/happycodelucky/backgrounder/WorkValue {
+	public static final field Companion Lcom/happycodelucky/backgrounder/WorkValue$BooleanValue$Companion;
+	public fun <init> (Z)V
+	public final fun component1 ()Z
+	public final fun copy (Z)Lcom/happycodelucky/backgrounder/WorkValue$BooleanValue;
+	public static synthetic fun copy$default (Lcom/happycodelucky/backgrounder/WorkValue$BooleanValue;ZILjava/lang/Object;)Lcom/happycodelucky/backgrounder/WorkValue$BooleanValue;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getValue ()Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class com/happycodelucky/backgrounder/WorkValue$BooleanValue$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/happycodelucky/backgrounder/WorkValue$BooleanValue$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/happycodelucky/backgrounder/WorkValue$BooleanValue;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/happycodelucky/backgrounder/WorkValue$BooleanValue;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/happycodelucky/backgrounder/WorkValue$BooleanValue$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/happycodelucky/backgrounder/WorkValue$BytesValue : com/happycodelucky/backgrounder/WorkValue {
+	public static final field Companion Lcom/happycodelucky/backgrounder/WorkValue$BytesValue$Companion;
+	public fun <init> ([B)V
+	public final fun component1 ()[B
+	public final fun copy ([B)Lcom/happycodelucky/backgrounder/WorkValue$BytesValue;
+	public static synthetic fun copy$default (Lcom/happycodelucky/backgrounder/WorkValue$BytesValue;[BILjava/lang/Object;)Lcom/happycodelucky/backgrounder/WorkValue$BytesValue;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getValue ()[B
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class com/happycodelucky/backgrounder/WorkValue$BytesValue$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/happycodelucky/backgrounder/WorkValue$BytesValue$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/happycodelucky/backgrounder/WorkValue$BytesValue;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/happycodelucky/backgrounder/WorkValue$BytesValue;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/happycodelucky/backgrounder/WorkValue$BytesValue$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/happycodelucky/backgrounder/WorkValue$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/happycodelucky/backgrounder/WorkValue$DoubleValue : com/happycodelucky/backgrounder/WorkValue {
+	public static final field Companion Lcom/happycodelucky/backgrounder/WorkValue$DoubleValue$Companion;
+	public fun <init> (D)V
+	public final fun component1 ()D
+	public final fun copy (D)Lcom/happycodelucky/backgrounder/WorkValue$DoubleValue;
+	public static synthetic fun copy$default (Lcom/happycodelucky/backgrounder/WorkValue$DoubleValue;DILjava/lang/Object;)Lcom/happycodelucky/backgrounder/WorkValue$DoubleValue;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getValue ()D
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class com/happycodelucky/backgrounder/WorkValue$DoubleValue$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/happycodelucky/backgrounder/WorkValue$DoubleValue$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/happycodelucky/backgrounder/WorkValue$DoubleValue;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/happycodelucky/backgrounder/WorkValue$DoubleValue;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/happycodelucky/backgrounder/WorkValue$DoubleValue$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/happycodelucky/backgrounder/WorkValue$LongValue : com/happycodelucky/backgrounder/WorkValue {
+	public static final field Companion Lcom/happycodelucky/backgrounder/WorkValue$LongValue$Companion;
+	public fun <init> (J)V
+	public final fun component1 ()J
+	public final fun copy (J)Lcom/happycodelucky/backgrounder/WorkValue$LongValue;
+	public static synthetic fun copy$default (Lcom/happycodelucky/backgrounder/WorkValue$LongValue;JILjava/lang/Object;)Lcom/happycodelucky/backgrounder/WorkValue$LongValue;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getValue ()J
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class com/happycodelucky/backgrounder/WorkValue$LongValue$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/happycodelucky/backgrounder/WorkValue$LongValue$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/happycodelucky/backgrounder/WorkValue$LongValue;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/happycodelucky/backgrounder/WorkValue$LongValue;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/happycodelucky/backgrounder/WorkValue$LongValue$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/happycodelucky/backgrounder/WorkValue$StringValue : com/happycodelucky/backgrounder/WorkValue {
+	public static final field Companion Lcom/happycodelucky/backgrounder/WorkValue$StringValue$Companion;
+	public fun <init> (Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;)Lcom/happycodelucky/backgrounder/WorkValue$StringValue;
+	public static synthetic fun copy$default (Lcom/happycodelucky/backgrounder/WorkValue$StringValue;Ljava/lang/String;ILjava/lang/Object;)Lcom/happycodelucky/backgrounder/WorkValue$StringValue;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getValue ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class com/happycodelucky/backgrounder/WorkValue$StringValue$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/happycodelucky/backgrounder/WorkValue$StringValue$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/happycodelucky/backgrounder/WorkValue$StringValue;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/happycodelucky/backgrounder/WorkValue$StringValue;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/happycodelucky/backgrounder/WorkValue$StringValue$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/happycodelucky/backgrounder/WorkerContext {
+	public final fun getAttempt ()I
+	public final fun getCapabilities ()Lcom/happycodelucky/backgrounder/PlatformCapabilities;
+	public final fun getInput ()Lcom/happycodelucky/backgrounder/WorkInput;
+	public final fun getTaskId ()Ljava/lang/String;
+}
+
+public final class com/happycodelucky/backgrounder/WorkerRegistry {
+	public final fun factoryDescriptors ()Ljava/util/List;
+	public final fun register (Lcom/happycodelucky/backgrounder/BackgroundWorkerFactory;)V
+	public final fun register (Ljava/lang/String;Lkotlin/jvm/functions/Function0;)V
+	public final fun registeredIds ()Ljava/util/Set;
+}
+
+public final class com/happycodelucky/backgrounder/WorkerRegistry$FactoryDeclinedException : java/lang/IllegalStateException {
+	public fun <init> (Ljava/lang/String;)V
+	public final fun getTaskId ()Ljava/lang/String;
+}
+
+public final class com/happycodelucky/backgrounder/WorkerRegistry$NoFactoryRegisteredException : java/lang/IllegalStateException {
+	public fun <init> (Ljava/lang/String;)V
+	public final fun getTaskId ()Ljava/lang/String;
+}
+

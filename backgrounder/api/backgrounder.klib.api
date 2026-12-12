@@ -1,0 +1,1255 @@
+// Klib ABI Dump
+// Targets: [iosArm64, iosSimulatorArm64, macosArm64]
+// Alias: ios => [iosArm64, iosSimulatorArm64]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <com.happycodelucky.backgrounder:backgrounder>
+open annotation class com.happycodelucky.backgrounder/BGTaskSchedulerPermittedIdentifier : kotlin/Annotation { // com.happycodelucky.backgrounder/BGTaskSchedulerPermittedIdentifier|null[0]
+    constructor <init>() // com.happycodelucky.backgrounder/BGTaskSchedulerPermittedIdentifier.<init>|<init>(){}[0]
+}
+
+final enum class com.happycodelucky.backgrounder/ConflictPolicy : kotlin/Enum<com.happycodelucky.backgrounder/ConflictPolicy> { // com.happycodelucky.backgrounder/ConflictPolicy|null[0]
+    enum entry Keep // com.happycodelucky.backgrounder/ConflictPolicy.Keep|null[0]
+    enum entry Replace // com.happycodelucky.backgrounder/ConflictPolicy.Replace|null[0]
+
+    final val entries // com.happycodelucky.backgrounder/ConflictPolicy.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.happycodelucky.backgrounder/ConflictPolicy> // com.happycodelucky.backgrounder/ConflictPolicy.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): com.happycodelucky.backgrounder/ConflictPolicy // com.happycodelucky.backgrounder/ConflictPolicy.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.happycodelucky.backgrounder/ConflictPolicy> // com.happycodelucky.backgrounder/ConflictPolicy.values|values#static(){}[0]
+}
+
+final enum class com.happycodelucky.backgrounder/NetworkRequirement : kotlin/Enum<com.happycodelucky.backgrounder/NetworkRequirement> { // com.happycodelucky.backgrounder/NetworkRequirement|null[0]
+    enum entry Any // com.happycodelucky.backgrounder/NetworkRequirement.Any|null[0]
+    enum entry None // com.happycodelucky.backgrounder/NetworkRequirement.None|null[0]
+    enum entry Unmetered // com.happycodelucky.backgrounder/NetworkRequirement.Unmetered|null[0]
+
+    final val entries // com.happycodelucky.backgrounder/NetworkRequirement.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.happycodelucky.backgrounder/NetworkRequirement> // com.happycodelucky.backgrounder/NetworkRequirement.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): com.happycodelucky.backgrounder/NetworkRequirement // com.happycodelucky.backgrounder/NetworkRequirement.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.happycodelucky.backgrounder/NetworkRequirement> // com.happycodelucky.backgrounder/NetworkRequirement.values|values#static(){}[0]
+}
+
+final enum class com.happycodelucky.backgrounder/QuotaPolicy : kotlin/Enum<com.happycodelucky.backgrounder/QuotaPolicy> { // com.happycodelucky.backgrounder/QuotaPolicy|null[0]
+    enum entry Drop // com.happycodelucky.backgrounder/QuotaPolicy.Drop|null[0]
+    enum entry RunAsRegular // com.happycodelucky.backgrounder/QuotaPolicy.RunAsRegular|null[0]
+
+    final val entries // com.happycodelucky.backgrounder/QuotaPolicy.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.happycodelucky.backgrounder/QuotaPolicy> // com.happycodelucky.backgrounder/QuotaPolicy.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): com.happycodelucky.backgrounder/QuotaPolicy // com.happycodelucky.backgrounder/QuotaPolicy.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.happycodelucky.backgrounder/QuotaPolicy> // com.happycodelucky.backgrounder/QuotaPolicy.values|values#static(){}[0]
+}
+
+abstract fun interface com.happycodelucky.backgrounder/BackgroundWorker { // com.happycodelucky.backgrounder/BackgroundWorker|null[0]
+    abstract suspend fun execute(com.happycodelucky.backgrounder/WorkerContext): com.happycodelucky.backgrounder/WorkResult // com.happycodelucky.backgrounder/BackgroundWorker.execute|execute(com.happycodelucky.backgrounder.WorkerContext){}[0]
+}
+
+abstract interface com.happycodelucky.backgrounder/BackgroundWorkerFactory { // com.happycodelucky.backgrounder/BackgroundWorkerFactory|null[0]
+    abstract val taskIds // com.happycodelucky.backgrounder/BackgroundWorkerFactory.taskIds|{}taskIds[0]
+        abstract fun <get-taskIds>(): kotlin.collections/Set<kotlin/String> // com.happycodelucky.backgrounder/BackgroundWorkerFactory.taskIds.<get-taskIds>|<get-taskIds>(){}[0]
+    open val factoryId // com.happycodelucky.backgrounder/BackgroundWorkerFactory.factoryId|{}factoryId[0]
+        open fun <get-factoryId>(): kotlin/String? // com.happycodelucky.backgrounder/BackgroundWorkerFactory.factoryId.<get-factoryId>|<get-factoryId>(){}[0]
+
+    abstract fun create(kotlin/String): com.happycodelucky.backgrounder/BackgroundWorker? // com.happycodelucky.backgrounder/BackgroundWorkerFactory.create|create(kotlin.String){}[0]
+}
+
+abstract interface com.happycodelucky.backgrounder/BackgrounderEventListener { // com.happycodelucky.backgrounder/BackgrounderEventListener|null[0]
+    abstract fun onCancelled(kotlin/String) // com.happycodelucky.backgrounder/BackgrounderEventListener.onCancelled|onCancelled(kotlin.String){}[0]
+    abstract fun onCompleted(kotlin/String, kotlin/Int, com.happycodelucky.backgrounder/WorkResult) // com.happycodelucky.backgrounder/BackgrounderEventListener.onCompleted|onCompleted(kotlin.String;kotlin.Int;com.happycodelucky.backgrounder.WorkResult){}[0]
+    abstract fun onScheduled(kotlin/String, com.happycodelucky.backgrounder/WorkRequest) // com.happycodelucky.backgrounder/BackgrounderEventListener.onScheduled|onScheduled(kotlin.String;com.happycodelucky.backgrounder.WorkRequest){}[0]
+    abstract fun onStarted(kotlin/String, kotlin/Int) // com.happycodelucky.backgrounder/BackgrounderEventListener.onStarted|onStarted(kotlin.String;kotlin.Int){}[0]
+
+    final object Companion { // com.happycodelucky.backgrounder/BackgrounderEventListener.Companion|null[0]
+        final val Noop // com.happycodelucky.backgrounder/BackgrounderEventListener.Companion.Noop|{}Noop[0]
+            final fun <get-Noop>(): com.happycodelucky.backgrounder/BackgrounderEventListener // com.happycodelucky.backgrounder/BackgrounderEventListener.Companion.Noop.<get-Noop>|<get-Noop>(){}[0]
+    }
+}
+
+sealed interface com.happycodelucky.backgrounder/AttemptFailureReason { // com.happycodelucky.backgrounder/AttemptFailureReason|null[0]
+    final class FactoryThrew : com.happycodelucky.backgrounder/AttemptFailureReason { // com.happycodelucky.backgrounder/AttemptFailureReason.FactoryThrew|null[0]
+        constructor <init>(kotlin/Throwable, kotlin/String? = ..., kotlin/String? = ...) // com.happycodelucky.backgrounder/AttemptFailureReason.FactoryThrew.<init>|<init>(kotlin.Throwable;kotlin.String?;kotlin.String?){}[0]
+
+        final val cause // com.happycodelucky.backgrounder/AttemptFailureReason.FactoryThrew.cause|{}cause[0]
+            final fun <get-cause>(): kotlin/Throwable // com.happycodelucky.backgrounder/AttemptFailureReason.FactoryThrew.cause.<get-cause>|<get-cause>(){}[0]
+        final val causeMessage // com.happycodelucky.backgrounder/AttemptFailureReason.FactoryThrew.causeMessage|{}causeMessage[0]
+            final fun <get-causeMessage>(): kotlin/String? // com.happycodelucky.backgrounder/AttemptFailureReason.FactoryThrew.causeMessage.<get-causeMessage>|<get-causeMessage>(){}[0]
+        final val causeType // com.happycodelucky.backgrounder/AttemptFailureReason.FactoryThrew.causeType|{}causeType[0]
+            final fun <get-causeType>(): kotlin/String? // com.happycodelucky.backgrounder/AttemptFailureReason.FactoryThrew.causeType.<get-causeType>|<get-causeType>(){}[0]
+
+        final fun component1(): kotlin/Throwable // com.happycodelucky.backgrounder/AttemptFailureReason.FactoryThrew.component1|component1(){}[0]
+        final fun component2(): kotlin/String? // com.happycodelucky.backgrounder/AttemptFailureReason.FactoryThrew.component2|component2(){}[0]
+        final fun component3(): kotlin/String? // com.happycodelucky.backgrounder/AttemptFailureReason.FactoryThrew.component3|component3(){}[0]
+        final fun copy(kotlin/Throwable = ..., kotlin/String? = ..., kotlin/String? = ...): com.happycodelucky.backgrounder/AttemptFailureReason.FactoryThrew // com.happycodelucky.backgrounder/AttemptFailureReason.FactoryThrew.copy|copy(kotlin.Throwable;kotlin.String?;kotlin.String?){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.happycodelucky.backgrounder/AttemptFailureReason.FactoryThrew.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.happycodelucky.backgrounder/AttemptFailureReason.FactoryThrew.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.happycodelucky.backgrounder/AttemptFailureReason.FactoryThrew.toString|toString(){}[0]
+    }
+
+    final class WorkerThrew : com.happycodelucky.backgrounder/AttemptFailureReason { // com.happycodelucky.backgrounder/AttemptFailureReason.WorkerThrew|null[0]
+        constructor <init>(kotlin/Throwable, kotlin/String? = ..., kotlin/String? = ...) // com.happycodelucky.backgrounder/AttemptFailureReason.WorkerThrew.<init>|<init>(kotlin.Throwable;kotlin.String?;kotlin.String?){}[0]
+
+        final val cause // com.happycodelucky.backgrounder/AttemptFailureReason.WorkerThrew.cause|{}cause[0]
+            final fun <get-cause>(): kotlin/Throwable // com.happycodelucky.backgrounder/AttemptFailureReason.WorkerThrew.cause.<get-cause>|<get-cause>(){}[0]
+        final val causeMessage // com.happycodelucky.backgrounder/AttemptFailureReason.WorkerThrew.causeMessage|{}causeMessage[0]
+            final fun <get-causeMessage>(): kotlin/String? // com.happycodelucky.backgrounder/AttemptFailureReason.WorkerThrew.causeMessage.<get-causeMessage>|<get-causeMessage>(){}[0]
+        final val causeType // com.happycodelucky.backgrounder/AttemptFailureReason.WorkerThrew.causeType|{}causeType[0]
+            final fun <get-causeType>(): kotlin/String? // com.happycodelucky.backgrounder/AttemptFailureReason.WorkerThrew.causeType.<get-causeType>|<get-causeType>(){}[0]
+
+        final fun component1(): kotlin/Throwable // com.happycodelucky.backgrounder/AttemptFailureReason.WorkerThrew.component1|component1(){}[0]
+        final fun component2(): kotlin/String? // com.happycodelucky.backgrounder/AttemptFailureReason.WorkerThrew.component2|component2(){}[0]
+        final fun component3(): kotlin/String? // com.happycodelucky.backgrounder/AttemptFailureReason.WorkerThrew.component3|component3(){}[0]
+        final fun copy(kotlin/Throwable = ..., kotlin/String? = ..., kotlin/String? = ...): com.happycodelucky.backgrounder/AttemptFailureReason.WorkerThrew // com.happycodelucky.backgrounder/AttemptFailureReason.WorkerThrew.copy|copy(kotlin.Throwable;kotlin.String?;kotlin.String?){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.happycodelucky.backgrounder/AttemptFailureReason.WorkerThrew.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.happycodelucky.backgrounder/AttemptFailureReason.WorkerThrew.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.happycodelucky.backgrounder/AttemptFailureReason.WorkerThrew.toString|toString(){}[0]
+    }
+
+    final object ExpiredByOS : com.happycodelucky.backgrounder/AttemptFailureReason { // com.happycodelucky.backgrounder/AttemptFailureReason.ExpiredByOS|null[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.happycodelucky.backgrounder/AttemptFailureReason.ExpiredByOS.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.happycodelucky.backgrounder/AttemptFailureReason.ExpiredByOS.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.happycodelucky.backgrounder/AttemptFailureReason.ExpiredByOS.toString|toString(){}[0]
+    }
+}
+
+sealed interface com.happycodelucky.backgrounder/BackoffPolicy { // com.happycodelucky.backgrounder/BackoffPolicy|null[0]
+    abstract val maxAttempts // com.happycodelucky.backgrounder/BackoffPolicy.maxAttempts|{}maxAttempts[0]
+        abstract fun <get-maxAttempts>(): kotlin/Int // com.happycodelucky.backgrounder/BackoffPolicy.maxAttempts.<get-maxAttempts>|<get-maxAttempts>(){}[0]
+
+    abstract fun delayFor(kotlin/Int): kotlin.time/Duration // com.happycodelucky.backgrounder/BackoffPolicy.delayFor|delayFor(kotlin.Int){}[0]
+
+    final class Exponential : com.happycodelucky.backgrounder/BackoffPolicy { // com.happycodelucky.backgrounder/BackoffPolicy.Exponential|null[0]
+        constructor <init>(kotlin.time/Duration = ..., kotlin/Int = ...) // com.happycodelucky.backgrounder/BackoffPolicy.Exponential.<init>|<init>(kotlin.time.Duration;kotlin.Int){}[0]
+
+        final val initialDelay // com.happycodelucky.backgrounder/BackoffPolicy.Exponential.initialDelay|{}initialDelay[0]
+            final fun <get-initialDelay>(): kotlin.time/Duration // com.happycodelucky.backgrounder/BackoffPolicy.Exponential.initialDelay.<get-initialDelay>|<get-initialDelay>(){}[0]
+        final val maxAttempts // com.happycodelucky.backgrounder/BackoffPolicy.Exponential.maxAttempts|{}maxAttempts[0]
+            final fun <get-maxAttempts>(): kotlin/Int // com.happycodelucky.backgrounder/BackoffPolicy.Exponential.maxAttempts.<get-maxAttempts>|<get-maxAttempts>(){}[0]
+
+        final fun component1(): kotlin.time/Duration // com.happycodelucky.backgrounder/BackoffPolicy.Exponential.component1|component1(){}[0]
+        final fun component2(): kotlin/Int // com.happycodelucky.backgrounder/BackoffPolicy.Exponential.component2|component2(){}[0]
+        final fun copy(kotlin.time/Duration = ..., kotlin/Int = ...): com.happycodelucky.backgrounder/BackoffPolicy.Exponential // com.happycodelucky.backgrounder/BackoffPolicy.Exponential.copy|copy(kotlin.time.Duration;kotlin.Int){}[0]
+        final fun delayFor(kotlin/Int): kotlin.time/Duration // com.happycodelucky.backgrounder/BackoffPolicy.Exponential.delayFor|delayFor(kotlin.Int){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.happycodelucky.backgrounder/BackoffPolicy.Exponential.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.happycodelucky.backgrounder/BackoffPolicy.Exponential.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.happycodelucky.backgrounder/BackoffPolicy.Exponential.toString|toString(){}[0]
+
+        final object $serializer : kotlinx.serialization.internal/GeneratedSerializer<com.happycodelucky.backgrounder/BackoffPolicy.Exponential> { // com.happycodelucky.backgrounder/BackoffPolicy.Exponential.$serializer|null[0]
+            final val descriptor // com.happycodelucky.backgrounder/BackoffPolicy.Exponential.$serializer.descriptor|{}descriptor[0]
+                final fun <get-descriptor>(): kotlinx.serialization.descriptors/SerialDescriptor // com.happycodelucky.backgrounder/BackoffPolicy.Exponential.$serializer.descriptor.<get-descriptor>|<get-descriptor>(){}[0]
+
+            final fun childSerializers(): kotlin/Array<kotlinx.serialization/KSerializer<*>> // com.happycodelucky.backgrounder/BackoffPolicy.Exponential.$serializer.childSerializers|childSerializers(){}[0]
+            final fun deserialize(kotlinx.serialization.encoding/Decoder): com.happycodelucky.backgrounder/BackoffPolicy.Exponential // com.happycodelucky.backgrounder/BackoffPolicy.Exponential.$serializer.deserialize|deserialize(kotlinx.serialization.encoding.Decoder){}[0]
+            final fun serialize(kotlinx.serialization.encoding/Encoder, com.happycodelucky.backgrounder/BackoffPolicy.Exponential) // com.happycodelucky.backgrounder/BackoffPolicy.Exponential.$serializer.serialize|serialize(kotlinx.serialization.encoding.Encoder;com.happycodelucky.backgrounder.BackoffPolicy.Exponential){}[0]
+        }
+
+        final object Companion { // com.happycodelucky.backgrounder/BackoffPolicy.Exponential.Companion|null[0]
+            final fun serializer(): kotlinx.serialization/KSerializer<com.happycodelucky.backgrounder/BackoffPolicy.Exponential> // com.happycodelucky.backgrounder/BackoffPolicy.Exponential.Companion.serializer|serializer(){}[0]
+        }
+    }
+
+    final class Linear : com.happycodelucky.backgrounder/BackoffPolicy { // com.happycodelucky.backgrounder/BackoffPolicy.Linear|null[0]
+        constructor <init>(kotlin.time/Duration = ..., kotlin/Int = ...) // com.happycodelucky.backgrounder/BackoffPolicy.Linear.<init>|<init>(kotlin.time.Duration;kotlin.Int){}[0]
+
+        final val initialDelay // com.happycodelucky.backgrounder/BackoffPolicy.Linear.initialDelay|{}initialDelay[0]
+            final fun <get-initialDelay>(): kotlin.time/Duration // com.happycodelucky.backgrounder/BackoffPolicy.Linear.initialDelay.<get-initialDelay>|<get-initialDelay>(){}[0]
+        final val maxAttempts // com.happycodelucky.backgrounder/BackoffPolicy.Linear.maxAttempts|{}maxAttempts[0]
+            final fun <get-maxAttempts>(): kotlin/Int // com.happycodelucky.backgrounder/BackoffPolicy.Linear.maxAttempts.<get-maxAttempts>|<get-maxAttempts>(){}[0]
+
+        final fun component1(): kotlin.time/Duration // com.happycodelucky.backgrounder/BackoffPolicy.Linear.component1|component1(){}[0]
+        final fun component2(): kotlin/Int // com.happycodelucky.backgrounder/BackoffPolicy.Linear.component2|component2(){}[0]
+        final fun copy(kotlin.time/Duration = ..., kotlin/Int = ...): com.happycodelucky.backgrounder/BackoffPolicy.Linear // com.happycodelucky.backgrounder/BackoffPolicy.Linear.copy|copy(kotlin.time.Duration;kotlin.Int){}[0]
+        final fun delayFor(kotlin/Int): kotlin.time/Duration // com.happycodelucky.backgrounder/BackoffPolicy.Linear.delayFor|delayFor(kotlin.Int){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.happycodelucky.backgrounder/BackoffPolicy.Linear.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.happycodelucky.backgrounder/BackoffPolicy.Linear.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.happycodelucky.backgrounder/BackoffPolicy.Linear.toString|toString(){}[0]
+
+        final object $serializer : kotlinx.serialization.internal/GeneratedSerializer<com.happycodelucky.backgrounder/BackoffPolicy.Linear> { // com.happycodelucky.backgrounder/BackoffPolicy.Linear.$serializer|null[0]
+            final val descriptor // com.happycodelucky.backgrounder/BackoffPolicy.Linear.$serializer.descriptor|{}descriptor[0]
+                final fun <get-descriptor>(): kotlinx.serialization.descriptors/SerialDescriptor // com.happycodelucky.backgrounder/BackoffPolicy.Linear.$serializer.descriptor.<get-descriptor>|<get-descriptor>(){}[0]
+
+            final fun childSerializers(): kotlin/Array<kotlinx.serialization/KSerializer<*>> // com.happycodelucky.backgrounder/BackoffPolicy.Linear.$serializer.childSerializers|childSerializers(){}[0]
+            final fun deserialize(kotlinx.serialization.encoding/Decoder): com.happycodelucky.backgrounder/BackoffPolicy.Linear // com.happycodelucky.backgrounder/BackoffPolicy.Linear.$serializer.deserialize|deserialize(kotlinx.serialization.encoding.Decoder){}[0]
+            final fun serialize(kotlinx.serialization.encoding/Encoder, com.happycodelucky.backgrounder/BackoffPolicy.Linear) // com.happycodelucky.backgrounder/BackoffPolicy.Linear.$serializer.serialize|serialize(kotlinx.serialization.encoding.Encoder;com.happycodelucky.backgrounder.BackoffPolicy.Linear){}[0]
+        }
+
+        final object Companion { // com.happycodelucky.backgrounder/BackoffPolicy.Linear.Companion|null[0]
+            final fun serializer(): kotlinx.serialization/KSerializer<com.happycodelucky.backgrounder/BackoffPolicy.Linear> // com.happycodelucky.backgrounder/BackoffPolicy.Linear.Companion.serializer|serializer(){}[0]
+        }
+    }
+
+    final object Companion : kotlinx.serialization.internal/SerializerFactory { // com.happycodelucky.backgrounder/BackoffPolicy.Companion|null[0]
+        final const val DEFAULT_MAX_ATTEMPTS // com.happycodelucky.backgrounder/BackoffPolicy.Companion.DEFAULT_MAX_ATTEMPTS|{}DEFAULT_MAX_ATTEMPTS[0]
+            final fun <get-DEFAULT_MAX_ATTEMPTS>(): kotlin/Int // com.happycodelucky.backgrounder/BackoffPolicy.Companion.DEFAULT_MAX_ATTEMPTS.<get-DEFAULT_MAX_ATTEMPTS>|<get-DEFAULT_MAX_ATTEMPTS>(){}[0]
+        final const val MAX_MAX_ATTEMPTS // com.happycodelucky.backgrounder/BackoffPolicy.Companion.MAX_MAX_ATTEMPTS|{}MAX_MAX_ATTEMPTS[0]
+            final fun <get-MAX_MAX_ATTEMPTS>(): kotlin/Int // com.happycodelucky.backgrounder/BackoffPolicy.Companion.MAX_MAX_ATTEMPTS.<get-MAX_MAX_ATTEMPTS>|<get-MAX_MAX_ATTEMPTS>(){}[0]
+
+        final val MAX_BACKOFF // com.happycodelucky.backgrounder/BackoffPolicy.Companion.MAX_BACKOFF|{}MAX_BACKOFF[0]
+            final fun <get-MAX_BACKOFF>(): kotlin.time/Duration // com.happycodelucky.backgrounder/BackoffPolicy.Companion.MAX_BACKOFF.<get-MAX_BACKOFF>|<get-MAX_BACKOFF>(){}[0]
+        final val MIN_BACKOFF // com.happycodelucky.backgrounder/BackoffPolicy.Companion.MIN_BACKOFF|{}MIN_BACKOFF[0]
+            final fun <get-MIN_BACKOFF>(): kotlin.time/Duration // com.happycodelucky.backgrounder/BackoffPolicy.Companion.MIN_BACKOFF.<get-MIN_BACKOFF>|<get-MIN_BACKOFF>(){}[0]
+
+        final fun exponential(kotlin.time/Duration = ..., kotlin/Int = ...): com.happycodelucky.backgrounder/BackoffPolicy // com.happycodelucky.backgrounder/BackoffPolicy.Companion.exponential|exponential(kotlin.time.Duration;kotlin.Int){}[0]
+        final fun linear(kotlin.time/Duration = ..., kotlin/Int = ...): com.happycodelucky.backgrounder/BackoffPolicy // com.happycodelucky.backgrounder/BackoffPolicy.Companion.linear|linear(kotlin.time.Duration;kotlin.Int){}[0]
+        final fun serializer(): kotlinx.serialization/KSerializer<com.happycodelucky.backgrounder/BackoffPolicy> // com.happycodelucky.backgrounder/BackoffPolicy.Companion.serializer|serializer(){}[0]
+        final fun serializer(kotlin/Array<out kotlinx.serialization/KSerializer<*>>...): kotlinx.serialization/KSerializer<*> // com.happycodelucky.backgrounder/BackoffPolicy.Companion.serializer|serializer(kotlin.Array<out|kotlinx.serialization.KSerializer<*>>...){}[0]
+    }
+}
+
+sealed interface com.happycodelucky.backgrounder/CancelOutcome { // com.happycodelucky.backgrounder/CancelOutcome|null[0]
+    final class Cancelled : com.happycodelucky.backgrounder/CancelOutcome { // com.happycodelucky.backgrounder/CancelOutcome.Cancelled|null[0]
+        constructor <init>(kotlin/Int) // com.happycodelucky.backgrounder/CancelOutcome.Cancelled.<init>|<init>(kotlin.Int){}[0]
+
+        final val pendingCleared // com.happycodelucky.backgrounder/CancelOutcome.Cancelled.pendingCleared|{}pendingCleared[0]
+            final fun <get-pendingCleared>(): kotlin/Int // com.happycodelucky.backgrounder/CancelOutcome.Cancelled.pendingCleared.<get-pendingCleared>|<get-pendingCleared>(){}[0]
+
+        final fun component1(): kotlin/Int // com.happycodelucky.backgrounder/CancelOutcome.Cancelled.component1|component1(){}[0]
+        final fun copy(kotlin/Int = ...): com.happycodelucky.backgrounder/CancelOutcome.Cancelled // com.happycodelucky.backgrounder/CancelOutcome.Cancelled.copy|copy(kotlin.Int){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.happycodelucky.backgrounder/CancelOutcome.Cancelled.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.happycodelucky.backgrounder/CancelOutcome.Cancelled.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.happycodelucky.backgrounder/CancelOutcome.Cancelled.toString|toString(){}[0]
+    }
+
+    final object NoSuchTask : com.happycodelucky.backgrounder/CancelOutcome { // com.happycodelucky.backgrounder/CancelOutcome.NoSuchTask|null[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.happycodelucky.backgrounder/CancelOutcome.NoSuchTask.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.happycodelucky.backgrounder/CancelOutcome.NoSuchTask.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.happycodelucky.backgrounder/CancelOutcome.NoSuchTask.toString|toString(){}[0]
+    }
+}
+
+sealed interface com.happycodelucky.backgrounder/CancelSource { // com.happycodelucky.backgrounder/CancelSource|null[0]
+    final object Replaced : com.happycodelucky.backgrounder/CancelSource { // com.happycodelucky.backgrounder/CancelSource.Replaced|null[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.happycodelucky.backgrounder/CancelSource.Replaced.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.happycodelucky.backgrounder/CancelSource.Replaced.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.happycodelucky.backgrounder/CancelSource.Replaced.toString|toString(){}[0]
+    }
+
+    final object Shutdown : com.happycodelucky.backgrounder/CancelSource { // com.happycodelucky.backgrounder/CancelSource.Shutdown|null[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.happycodelucky.backgrounder/CancelSource.Shutdown.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.happycodelucky.backgrounder/CancelSource.Shutdown.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.happycodelucky.backgrounder/CancelSource.Shutdown.toString|toString(){}[0]
+    }
+
+    final object User : com.happycodelucky.backgrounder/CancelSource { // com.happycodelucky.backgrounder/CancelSource.User|null[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.happycodelucky.backgrounder/CancelSource.User.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.happycodelucky.backgrounder/CancelSource.User.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.happycodelucky.backgrounder/CancelSource.User.toString|toString(){}[0]
+    }
+}
+
+sealed interface com.happycodelucky.backgrounder/DeferralReason { // com.happycodelucky.backgrounder/DeferralReason|null[0]
+    final class BackoffWindow : com.happycodelucky.backgrounder/DeferralReason { // com.happycodelucky.backgrounder/DeferralReason.BackoffWindow|null[0]
+        constructor <init>(kotlin.time/Instant?) // com.happycodelucky.backgrounder/DeferralReason.BackoffWindow.<init>|<init>(kotlin.time.Instant?){}[0]
+
+        final val until // com.happycodelucky.backgrounder/DeferralReason.BackoffWindow.until|{}until[0]
+            final fun <get-until>(): kotlin.time/Instant? // com.happycodelucky.backgrounder/DeferralReason.BackoffWindow.until.<get-until>|<get-until>(){}[0]
+
+        final fun component1(): kotlin.time/Instant? // com.happycodelucky.backgrounder/DeferralReason.BackoffWindow.component1|component1(){}[0]
+        final fun copy(kotlin.time/Instant? = ...): com.happycodelucky.backgrounder/DeferralReason.BackoffWindow // com.happycodelucky.backgrounder/DeferralReason.BackoffWindow.copy|copy(kotlin.time.Instant?){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.happycodelucky.backgrounder/DeferralReason.BackoffWindow.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.happycodelucky.backgrounder/DeferralReason.BackoffWindow.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.happycodelucky.backgrounder/DeferralReason.BackoffWindow.toString|toString(){}[0]
+    }
+
+    final class ReachabilityTimeout : com.happycodelucky.backgrounder/DeferralReason { // com.happycodelucky.backgrounder/DeferralReason.ReachabilityTimeout|null[0]
+        constructor <init>(com.happycodelucky.backgrounder/NetworkRequirement, kotlin.time/Duration) // com.happycodelucky.backgrounder/DeferralReason.ReachabilityTimeout.<init>|<init>(com.happycodelucky.backgrounder.NetworkRequirement;kotlin.time.Duration){}[0]
+
+        final val requirement // com.happycodelucky.backgrounder/DeferralReason.ReachabilityTimeout.requirement|{}requirement[0]
+            final fun <get-requirement>(): com.happycodelucky.backgrounder/NetworkRequirement // com.happycodelucky.backgrounder/DeferralReason.ReachabilityTimeout.requirement.<get-requirement>|<get-requirement>(){}[0]
+        final val waited // com.happycodelucky.backgrounder/DeferralReason.ReachabilityTimeout.waited|{}waited[0]
+            final fun <get-waited>(): kotlin.time/Duration // com.happycodelucky.backgrounder/DeferralReason.ReachabilityTimeout.waited.<get-waited>|<get-waited>(){}[0]
+
+        final fun component1(): com.happycodelucky.backgrounder/NetworkRequirement // com.happycodelucky.backgrounder/DeferralReason.ReachabilityTimeout.component1|component1(){}[0]
+        final fun component2(): kotlin.time/Duration // com.happycodelucky.backgrounder/DeferralReason.ReachabilityTimeout.component2|component2(){}[0]
+        final fun copy(com.happycodelucky.backgrounder/NetworkRequirement = ..., kotlin.time/Duration = ...): com.happycodelucky.backgrounder/DeferralReason.ReachabilityTimeout // com.happycodelucky.backgrounder/DeferralReason.ReachabilityTimeout.copy|copy(com.happycodelucky.backgrounder.NetworkRequirement;kotlin.time.Duration){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.happycodelucky.backgrounder/DeferralReason.ReachabilityTimeout.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.happycodelucky.backgrounder/DeferralReason.ReachabilityTimeout.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.happycodelucky.backgrounder/DeferralReason.ReachabilityTimeout.toString|toString(){}[0]
+    }
+
+    final object ChargingNotMet : com.happycodelucky.backgrounder/DeferralReason { // com.happycodelucky.backgrounder/DeferralReason.ChargingNotMet|null[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.happycodelucky.backgrounder/DeferralReason.ChargingNotMet.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.happycodelucky.backgrounder/DeferralReason.ChargingNotMet.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.happycodelucky.backgrounder/DeferralReason.ChargingNotMet.toString|toString(){}[0]
+    }
+
+    final object NoMatchingTick : com.happycodelucky.backgrounder/DeferralReason { // com.happycodelucky.backgrounder/DeferralReason.NoMatchingTick|null[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.happycodelucky.backgrounder/DeferralReason.NoMatchingTick.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.happycodelucky.backgrounder/DeferralReason.NoMatchingTick.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.happycodelucky.backgrounder/DeferralReason.NoMatchingTick.toString|toString(){}[0]
+    }
+}
+
+sealed interface com.happycodelucky.backgrounder/ExecutionHint { // com.happycodelucky.backgrounder/ExecutionHint|null[0]
+    final class Expedited : com.happycodelucky.backgrounder/ExecutionHint { // com.happycodelucky.backgrounder/ExecutionHint.Expedited|null[0]
+        constructor <init>(com.happycodelucky.backgrounder/QuotaPolicy) // com.happycodelucky.backgrounder/ExecutionHint.Expedited.<init>|<init>(com.happycodelucky.backgrounder.QuotaPolicy){}[0]
+
+        final val onQuotaExhausted // com.happycodelucky.backgrounder/ExecutionHint.Expedited.onQuotaExhausted|{}onQuotaExhausted[0]
+            final fun <get-onQuotaExhausted>(): com.happycodelucky.backgrounder/QuotaPolicy // com.happycodelucky.backgrounder/ExecutionHint.Expedited.onQuotaExhausted.<get-onQuotaExhausted>|<get-onQuotaExhausted>(){}[0]
+
+        final fun component1(): com.happycodelucky.backgrounder/QuotaPolicy // com.happycodelucky.backgrounder/ExecutionHint.Expedited.component1|component1(){}[0]
+        final fun copy(com.happycodelucky.backgrounder/QuotaPolicy = ...): com.happycodelucky.backgrounder/ExecutionHint.Expedited // com.happycodelucky.backgrounder/ExecutionHint.Expedited.copy|copy(com.happycodelucky.backgrounder.QuotaPolicy){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.happycodelucky.backgrounder/ExecutionHint.Expedited.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.happycodelucky.backgrounder/ExecutionHint.Expedited.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.happycodelucky.backgrounder/ExecutionHint.Expedited.toString|toString(){}[0]
+
+        final object $serializer : kotlinx.serialization.internal/GeneratedSerializer<com.happycodelucky.backgrounder/ExecutionHint.Expedited> { // com.happycodelucky.backgrounder/ExecutionHint.Expedited.$serializer|null[0]
+            final val descriptor // com.happycodelucky.backgrounder/ExecutionHint.Expedited.$serializer.descriptor|{}descriptor[0]
+                final fun <get-descriptor>(): kotlinx.serialization.descriptors/SerialDescriptor // com.happycodelucky.backgrounder/ExecutionHint.Expedited.$serializer.descriptor.<get-descriptor>|<get-descriptor>(){}[0]
+
+            final fun childSerializers(): kotlin/Array<kotlinx.serialization/KSerializer<*>> // com.happycodelucky.backgrounder/ExecutionHint.Expedited.$serializer.childSerializers|childSerializers(){}[0]
+            final fun deserialize(kotlinx.serialization.encoding/Decoder): com.happycodelucky.backgrounder/ExecutionHint.Expedited // com.happycodelucky.backgrounder/ExecutionHint.Expedited.$serializer.deserialize|deserialize(kotlinx.serialization.encoding.Decoder){}[0]
+            final fun serialize(kotlinx.serialization.encoding/Encoder, com.happycodelucky.backgrounder/ExecutionHint.Expedited) // com.happycodelucky.backgrounder/ExecutionHint.Expedited.$serializer.serialize|serialize(kotlinx.serialization.encoding.Encoder;com.happycodelucky.backgrounder.ExecutionHint.Expedited){}[0]
+        }
+
+        final object Companion { // com.happycodelucky.backgrounder/ExecutionHint.Expedited.Companion|null[0]
+            final val $childSerializers // com.happycodelucky.backgrounder/ExecutionHint.Expedited.Companion.$childSerializers|{}$childSerializers[0]
+
+            final fun serializer(): kotlinx.serialization/KSerializer<com.happycodelucky.backgrounder/ExecutionHint.Expedited> // com.happycodelucky.backgrounder/ExecutionHint.Expedited.Companion.serializer|serializer(){}[0]
+        }
+    }
+
+    final object Companion : kotlinx.serialization.internal/SerializerFactory { // com.happycodelucky.backgrounder/ExecutionHint.Companion|null[0]
+        final fun serializer(): kotlinx.serialization/KSerializer<com.happycodelucky.backgrounder/ExecutionHint> // com.happycodelucky.backgrounder/ExecutionHint.Companion.serializer|serializer(){}[0]
+        final fun serializer(kotlin/Array<out kotlinx.serialization/KSerializer<*>>...): kotlinx.serialization/KSerializer<*> // com.happycodelucky.backgrounder/ExecutionHint.Companion.serializer|serializer(kotlin.Array<out|kotlinx.serialization.KSerializer<*>>...){}[0]
+    }
+
+    final object Standard : com.happycodelucky.backgrounder/ExecutionHint, kotlinx.serialization.internal/SerializerFactory { // com.happycodelucky.backgrounder/ExecutionHint.Standard|null[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.happycodelucky.backgrounder/ExecutionHint.Standard.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.happycodelucky.backgrounder/ExecutionHint.Standard.hashCode|hashCode(){}[0]
+        final fun serializer(): kotlinx.serialization/KSerializer<com.happycodelucky.backgrounder/ExecutionHint.Standard> // com.happycodelucky.backgrounder/ExecutionHint.Standard.serializer|serializer(){}[0]
+        final fun serializer(kotlin/Array<out kotlinx.serialization/KSerializer<*>>...): kotlinx.serialization/KSerializer<*> // com.happycodelucky.backgrounder/ExecutionHint.Standard.serializer|serializer(kotlin.Array<out|kotlinx.serialization.KSerializer<*>>...){}[0]
+        final fun toString(): kotlin/String // com.happycodelucky.backgrounder/ExecutionHint.Standard.toString|toString(){}[0]
+    }
+}
+
+sealed interface com.happycodelucky.backgrounder/FactoryDescriptor { // com.happycodelucky.backgrounder/FactoryDescriptor|null[0]
+    abstract val factoryId // com.happycodelucky.backgrounder/FactoryDescriptor.factoryId|{}factoryId[0]
+        abstract fun <get-factoryId>(): kotlin/String? // com.happycodelucky.backgrounder/FactoryDescriptor.factoryId.<get-factoryId>|<get-factoryId>(){}[0]
+    abstract val taskIds // com.happycodelucky.backgrounder/FactoryDescriptor.taskIds|{}taskIds[0]
+        abstract fun <get-taskIds>(): kotlin.collections/Set<kotlin/String> // com.happycodelucky.backgrounder/FactoryDescriptor.taskIds.<get-taskIds>|<get-taskIds>(){}[0]
+
+    final class Bulk : com.happycodelucky.backgrounder/FactoryDescriptor { // com.happycodelucky.backgrounder/FactoryDescriptor.Bulk|null[0]
+        constructor <init>(kotlin/String?, kotlin.collections/Set<kotlin/String>) // com.happycodelucky.backgrounder/FactoryDescriptor.Bulk.<init>|<init>(kotlin.String?;kotlin.collections.Set<kotlin.String>){}[0]
+
+        final val factoryId // com.happycodelucky.backgrounder/FactoryDescriptor.Bulk.factoryId|{}factoryId[0]
+            final fun <get-factoryId>(): kotlin/String? // com.happycodelucky.backgrounder/FactoryDescriptor.Bulk.factoryId.<get-factoryId>|<get-factoryId>(){}[0]
+        final val taskIds // com.happycodelucky.backgrounder/FactoryDescriptor.Bulk.taskIds|{}taskIds[0]
+            final fun <get-taskIds>(): kotlin.collections/Set<kotlin/String> // com.happycodelucky.backgrounder/FactoryDescriptor.Bulk.taskIds.<get-taskIds>|<get-taskIds>(){}[0]
+
+        final fun component1(): kotlin/String? // com.happycodelucky.backgrounder/FactoryDescriptor.Bulk.component1|component1(){}[0]
+        final fun component2(): kotlin.collections/Set<kotlin/String> // com.happycodelucky.backgrounder/FactoryDescriptor.Bulk.component2|component2(){}[0]
+        final fun copy(kotlin/String? = ..., kotlin.collections/Set<kotlin/String> = ...): com.happycodelucky.backgrounder/FactoryDescriptor.Bulk // com.happycodelucky.backgrounder/FactoryDescriptor.Bulk.copy|copy(kotlin.String?;kotlin.collections.Set<kotlin.String>){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.happycodelucky.backgrounder/FactoryDescriptor.Bulk.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.happycodelucky.backgrounder/FactoryDescriptor.Bulk.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.happycodelucky.backgrounder/FactoryDescriptor.Bulk.toString|toString(){}[0]
+    }
+
+    final class PerId : com.happycodelucky.backgrounder/FactoryDescriptor { // com.happycodelucky.backgrounder/FactoryDescriptor.PerId|null[0]
+        constructor <init>(kotlin/String) // com.happycodelucky.backgrounder/FactoryDescriptor.PerId.<init>|<init>(kotlin.String){}[0]
+
+        final val factoryId // com.happycodelucky.backgrounder/FactoryDescriptor.PerId.factoryId|{}factoryId[0]
+            final fun <get-factoryId>(): kotlin/String? // com.happycodelucky.backgrounder/FactoryDescriptor.PerId.factoryId.<get-factoryId>|<get-factoryId>(){}[0]
+        final val taskId // com.happycodelucky.backgrounder/FactoryDescriptor.PerId.taskId|{}taskId[0]
+            final fun <get-taskId>(): kotlin/String // com.happycodelucky.backgrounder/FactoryDescriptor.PerId.taskId.<get-taskId>|<get-taskId>(){}[0]
+        final val taskIds // com.happycodelucky.backgrounder/FactoryDescriptor.PerId.taskIds|{}taskIds[0]
+            final fun <get-taskIds>(): kotlin.collections/Set<kotlin/String> // com.happycodelucky.backgrounder/FactoryDescriptor.PerId.taskIds.<get-taskIds>|<get-taskIds>(){}[0]
+
+        final fun component1(): kotlin/String // com.happycodelucky.backgrounder/FactoryDescriptor.PerId.component1|component1(){}[0]
+        final fun copy(kotlin/String = ...): com.happycodelucky.backgrounder/FactoryDescriptor.PerId // com.happycodelucky.backgrounder/FactoryDescriptor.PerId.copy|copy(kotlin.String){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.happycodelucky.backgrounder/FactoryDescriptor.PerId.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.happycodelucky.backgrounder/FactoryDescriptor.PerId.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.happycodelucky.backgrounder/FactoryDescriptor.PerId.toString|toString(){}[0]
+    }
+}
+
+sealed interface com.happycodelucky.backgrounder/MonitorEvent { // com.happycodelucky.backgrounder/MonitorEvent|null[0]
+    abstract val at // com.happycodelucky.backgrounder/MonitorEvent.at|{}at[0]
+        abstract fun <get-at>(): kotlin.time/Instant // com.happycodelucky.backgrounder/MonitorEvent.at.<get-at>|<get-at>(){}[0]
+    abstract val taskId // com.happycodelucky.backgrounder/MonitorEvent.taskId|{}taskId[0]
+        abstract fun <get-taskId>(): kotlin/String // com.happycodelucky.backgrounder/MonitorEvent.taskId.<get-taskId>|<get-taskId>(){}[0]
+
+    final class AttemptDeferred : com.happycodelucky.backgrounder/MonitorEvent { // com.happycodelucky.backgrounder/MonitorEvent.AttemptDeferred|null[0]
+        constructor <init>(kotlin/String, kotlin.time/Instant, kotlin/Int, com.happycodelucky.backgrounder/DeferralReason) // com.happycodelucky.backgrounder/MonitorEvent.AttemptDeferred.<init>|<init>(kotlin.String;kotlin.time.Instant;kotlin.Int;com.happycodelucky.backgrounder.DeferralReason){}[0]
+
+        final val at // com.happycodelucky.backgrounder/MonitorEvent.AttemptDeferred.at|{}at[0]
+            final fun <get-at>(): kotlin.time/Instant // com.happycodelucky.backgrounder/MonitorEvent.AttemptDeferred.at.<get-at>|<get-at>(){}[0]
+        final val attempt // com.happycodelucky.backgrounder/MonitorEvent.AttemptDeferred.attempt|{}attempt[0]
+            final fun <get-attempt>(): kotlin/Int // com.happycodelucky.backgrounder/MonitorEvent.AttemptDeferred.attempt.<get-attempt>|<get-attempt>(){}[0]
+        final val reason // com.happycodelucky.backgrounder/MonitorEvent.AttemptDeferred.reason|{}reason[0]
+            final fun <get-reason>(): com.happycodelucky.backgrounder/DeferralReason // com.happycodelucky.backgrounder/MonitorEvent.AttemptDeferred.reason.<get-reason>|<get-reason>(){}[0]
+        final val taskId // com.happycodelucky.backgrounder/MonitorEvent.AttemptDeferred.taskId|{}taskId[0]
+            final fun <get-taskId>(): kotlin/String // com.happycodelucky.backgrounder/MonitorEvent.AttemptDeferred.taskId.<get-taskId>|<get-taskId>(){}[0]
+
+        final fun component1(): kotlin/String // com.happycodelucky.backgrounder/MonitorEvent.AttemptDeferred.component1|component1(){}[0]
+        final fun component2(): kotlin.time/Instant // com.happycodelucky.backgrounder/MonitorEvent.AttemptDeferred.component2|component2(){}[0]
+        final fun component3(): kotlin/Int // com.happycodelucky.backgrounder/MonitorEvent.AttemptDeferred.component3|component3(){}[0]
+        final fun component4(): com.happycodelucky.backgrounder/DeferralReason // com.happycodelucky.backgrounder/MonitorEvent.AttemptDeferred.component4|component4(){}[0]
+        final fun copy(kotlin/String = ..., kotlin.time/Instant = ..., kotlin/Int = ..., com.happycodelucky.backgrounder/DeferralReason = ...): com.happycodelucky.backgrounder/MonitorEvent.AttemptDeferred // com.happycodelucky.backgrounder/MonitorEvent.AttemptDeferred.copy|copy(kotlin.String;kotlin.time.Instant;kotlin.Int;com.happycodelucky.backgrounder.DeferralReason){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.happycodelucky.backgrounder/MonitorEvent.AttemptDeferred.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.happycodelucky.backgrounder/MonitorEvent.AttemptDeferred.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.happycodelucky.backgrounder/MonitorEvent.AttemptDeferred.toString|toString(){}[0]
+    }
+
+    final class AttemptFailed : com.happycodelucky.backgrounder/MonitorEvent { // com.happycodelucky.backgrounder/MonitorEvent.AttemptFailed|null[0]
+        constructor <init>(kotlin/String, kotlin.time/Instant, kotlin/Int, com.happycodelucky.backgrounder/AttemptFailureReason) // com.happycodelucky.backgrounder/MonitorEvent.AttemptFailed.<init>|<init>(kotlin.String;kotlin.time.Instant;kotlin.Int;com.happycodelucky.backgrounder.AttemptFailureReason){}[0]
+
+        final val at // com.happycodelucky.backgrounder/MonitorEvent.AttemptFailed.at|{}at[0]
+            final fun <get-at>(): kotlin.time/Instant // com.happycodelucky.backgrounder/MonitorEvent.AttemptFailed.at.<get-at>|<get-at>(){}[0]
+        final val attempt // com.happycodelucky.backgrounder/MonitorEvent.AttemptFailed.attempt|{}attempt[0]
+            final fun <get-attempt>(): kotlin/Int // com.happycodelucky.backgrounder/MonitorEvent.AttemptFailed.attempt.<get-attempt>|<get-attempt>(){}[0]
+        final val reason // com.happycodelucky.backgrounder/MonitorEvent.AttemptFailed.reason|{}reason[0]
+            final fun <get-reason>(): com.happycodelucky.backgrounder/AttemptFailureReason // com.happycodelucky.backgrounder/MonitorEvent.AttemptFailed.reason.<get-reason>|<get-reason>(){}[0]
+        final val taskId // com.happycodelucky.backgrounder/MonitorEvent.AttemptFailed.taskId|{}taskId[0]
+            final fun <get-taskId>(): kotlin/String // com.happycodelucky.backgrounder/MonitorEvent.AttemptFailed.taskId.<get-taskId>|<get-taskId>(){}[0]
+
+        final fun component1(): kotlin/String // com.happycodelucky.backgrounder/MonitorEvent.AttemptFailed.component1|component1(){}[0]
+        final fun component2(): kotlin.time/Instant // com.happycodelucky.backgrounder/MonitorEvent.AttemptFailed.component2|component2(){}[0]
+        final fun component3(): kotlin/Int // com.happycodelucky.backgrounder/MonitorEvent.AttemptFailed.component3|component3(){}[0]
+        final fun component4(): com.happycodelucky.backgrounder/AttemptFailureReason // com.happycodelucky.backgrounder/MonitorEvent.AttemptFailed.component4|component4(){}[0]
+        final fun copy(kotlin/String = ..., kotlin.time/Instant = ..., kotlin/Int = ..., com.happycodelucky.backgrounder/AttemptFailureReason = ...): com.happycodelucky.backgrounder/MonitorEvent.AttemptFailed // com.happycodelucky.backgrounder/MonitorEvent.AttemptFailed.copy|copy(kotlin.String;kotlin.time.Instant;kotlin.Int;com.happycodelucky.backgrounder.AttemptFailureReason){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.happycodelucky.backgrounder/MonitorEvent.AttemptFailed.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.happycodelucky.backgrounder/MonitorEvent.AttemptFailed.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.happycodelucky.backgrounder/MonitorEvent.AttemptFailed.toString|toString(){}[0]
+    }
+
+    final class Cancelled : com.happycodelucky.backgrounder/MonitorEvent { // com.happycodelucky.backgrounder/MonitorEvent.Cancelled|null[0]
+        constructor <init>(kotlin/String, kotlin.time/Instant, com.happycodelucky.backgrounder/CancelSource) // com.happycodelucky.backgrounder/MonitorEvent.Cancelled.<init>|<init>(kotlin.String;kotlin.time.Instant;com.happycodelucky.backgrounder.CancelSource){}[0]
+
+        final val at // com.happycodelucky.backgrounder/MonitorEvent.Cancelled.at|{}at[0]
+            final fun <get-at>(): kotlin.time/Instant // com.happycodelucky.backgrounder/MonitorEvent.Cancelled.at.<get-at>|<get-at>(){}[0]
+        final val source // com.happycodelucky.backgrounder/MonitorEvent.Cancelled.source|{}source[0]
+            final fun <get-source>(): com.happycodelucky.backgrounder/CancelSource // com.happycodelucky.backgrounder/MonitorEvent.Cancelled.source.<get-source>|<get-source>(){}[0]
+        final val taskId // com.happycodelucky.backgrounder/MonitorEvent.Cancelled.taskId|{}taskId[0]
+            final fun <get-taskId>(): kotlin/String // com.happycodelucky.backgrounder/MonitorEvent.Cancelled.taskId.<get-taskId>|<get-taskId>(){}[0]
+
+        final fun component1(): kotlin/String // com.happycodelucky.backgrounder/MonitorEvent.Cancelled.component1|component1(){}[0]
+        final fun component2(): kotlin.time/Instant // com.happycodelucky.backgrounder/MonitorEvent.Cancelled.component2|component2(){}[0]
+        final fun component3(): com.happycodelucky.backgrounder/CancelSource // com.happycodelucky.backgrounder/MonitorEvent.Cancelled.component3|component3(){}[0]
+        final fun copy(kotlin/String = ..., kotlin.time/Instant = ..., com.happycodelucky.backgrounder/CancelSource = ...): com.happycodelucky.backgrounder/MonitorEvent.Cancelled // com.happycodelucky.backgrounder/MonitorEvent.Cancelled.copy|copy(kotlin.String;kotlin.time.Instant;com.happycodelucky.backgrounder.CancelSource){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.happycodelucky.backgrounder/MonitorEvent.Cancelled.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.happycodelucky.backgrounder/MonitorEvent.Cancelled.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.happycodelucky.backgrounder/MonitorEvent.Cancelled.toString|toString(){}[0]
+    }
+
+    final class LibraryError : com.happycodelucky.backgrounder/MonitorEvent { // com.happycodelucky.backgrounder/MonitorEvent.LibraryError|null[0]
+        constructor <init>(kotlin/String, kotlin.time/Instant, kotlin/String, kotlin/Throwable?, kotlin/String? = ..., kotlin/String? = ...) // com.happycodelucky.backgrounder/MonitorEvent.LibraryError.<init>|<init>(kotlin.String;kotlin.time.Instant;kotlin.String;kotlin.Throwable?;kotlin.String?;kotlin.String?){}[0]
+
+        final val at // com.happycodelucky.backgrounder/MonitorEvent.LibraryError.at|{}at[0]
+            final fun <get-at>(): kotlin.time/Instant // com.happycodelucky.backgrounder/MonitorEvent.LibraryError.at.<get-at>|<get-at>(){}[0]
+        final val cause // com.happycodelucky.backgrounder/MonitorEvent.LibraryError.cause|{}cause[0]
+            final fun <get-cause>(): kotlin/Throwable? // com.happycodelucky.backgrounder/MonitorEvent.LibraryError.cause.<get-cause>|<get-cause>(){}[0]
+        final val causeMessage // com.happycodelucky.backgrounder/MonitorEvent.LibraryError.causeMessage|{}causeMessage[0]
+            final fun <get-causeMessage>(): kotlin/String? // com.happycodelucky.backgrounder/MonitorEvent.LibraryError.causeMessage.<get-causeMessage>|<get-causeMessage>(){}[0]
+        final val causeType // com.happycodelucky.backgrounder/MonitorEvent.LibraryError.causeType|{}causeType[0]
+            final fun <get-causeType>(): kotlin/String? // com.happycodelucky.backgrounder/MonitorEvent.LibraryError.causeType.<get-causeType>|<get-causeType>(){}[0]
+        final val message // com.happycodelucky.backgrounder/MonitorEvent.LibraryError.message|{}message[0]
+            final fun <get-message>(): kotlin/String // com.happycodelucky.backgrounder/MonitorEvent.LibraryError.message.<get-message>|<get-message>(){}[0]
+        final val taskId // com.happycodelucky.backgrounder/MonitorEvent.LibraryError.taskId|{}taskId[0]
+            final fun <get-taskId>(): kotlin/String // com.happycodelucky.backgrounder/MonitorEvent.LibraryError.taskId.<get-taskId>|<get-taskId>(){}[0]
+
+        final fun component1(): kotlin/String // com.happycodelucky.backgrounder/MonitorEvent.LibraryError.component1|component1(){}[0]
+        final fun component2(): kotlin.time/Instant // com.happycodelucky.backgrounder/MonitorEvent.LibraryError.component2|component2(){}[0]
+        final fun component3(): kotlin/String // com.happycodelucky.backgrounder/MonitorEvent.LibraryError.component3|component3(){}[0]
+        final fun component4(): kotlin/Throwable? // com.happycodelucky.backgrounder/MonitorEvent.LibraryError.component4|component4(){}[0]
+        final fun component5(): kotlin/String? // com.happycodelucky.backgrounder/MonitorEvent.LibraryError.component5|component5(){}[0]
+        final fun component6(): kotlin/String? // com.happycodelucky.backgrounder/MonitorEvent.LibraryError.component6|component6(){}[0]
+        final fun copy(kotlin/String = ..., kotlin.time/Instant = ..., kotlin/String = ..., kotlin/Throwable? = ..., kotlin/String? = ..., kotlin/String? = ...): com.happycodelucky.backgrounder/MonitorEvent.LibraryError // com.happycodelucky.backgrounder/MonitorEvent.LibraryError.copy|copy(kotlin.String;kotlin.time.Instant;kotlin.String;kotlin.Throwable?;kotlin.String?;kotlin.String?){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.happycodelucky.backgrounder/MonitorEvent.LibraryError.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.happycodelucky.backgrounder/MonitorEvent.LibraryError.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.happycodelucky.backgrounder/MonitorEvent.LibraryError.toString|toString(){}[0]
+    }
+
+    final class RetryScheduled : com.happycodelucky.backgrounder/MonitorEvent { // com.happycodelucky.backgrounder/MonitorEvent.RetryScheduled|null[0]
+        constructor <init>(kotlin/String, kotlin.time/Instant, kotlin/Int, kotlin.time/Duration, kotlin.time/Instant?) // com.happycodelucky.backgrounder/MonitorEvent.RetryScheduled.<init>|<init>(kotlin.String;kotlin.time.Instant;kotlin.Int;kotlin.time.Duration;kotlin.time.Instant?){}[0]
+
+        final val at // com.happycodelucky.backgrounder/MonitorEvent.RetryScheduled.at|{}at[0]
+            final fun <get-at>(): kotlin.time/Instant // com.happycodelucky.backgrounder/MonitorEvent.RetryScheduled.at.<get-at>|<get-at>(){}[0]
+        final val delay // com.happycodelucky.backgrounder/MonitorEvent.RetryScheduled.delay|{}delay[0]
+            final fun <get-delay>(): kotlin.time/Duration // com.happycodelucky.backgrounder/MonitorEvent.RetryScheduled.delay.<get-delay>|<get-delay>(){}[0]
+        final val nextAttempt // com.happycodelucky.backgrounder/MonitorEvent.RetryScheduled.nextAttempt|{}nextAttempt[0]
+            final fun <get-nextAttempt>(): kotlin/Int // com.happycodelucky.backgrounder/MonitorEvent.RetryScheduled.nextAttempt.<get-nextAttempt>|<get-nextAttempt>(){}[0]
+        final val nextRunHint // com.happycodelucky.backgrounder/MonitorEvent.RetryScheduled.nextRunHint|{}nextRunHint[0]
+            final fun <get-nextRunHint>(): kotlin.time/Instant? // com.happycodelucky.backgrounder/MonitorEvent.RetryScheduled.nextRunHint.<get-nextRunHint>|<get-nextRunHint>(){}[0]
+        final val taskId // com.happycodelucky.backgrounder/MonitorEvent.RetryScheduled.taskId|{}taskId[0]
+            final fun <get-taskId>(): kotlin/String // com.happycodelucky.backgrounder/MonitorEvent.RetryScheduled.taskId.<get-taskId>|<get-taskId>(){}[0]
+
+        final fun component1(): kotlin/String // com.happycodelucky.backgrounder/MonitorEvent.RetryScheduled.component1|component1(){}[0]
+        final fun component2(): kotlin.time/Instant // com.happycodelucky.backgrounder/MonitorEvent.RetryScheduled.component2|component2(){}[0]
+        final fun component3(): kotlin/Int // com.happycodelucky.backgrounder/MonitorEvent.RetryScheduled.component3|component3(){}[0]
+        final fun component4(): kotlin.time/Duration // com.happycodelucky.backgrounder/MonitorEvent.RetryScheduled.component4|component4(){}[0]
+        final fun component5(): kotlin.time/Instant? // com.happycodelucky.backgrounder/MonitorEvent.RetryScheduled.component5|component5(){}[0]
+        final fun copy(kotlin/String = ..., kotlin.time/Instant = ..., kotlin/Int = ..., kotlin.time/Duration = ..., kotlin.time/Instant? = ...): com.happycodelucky.backgrounder/MonitorEvent.RetryScheduled // com.happycodelucky.backgrounder/MonitorEvent.RetryScheduled.copy|copy(kotlin.String;kotlin.time.Instant;kotlin.Int;kotlin.time.Duration;kotlin.time.Instant?){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.happycodelucky.backgrounder/MonitorEvent.RetryScheduled.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.happycodelucky.backgrounder/MonitorEvent.RetryScheduled.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.happycodelucky.backgrounder/MonitorEvent.RetryScheduled.toString|toString(){}[0]
+    }
+
+    final class ScheduleReplaced : com.happycodelucky.backgrounder/MonitorEvent { // com.happycodelucky.backgrounder/MonitorEvent.ScheduleReplaced|null[0]
+        constructor <init>(kotlin/String, kotlin.time/Instant, com.happycodelucky.backgrounder/ConflictPolicy, com.happycodelucky.backgrounder/WorkRequest) // com.happycodelucky.backgrounder/MonitorEvent.ScheduleReplaced.<init>|<init>(kotlin.String;kotlin.time.Instant;com.happycodelucky.backgrounder.ConflictPolicy;com.happycodelucky.backgrounder.WorkRequest){}[0]
+
+        final val at // com.happycodelucky.backgrounder/MonitorEvent.ScheduleReplaced.at|{}at[0]
+            final fun <get-at>(): kotlin.time/Instant // com.happycodelucky.backgrounder/MonitorEvent.ScheduleReplaced.at.<get-at>|<get-at>(){}[0]
+        final val current // com.happycodelucky.backgrounder/MonitorEvent.ScheduleReplaced.current|{}current[0]
+            final fun <get-current>(): com.happycodelucky.backgrounder/WorkRequest // com.happycodelucky.backgrounder/MonitorEvent.ScheduleReplaced.current.<get-current>|<get-current>(){}[0]
+        final val policy // com.happycodelucky.backgrounder/MonitorEvent.ScheduleReplaced.policy|{}policy[0]
+            final fun <get-policy>(): com.happycodelucky.backgrounder/ConflictPolicy // com.happycodelucky.backgrounder/MonitorEvent.ScheduleReplaced.policy.<get-policy>|<get-policy>(){}[0]
+        final val taskId // com.happycodelucky.backgrounder/MonitorEvent.ScheduleReplaced.taskId|{}taskId[0]
+            final fun <get-taskId>(): kotlin/String // com.happycodelucky.backgrounder/MonitorEvent.ScheduleReplaced.taskId.<get-taskId>|<get-taskId>(){}[0]
+
+        final fun component1(): kotlin/String // com.happycodelucky.backgrounder/MonitorEvent.ScheduleReplaced.component1|component1(){}[0]
+        final fun component2(): kotlin.time/Instant // com.happycodelucky.backgrounder/MonitorEvent.ScheduleReplaced.component2|component2(){}[0]
+        final fun component3(): com.happycodelucky.backgrounder/ConflictPolicy // com.happycodelucky.backgrounder/MonitorEvent.ScheduleReplaced.component3|component3(){}[0]
+        final fun component4(): com.happycodelucky.backgrounder/WorkRequest // com.happycodelucky.backgrounder/MonitorEvent.ScheduleReplaced.component4|component4(){}[0]
+        final fun copy(kotlin/String = ..., kotlin.time/Instant = ..., com.happycodelucky.backgrounder/ConflictPolicy = ..., com.happycodelucky.backgrounder/WorkRequest = ...): com.happycodelucky.backgrounder/MonitorEvent.ScheduleReplaced // com.happycodelucky.backgrounder/MonitorEvent.ScheduleReplaced.copy|copy(kotlin.String;kotlin.time.Instant;com.happycodelucky.backgrounder.ConflictPolicy;com.happycodelucky.backgrounder.WorkRequest){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.happycodelucky.backgrounder/MonitorEvent.ScheduleReplaced.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.happycodelucky.backgrounder/MonitorEvent.ScheduleReplaced.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.happycodelucky.backgrounder/MonitorEvent.ScheduleReplaced.toString|toString(){}[0]
+    }
+
+    final class Scheduled : com.happycodelucky.backgrounder/MonitorEvent { // com.happycodelucky.backgrounder/MonitorEvent.Scheduled|null[0]
+        constructor <init>(kotlin/String, kotlin.time/Instant, com.happycodelucky.backgrounder/WorkRequest) // com.happycodelucky.backgrounder/MonitorEvent.Scheduled.<init>|<init>(kotlin.String;kotlin.time.Instant;com.happycodelucky.backgrounder.WorkRequest){}[0]
+
+        final val at // com.happycodelucky.backgrounder/MonitorEvent.Scheduled.at|{}at[0]
+            final fun <get-at>(): kotlin.time/Instant // com.happycodelucky.backgrounder/MonitorEvent.Scheduled.at.<get-at>|<get-at>(){}[0]
+        final val request // com.happycodelucky.backgrounder/MonitorEvent.Scheduled.request|{}request[0]
+            final fun <get-request>(): com.happycodelucky.backgrounder/WorkRequest // com.happycodelucky.backgrounder/MonitorEvent.Scheduled.request.<get-request>|<get-request>(){}[0]
+        final val taskId // com.happycodelucky.backgrounder/MonitorEvent.Scheduled.taskId|{}taskId[0]
+            final fun <get-taskId>(): kotlin/String // com.happycodelucky.backgrounder/MonitorEvent.Scheduled.taskId.<get-taskId>|<get-taskId>(){}[0]
+
+        final fun component1(): kotlin/String // com.happycodelucky.backgrounder/MonitorEvent.Scheduled.component1|component1(){}[0]
+        final fun component2(): kotlin.time/Instant // com.happycodelucky.backgrounder/MonitorEvent.Scheduled.component2|component2(){}[0]
+        final fun component3(): com.happycodelucky.backgrounder/WorkRequest // com.happycodelucky.backgrounder/MonitorEvent.Scheduled.component3|component3(){}[0]
+        final fun copy(kotlin/String = ..., kotlin.time/Instant = ..., com.happycodelucky.backgrounder/WorkRequest = ...): com.happycodelucky.backgrounder/MonitorEvent.Scheduled // com.happycodelucky.backgrounder/MonitorEvent.Scheduled.copy|copy(kotlin.String;kotlin.time.Instant;com.happycodelucky.backgrounder.WorkRequest){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.happycodelucky.backgrounder/MonitorEvent.Scheduled.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.happycodelucky.backgrounder/MonitorEvent.Scheduled.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.happycodelucky.backgrounder/MonitorEvent.Scheduled.toString|toString(){}[0]
+    }
+
+    final class Skipped : com.happycodelucky.backgrounder/MonitorEvent { // com.happycodelucky.backgrounder/MonitorEvent.Skipped|null[0]
+        constructor <init>(kotlin/String, kotlin.time/Instant, com.happycodelucky.backgrounder/SkipReason) // com.happycodelucky.backgrounder/MonitorEvent.Skipped.<init>|<init>(kotlin.String;kotlin.time.Instant;com.happycodelucky.backgrounder.SkipReason){}[0]
+
+        final val at // com.happycodelucky.backgrounder/MonitorEvent.Skipped.at|{}at[0]
+            final fun <get-at>(): kotlin.time/Instant // com.happycodelucky.backgrounder/MonitorEvent.Skipped.at.<get-at>|<get-at>(){}[0]
+        final val reason // com.happycodelucky.backgrounder/MonitorEvent.Skipped.reason|{}reason[0]
+            final fun <get-reason>(): com.happycodelucky.backgrounder/SkipReason // com.happycodelucky.backgrounder/MonitorEvent.Skipped.reason.<get-reason>|<get-reason>(){}[0]
+        final val taskId // com.happycodelucky.backgrounder/MonitorEvent.Skipped.taskId|{}taskId[0]
+            final fun <get-taskId>(): kotlin/String // com.happycodelucky.backgrounder/MonitorEvent.Skipped.taskId.<get-taskId>|<get-taskId>(){}[0]
+
+        final fun component1(): kotlin/String // com.happycodelucky.backgrounder/MonitorEvent.Skipped.component1|component1(){}[0]
+        final fun component2(): kotlin.time/Instant // com.happycodelucky.backgrounder/MonitorEvent.Skipped.component2|component2(){}[0]
+        final fun component3(): com.happycodelucky.backgrounder/SkipReason // com.happycodelucky.backgrounder/MonitorEvent.Skipped.component3|component3(){}[0]
+        final fun copy(kotlin/String = ..., kotlin.time/Instant = ..., com.happycodelucky.backgrounder/SkipReason = ...): com.happycodelucky.backgrounder/MonitorEvent.Skipped // com.happycodelucky.backgrounder/MonitorEvent.Skipped.copy|copy(kotlin.String;kotlin.time.Instant;com.happycodelucky.backgrounder.SkipReason){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.happycodelucky.backgrounder/MonitorEvent.Skipped.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.happycodelucky.backgrounder/MonitorEvent.Skipped.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.happycodelucky.backgrounder/MonitorEvent.Skipped.toString|toString(){}[0]
+    }
+
+    final class WorkCompleted : com.happycodelucky.backgrounder/MonitorEvent { // com.happycodelucky.backgrounder/MonitorEvent.WorkCompleted|null[0]
+        constructor <init>(kotlin/String, kotlin.time/Instant, kotlin/Int, com.happycodelucky.backgrounder/WorkResult, kotlin.time/Duration) // com.happycodelucky.backgrounder/MonitorEvent.WorkCompleted.<init>|<init>(kotlin.String;kotlin.time.Instant;kotlin.Int;com.happycodelucky.backgrounder.WorkResult;kotlin.time.Duration){}[0]
+
+        final val at // com.happycodelucky.backgrounder/MonitorEvent.WorkCompleted.at|{}at[0]
+            final fun <get-at>(): kotlin.time/Instant // com.happycodelucky.backgrounder/MonitorEvent.WorkCompleted.at.<get-at>|<get-at>(){}[0]
+        final val attempt // com.happycodelucky.backgrounder/MonitorEvent.WorkCompleted.attempt|{}attempt[0]
+            final fun <get-attempt>(): kotlin/Int // com.happycodelucky.backgrounder/MonitorEvent.WorkCompleted.attempt.<get-attempt>|<get-attempt>(){}[0]
+        final val result // com.happycodelucky.backgrounder/MonitorEvent.WorkCompleted.result|{}result[0]
+            final fun <get-result>(): com.happycodelucky.backgrounder/WorkResult // com.happycodelucky.backgrounder/MonitorEvent.WorkCompleted.result.<get-result>|<get-result>(){}[0]
+        final val runtime // com.happycodelucky.backgrounder/MonitorEvent.WorkCompleted.runtime|{}runtime[0]
+            final fun <get-runtime>(): kotlin.time/Duration // com.happycodelucky.backgrounder/MonitorEvent.WorkCompleted.runtime.<get-runtime>|<get-runtime>(){}[0]
+        final val taskId // com.happycodelucky.backgrounder/MonitorEvent.WorkCompleted.taskId|{}taskId[0]
+            final fun <get-taskId>(): kotlin/String // com.happycodelucky.backgrounder/MonitorEvent.WorkCompleted.taskId.<get-taskId>|<get-taskId>(){}[0]
+
+        final fun component1(): kotlin/String // com.happycodelucky.backgrounder/MonitorEvent.WorkCompleted.component1|component1(){}[0]
+        final fun component2(): kotlin.time/Instant // com.happycodelucky.backgrounder/MonitorEvent.WorkCompleted.component2|component2(){}[0]
+        final fun component3(): kotlin/Int // com.happycodelucky.backgrounder/MonitorEvent.WorkCompleted.component3|component3(){}[0]
+        final fun component4(): com.happycodelucky.backgrounder/WorkResult // com.happycodelucky.backgrounder/MonitorEvent.WorkCompleted.component4|component4(){}[0]
+        final fun component5(): kotlin.time/Duration // com.happycodelucky.backgrounder/MonitorEvent.WorkCompleted.component5|component5(){}[0]
+        final fun copy(kotlin/String = ..., kotlin.time/Instant = ..., kotlin/Int = ..., com.happycodelucky.backgrounder/WorkResult = ..., kotlin.time/Duration = ...): com.happycodelucky.backgrounder/MonitorEvent.WorkCompleted // com.happycodelucky.backgrounder/MonitorEvent.WorkCompleted.copy|copy(kotlin.String;kotlin.time.Instant;kotlin.Int;com.happycodelucky.backgrounder.WorkResult;kotlin.time.Duration){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.happycodelucky.backgrounder/MonitorEvent.WorkCompleted.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.happycodelucky.backgrounder/MonitorEvent.WorkCompleted.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.happycodelucky.backgrounder/MonitorEvent.WorkCompleted.toString|toString(){}[0]
+    }
+
+    final class WorkStarted : com.happycodelucky.backgrounder/MonitorEvent { // com.happycodelucky.backgrounder/MonitorEvent.WorkStarted|null[0]
+        constructor <init>(kotlin/String, kotlin.time/Instant, kotlin/Int, kotlin.time/Instant?) // com.happycodelucky.backgrounder/MonitorEvent.WorkStarted.<init>|<init>(kotlin.String;kotlin.time.Instant;kotlin.Int;kotlin.time.Instant?){}[0]
+
+        final val at // com.happycodelucky.backgrounder/MonitorEvent.WorkStarted.at|{}at[0]
+            final fun <get-at>(): kotlin.time/Instant // com.happycodelucky.backgrounder/MonitorEvent.WorkStarted.at.<get-at>|<get-at>(){}[0]
+        final val attempt // com.happycodelucky.backgrounder/MonitorEvent.WorkStarted.attempt|{}attempt[0]
+            final fun <get-attempt>(): kotlin/Int // com.happycodelucky.backgrounder/MonitorEvent.WorkStarted.attempt.<get-attempt>|<get-attempt>(){}[0]
+        final val expectedAt // com.happycodelucky.backgrounder/MonitorEvent.WorkStarted.expectedAt|{}expectedAt[0]
+            final fun <get-expectedAt>(): kotlin.time/Instant? // com.happycodelucky.backgrounder/MonitorEvent.WorkStarted.expectedAt.<get-expectedAt>|<get-expectedAt>(){}[0]
+        final val taskId // com.happycodelucky.backgrounder/MonitorEvent.WorkStarted.taskId|{}taskId[0]
+            final fun <get-taskId>(): kotlin/String // com.happycodelucky.backgrounder/MonitorEvent.WorkStarted.taskId.<get-taskId>|<get-taskId>(){}[0]
+
+        final fun component1(): kotlin/String // com.happycodelucky.backgrounder/MonitorEvent.WorkStarted.component1|component1(){}[0]
+        final fun component2(): kotlin.time/Instant // com.happycodelucky.backgrounder/MonitorEvent.WorkStarted.component2|component2(){}[0]
+        final fun component3(): kotlin/Int // com.happycodelucky.backgrounder/MonitorEvent.WorkStarted.component3|component3(){}[0]
+        final fun component4(): kotlin.time/Instant? // com.happycodelucky.backgrounder/MonitorEvent.WorkStarted.component4|component4(){}[0]
+        final fun copy(kotlin/String = ..., kotlin.time/Instant = ..., kotlin/Int = ..., kotlin.time/Instant? = ...): com.happycodelucky.backgrounder/MonitorEvent.WorkStarted // com.happycodelucky.backgrounder/MonitorEvent.WorkStarted.copy|copy(kotlin.String;kotlin.time.Instant;kotlin.Int;kotlin.time.Instant?){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.happycodelucky.backgrounder/MonitorEvent.WorkStarted.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.happycodelucky.backgrounder/MonitorEvent.WorkStarted.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.happycodelucky.backgrounder/MonitorEvent.WorkStarted.toString|toString(){}[0]
+    }
+}
+
+sealed interface com.happycodelucky.backgrounder/PendingPredicate { // com.happycodelucky.backgrounder/PendingPredicate|null[0]
+    final class NetworkRequired : com.happycodelucky.backgrounder/PendingPredicate { // com.happycodelucky.backgrounder/PendingPredicate.NetworkRequired|null[0]
+        constructor <init>(com.happycodelucky.backgrounder/NetworkRequirement) // com.happycodelucky.backgrounder/PendingPredicate.NetworkRequired.<init>|<init>(com.happycodelucky.backgrounder.NetworkRequirement){}[0]
+
+        final val requirement // com.happycodelucky.backgrounder/PendingPredicate.NetworkRequired.requirement|{}requirement[0]
+            final fun <get-requirement>(): com.happycodelucky.backgrounder/NetworkRequirement // com.happycodelucky.backgrounder/PendingPredicate.NetworkRequired.requirement.<get-requirement>|<get-requirement>(){}[0]
+
+        final fun component1(): com.happycodelucky.backgrounder/NetworkRequirement // com.happycodelucky.backgrounder/PendingPredicate.NetworkRequired.component1|component1(){}[0]
+        final fun copy(com.happycodelucky.backgrounder/NetworkRequirement = ...): com.happycodelucky.backgrounder/PendingPredicate.NetworkRequired // com.happycodelucky.backgrounder/PendingPredicate.NetworkRequired.copy|copy(com.happycodelucky.backgrounder.NetworkRequirement){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.happycodelucky.backgrounder/PendingPredicate.NetworkRequired.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.happycodelucky.backgrounder/PendingPredicate.NetworkRequired.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.happycodelucky.backgrounder/PendingPredicate.NetworkRequired.toString|toString(){}[0]
+    }
+
+    final class WaitingForBackoff : com.happycodelucky.backgrounder/PendingPredicate { // com.happycodelucky.backgrounder/PendingPredicate.WaitingForBackoff|null[0]
+        constructor <init>(kotlin.time/Instant?) // com.happycodelucky.backgrounder/PendingPredicate.WaitingForBackoff.<init>|<init>(kotlin.time.Instant?){}[0]
+
+        final val until // com.happycodelucky.backgrounder/PendingPredicate.WaitingForBackoff.until|{}until[0]
+            final fun <get-until>(): kotlin.time/Instant? // com.happycodelucky.backgrounder/PendingPredicate.WaitingForBackoff.until.<get-until>|<get-until>(){}[0]
+
+        final fun component1(): kotlin.time/Instant? // com.happycodelucky.backgrounder/PendingPredicate.WaitingForBackoff.component1|component1(){}[0]
+        final fun copy(kotlin.time/Instant? = ...): com.happycodelucky.backgrounder/PendingPredicate.WaitingForBackoff // com.happycodelucky.backgrounder/PendingPredicate.WaitingForBackoff.copy|copy(kotlin.time.Instant?){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.happycodelucky.backgrounder/PendingPredicate.WaitingForBackoff.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.happycodelucky.backgrounder/PendingPredicate.WaitingForBackoff.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.happycodelucky.backgrounder/PendingPredicate.WaitingForBackoff.toString|toString(){}[0]
+    }
+
+    final class WaitingForEarliestBeginDate : com.happycodelucky.backgrounder/PendingPredicate { // com.happycodelucky.backgrounder/PendingPredicate.WaitingForEarliestBeginDate|null[0]
+        constructor <init>(kotlin.time/Instant?) // com.happycodelucky.backgrounder/PendingPredicate.WaitingForEarliestBeginDate.<init>|<init>(kotlin.time.Instant?){}[0]
+
+        final val at // com.happycodelucky.backgrounder/PendingPredicate.WaitingForEarliestBeginDate.at|{}at[0]
+            final fun <get-at>(): kotlin.time/Instant? // com.happycodelucky.backgrounder/PendingPredicate.WaitingForEarliestBeginDate.at.<get-at>|<get-at>(){}[0]
+
+        final fun component1(): kotlin.time/Instant? // com.happycodelucky.backgrounder/PendingPredicate.WaitingForEarliestBeginDate.component1|component1(){}[0]
+        final fun copy(kotlin.time/Instant? = ...): com.happycodelucky.backgrounder/PendingPredicate.WaitingForEarliestBeginDate // com.happycodelucky.backgrounder/PendingPredicate.WaitingForEarliestBeginDate.copy|copy(kotlin.time.Instant?){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.happycodelucky.backgrounder/PendingPredicate.WaitingForEarliestBeginDate.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.happycodelucky.backgrounder/PendingPredicate.WaitingForEarliestBeginDate.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.happycodelucky.backgrounder/PendingPredicate.WaitingForEarliestBeginDate.toString|toString(){}[0]
+    }
+
+    final object RequiresCharging : com.happycodelucky.backgrounder/PendingPredicate { // com.happycodelucky.backgrounder/PendingPredicate.RequiresCharging|null[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.happycodelucky.backgrounder/PendingPredicate.RequiresCharging.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.happycodelucky.backgrounder/PendingPredicate.RequiresCharging.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.happycodelucky.backgrounder/PendingPredicate.RequiresCharging.toString|toString(){}[0]
+    }
+
+    final object RequiresDeviceIdle : com.happycodelucky.backgrounder/PendingPredicate { // com.happycodelucky.backgrounder/PendingPredicate.RequiresDeviceIdle|null[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.happycodelucky.backgrounder/PendingPredicate.RequiresDeviceIdle.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.happycodelucky.backgrounder/PendingPredicate.RequiresDeviceIdle.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.happycodelucky.backgrounder/PendingPredicate.RequiresDeviceIdle.toString|toString(){}[0]
+    }
+}
+
+sealed interface com.happycodelucky.backgrounder/PlatformDiagnostic { // com.happycodelucky.backgrounder/PlatformDiagnostic|null[0]
+    final class MissingInfoPlistEntry : com.happycodelucky.backgrounder/PlatformDiagnostic { // com.happycodelucky.backgrounder/PlatformDiagnostic.MissingInfoPlistEntry|null[0]
+        constructor <init>(kotlin/String) // com.happycodelucky.backgrounder/PlatformDiagnostic.MissingInfoPlistEntry.<init>|<init>(kotlin.String){}[0]
+
+        final val taskId // com.happycodelucky.backgrounder/PlatformDiagnostic.MissingInfoPlistEntry.taskId|{}taskId[0]
+            final fun <get-taskId>(): kotlin/String // com.happycodelucky.backgrounder/PlatformDiagnostic.MissingInfoPlistEntry.taskId.<get-taskId>|<get-taskId>(){}[0]
+
+        final fun component1(): kotlin/String // com.happycodelucky.backgrounder/PlatformDiagnostic.MissingInfoPlistEntry.component1|component1(){}[0]
+        final fun copy(kotlin/String = ...): com.happycodelucky.backgrounder/PlatformDiagnostic.MissingInfoPlistEntry // com.happycodelucky.backgrounder/PlatformDiagnostic.MissingInfoPlistEntry.copy|copy(kotlin.String){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.happycodelucky.backgrounder/PlatformDiagnostic.MissingInfoPlistEntry.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.happycodelucky.backgrounder/PlatformDiagnostic.MissingInfoPlistEntry.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.happycodelucky.backgrounder/PlatformDiagnostic.MissingInfoPlistEntry.toString|toString(){}[0]
+    }
+
+    final object BackgroundRefreshDisabled : com.happycodelucky.backgrounder/PlatformDiagnostic { // com.happycodelucky.backgrounder/PlatformDiagnostic.BackgroundRefreshDisabled|null[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.happycodelucky.backgrounder/PlatformDiagnostic.BackgroundRefreshDisabled.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.happycodelucky.backgrounder/PlatformDiagnostic.BackgroundRefreshDisabled.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.happycodelucky.backgrounder/PlatformDiagnostic.BackgroundRefreshDisabled.toString|toString(){}[0]
+    }
+
+    final object RegistryNotSealed : com.happycodelucky.backgrounder/PlatformDiagnostic { // com.happycodelucky.backgrounder/PlatformDiagnostic.RegistryNotSealed|null[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.happycodelucky.backgrounder/PlatformDiagnostic.RegistryNotSealed.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.happycodelucky.backgrounder/PlatformDiagnostic.RegistryNotSealed.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.happycodelucky.backgrounder/PlatformDiagnostic.RegistryNotSealed.toString|toString(){}[0]
+    }
+
+    final object WorkManagerNotInitialized : com.happycodelucky.backgrounder/PlatformDiagnostic { // com.happycodelucky.backgrounder/PlatformDiagnostic.WorkManagerNotInitialized|null[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.happycodelucky.backgrounder/PlatformDiagnostic.WorkManagerNotInitialized.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.happycodelucky.backgrounder/PlatformDiagnostic.WorkManagerNotInitialized.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.happycodelucky.backgrounder/PlatformDiagnostic.WorkManagerNotInitialized.toString|toString(){}[0]
+    }
+}
+
+sealed interface com.happycodelucky.backgrounder/ScheduleOutcome { // com.happycodelucky.backgrounder/ScheduleOutcome|null[0]
+    final class Rejected : com.happycodelucky.backgrounder/ScheduleOutcome { // com.happycodelucky.backgrounder/ScheduleOutcome.Rejected|null[0]
+        constructor <init>(kotlin/String) // com.happycodelucky.backgrounder/ScheduleOutcome.Rejected.<init>|<init>(kotlin.String){}[0]
+
+        final val reason // com.happycodelucky.backgrounder/ScheduleOutcome.Rejected.reason|{}reason[0]
+            final fun <get-reason>(): kotlin/String // com.happycodelucky.backgrounder/ScheduleOutcome.Rejected.reason.<get-reason>|<get-reason>(){}[0]
+
+        final fun component1(): kotlin/String // com.happycodelucky.backgrounder/ScheduleOutcome.Rejected.component1|component1(){}[0]
+        final fun copy(kotlin/String = ...): com.happycodelucky.backgrounder/ScheduleOutcome.Rejected // com.happycodelucky.backgrounder/ScheduleOutcome.Rejected.copy|copy(kotlin.String){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.happycodelucky.backgrounder/ScheduleOutcome.Rejected.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.happycodelucky.backgrounder/ScheduleOutcome.Rejected.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.happycodelucky.backgrounder/ScheduleOutcome.Rejected.toString|toString(){}[0]
+    }
+
+    final object Scheduled : com.happycodelucky.backgrounder/ScheduleOutcome { // com.happycodelucky.backgrounder/ScheduleOutcome.Scheduled|null[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.happycodelucky.backgrounder/ScheduleOutcome.Scheduled.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.happycodelucky.backgrounder/ScheduleOutcome.Scheduled.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.happycodelucky.backgrounder/ScheduleOutcome.Scheduled.toString|toString(){}[0]
+    }
+}
+
+sealed interface com.happycodelucky.backgrounder/SkipReason { // com.happycodelucky.backgrounder/SkipReason|null[0]
+    final object EphemeralExpired : com.happycodelucky.backgrounder/SkipReason { // com.happycodelucky.backgrounder/SkipReason.EphemeralExpired|null[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.happycodelucky.backgrounder/SkipReason.EphemeralExpired.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.happycodelucky.backgrounder/SkipReason.EphemeralExpired.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.happycodelucky.backgrounder/SkipReason.EphemeralExpired.toString|toString(){}[0]
+    }
+
+    final object FactoryDeclined : com.happycodelucky.backgrounder/SkipReason { // com.happycodelucky.backgrounder/SkipReason.FactoryDeclined|null[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.happycodelucky.backgrounder/SkipReason.FactoryDeclined.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.happycodelucky.backgrounder/SkipReason.FactoryDeclined.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.happycodelucky.backgrounder/SkipReason.FactoryDeclined.toString|toString(){}[0]
+    }
+
+    final object NotRegistered : com.happycodelucky.backgrounder/SkipReason { // com.happycodelucky.backgrounder/SkipReason.NotRegistered|null[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.happycodelucky.backgrounder/SkipReason.NotRegistered.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.happycodelucky.backgrounder/SkipReason.NotRegistered.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.happycodelucky.backgrounder/SkipReason.NotRegistered.toString|toString(){}[0]
+    }
+}
+
+sealed interface com.happycodelucky.backgrounder/WorkRequest { // com.happycodelucky.backgrounder/WorkRequest|null[0]
+    abstract val constraints // com.happycodelucky.backgrounder/WorkRequest.constraints|{}constraints[0]
+        abstract fun <get-constraints>(): com.happycodelucky.backgrounder/WorkConstraints // com.happycodelucky.backgrounder/WorkRequest.constraints.<get-constraints>|<get-constraints>(){}[0]
+    abstract val ephemeral // com.happycodelucky.backgrounder/WorkRequest.ephemeral|{}ephemeral[0]
+        abstract fun <get-ephemeral>(): kotlin/Boolean // com.happycodelucky.backgrounder/WorkRequest.ephemeral.<get-ephemeral>|<get-ephemeral>(){}[0]
+    abstract val input // com.happycodelucky.backgrounder/WorkRequest.input|{}input[0]
+        abstract fun <get-input>(): com.happycodelucky.backgrounder/WorkInput // com.happycodelucky.backgrounder/WorkRequest.input.<get-input>|<get-input>(){}[0]
+    abstract val taskId // com.happycodelucky.backgrounder/WorkRequest.taskId|{}taskId[0]
+        abstract fun <get-taskId>(): kotlin/String // com.happycodelucky.backgrounder/WorkRequest.taskId.<get-taskId>|<get-taskId>(){}[0]
+
+    final class OneTime : com.happycodelucky.backgrounder/WorkRequest { // com.happycodelucky.backgrounder/WorkRequest.OneTime|null[0]
+        constructor <init>(kotlin/String, com.happycodelucky.backgrounder/WorkConstraints = ..., com.happycodelucky.backgrounder/WorkInput = ..., kotlin/Boolean = ..., kotlin.time/Duration = ..., com.happycodelucky.backgrounder/BackoffPolicy = ..., com.happycodelucky.backgrounder/ExecutionHint = ...) // com.happycodelucky.backgrounder/WorkRequest.OneTime.<init>|<init>(kotlin.String;com.happycodelucky.backgrounder.WorkConstraints;com.happycodelucky.backgrounder.WorkInput;kotlin.Boolean;kotlin.time.Duration;com.happycodelucky.backgrounder.BackoffPolicy;com.happycodelucky.backgrounder.ExecutionHint){}[0]
+
+        final val backoff // com.happycodelucky.backgrounder/WorkRequest.OneTime.backoff|{}backoff[0]
+            final fun <get-backoff>(): com.happycodelucky.backgrounder/BackoffPolicy // com.happycodelucky.backgrounder/WorkRequest.OneTime.backoff.<get-backoff>|<get-backoff>(){}[0]
+        final val constraints // com.happycodelucky.backgrounder/WorkRequest.OneTime.constraints|{}constraints[0]
+            final fun <get-constraints>(): com.happycodelucky.backgrounder/WorkConstraints // com.happycodelucky.backgrounder/WorkRequest.OneTime.constraints.<get-constraints>|<get-constraints>(){}[0]
+        final val ephemeral // com.happycodelucky.backgrounder/WorkRequest.OneTime.ephemeral|{}ephemeral[0]
+            final fun <get-ephemeral>(): kotlin/Boolean // com.happycodelucky.backgrounder/WorkRequest.OneTime.ephemeral.<get-ephemeral>|<get-ephemeral>(){}[0]
+        final val executionHint // com.happycodelucky.backgrounder/WorkRequest.OneTime.executionHint|{}executionHint[0]
+            final fun <get-executionHint>(): com.happycodelucky.backgrounder/ExecutionHint // com.happycodelucky.backgrounder/WorkRequest.OneTime.executionHint.<get-executionHint>|<get-executionHint>(){}[0]
+        final val initialDelay // com.happycodelucky.backgrounder/WorkRequest.OneTime.initialDelay|{}initialDelay[0]
+            final fun <get-initialDelay>(): kotlin.time/Duration // com.happycodelucky.backgrounder/WorkRequest.OneTime.initialDelay.<get-initialDelay>|<get-initialDelay>(){}[0]
+        final val input // com.happycodelucky.backgrounder/WorkRequest.OneTime.input|{}input[0]
+            final fun <get-input>(): com.happycodelucky.backgrounder/WorkInput // com.happycodelucky.backgrounder/WorkRequest.OneTime.input.<get-input>|<get-input>(){}[0]
+        final val taskId // com.happycodelucky.backgrounder/WorkRequest.OneTime.taskId|{}taskId[0]
+            final fun <get-taskId>(): kotlin/String // com.happycodelucky.backgrounder/WorkRequest.OneTime.taskId.<get-taskId>|<get-taskId>(){}[0]
+
+        final fun component1(): kotlin/String // com.happycodelucky.backgrounder/WorkRequest.OneTime.component1|component1(){}[0]
+        final fun component2(): com.happycodelucky.backgrounder/WorkConstraints // com.happycodelucky.backgrounder/WorkRequest.OneTime.component2|component2(){}[0]
+        final fun component3(): com.happycodelucky.backgrounder/WorkInput // com.happycodelucky.backgrounder/WorkRequest.OneTime.component3|component3(){}[0]
+        final fun component4(): kotlin/Boolean // com.happycodelucky.backgrounder/WorkRequest.OneTime.component4|component4(){}[0]
+        final fun component5(): kotlin.time/Duration // com.happycodelucky.backgrounder/WorkRequest.OneTime.component5|component5(){}[0]
+        final fun component6(): com.happycodelucky.backgrounder/BackoffPolicy // com.happycodelucky.backgrounder/WorkRequest.OneTime.component6|component6(){}[0]
+        final fun component7(): com.happycodelucky.backgrounder/ExecutionHint // com.happycodelucky.backgrounder/WorkRequest.OneTime.component7|component7(){}[0]
+        final fun copy(kotlin/String = ..., com.happycodelucky.backgrounder/WorkConstraints = ..., com.happycodelucky.backgrounder/WorkInput = ..., kotlin/Boolean = ..., kotlin.time/Duration = ..., com.happycodelucky.backgrounder/BackoffPolicy = ..., com.happycodelucky.backgrounder/ExecutionHint = ...): com.happycodelucky.backgrounder/WorkRequest.OneTime // com.happycodelucky.backgrounder/WorkRequest.OneTime.copy|copy(kotlin.String;com.happycodelucky.backgrounder.WorkConstraints;com.happycodelucky.backgrounder.WorkInput;kotlin.Boolean;kotlin.time.Duration;com.happycodelucky.backgrounder.BackoffPolicy;com.happycodelucky.backgrounder.ExecutionHint){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.happycodelucky.backgrounder/WorkRequest.OneTime.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.happycodelucky.backgrounder/WorkRequest.OneTime.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.happycodelucky.backgrounder/WorkRequest.OneTime.toString|toString(){}[0]
+
+        final object $serializer : kotlinx.serialization.internal/GeneratedSerializer<com.happycodelucky.backgrounder/WorkRequest.OneTime> { // com.happycodelucky.backgrounder/WorkRequest.OneTime.$serializer|null[0]
+            final val descriptor // com.happycodelucky.backgrounder/WorkRequest.OneTime.$serializer.descriptor|{}descriptor[0]
+                final fun <get-descriptor>(): kotlinx.serialization.descriptors/SerialDescriptor // com.happycodelucky.backgrounder/WorkRequest.OneTime.$serializer.descriptor.<get-descriptor>|<get-descriptor>(){}[0]
+
+            final fun childSerializers(): kotlin/Array<kotlinx.serialization/KSerializer<*>> // com.happycodelucky.backgrounder/WorkRequest.OneTime.$serializer.childSerializers|childSerializers(){}[0]
+            final fun deserialize(kotlinx.serialization.encoding/Decoder): com.happycodelucky.backgrounder/WorkRequest.OneTime // com.happycodelucky.backgrounder/WorkRequest.OneTime.$serializer.deserialize|deserialize(kotlinx.serialization.encoding.Decoder){}[0]
+            final fun serialize(kotlinx.serialization.encoding/Encoder, com.happycodelucky.backgrounder/WorkRequest.OneTime) // com.happycodelucky.backgrounder/WorkRequest.OneTime.$serializer.serialize|serialize(kotlinx.serialization.encoding.Encoder;com.happycodelucky.backgrounder.WorkRequest.OneTime){}[0]
+        }
+
+        final object Companion { // com.happycodelucky.backgrounder/WorkRequest.OneTime.Companion|null[0]
+            final val $childSerializers // com.happycodelucky.backgrounder/WorkRequest.OneTime.Companion.$childSerializers|{}$childSerializers[0]
+
+            final fun serializer(): kotlinx.serialization/KSerializer<com.happycodelucky.backgrounder/WorkRequest.OneTime> // com.happycodelucky.backgrounder/WorkRequest.OneTime.Companion.serializer|serializer(){}[0]
+        }
+    }
+
+    final class Periodic : com.happycodelucky.backgrounder/WorkRequest { // com.happycodelucky.backgrounder/WorkRequest.Periodic|null[0]
+        constructor <init>(kotlin/String, com.happycodelucky.backgrounder/WorkConstraints = ..., com.happycodelucky.backgrounder/WorkInput = ..., kotlin/Boolean = ..., kotlin.time/Duration, kotlin.time/Duration? = ...) // com.happycodelucky.backgrounder/WorkRequest.Periodic.<init>|<init>(kotlin.String;com.happycodelucky.backgrounder.WorkConstraints;com.happycodelucky.backgrounder.WorkInput;kotlin.Boolean;kotlin.time.Duration;kotlin.time.Duration?){}[0]
+
+        final val constraints // com.happycodelucky.backgrounder/WorkRequest.Periodic.constraints|{}constraints[0]
+            final fun <get-constraints>(): com.happycodelucky.backgrounder/WorkConstraints // com.happycodelucky.backgrounder/WorkRequest.Periodic.constraints.<get-constraints>|<get-constraints>(){}[0]
+        final val ephemeral // com.happycodelucky.backgrounder/WorkRequest.Periodic.ephemeral|{}ephemeral[0]
+            final fun <get-ephemeral>(): kotlin/Boolean // com.happycodelucky.backgrounder/WorkRequest.Periodic.ephemeral.<get-ephemeral>|<get-ephemeral>(){}[0]
+        final val flexWindow // com.happycodelucky.backgrounder/WorkRequest.Periodic.flexWindow|{}flexWindow[0]
+            final fun <get-flexWindow>(): kotlin.time/Duration? // com.happycodelucky.backgrounder/WorkRequest.Periodic.flexWindow.<get-flexWindow>|<get-flexWindow>(){}[0]
+        final val input // com.happycodelucky.backgrounder/WorkRequest.Periodic.input|{}input[0]
+            final fun <get-input>(): com.happycodelucky.backgrounder/WorkInput // com.happycodelucky.backgrounder/WorkRequest.Periodic.input.<get-input>|<get-input>(){}[0]
+        final val interval // com.happycodelucky.backgrounder/WorkRequest.Periodic.interval|{}interval[0]
+            final fun <get-interval>(): kotlin.time/Duration // com.happycodelucky.backgrounder/WorkRequest.Periodic.interval.<get-interval>|<get-interval>(){}[0]
+        final val taskId // com.happycodelucky.backgrounder/WorkRequest.Periodic.taskId|{}taskId[0]
+            final fun <get-taskId>(): kotlin/String // com.happycodelucky.backgrounder/WorkRequest.Periodic.taskId.<get-taskId>|<get-taskId>(){}[0]
+
+        final fun component1(): kotlin/String // com.happycodelucky.backgrounder/WorkRequest.Periodic.component1|component1(){}[0]
+        final fun component2(): com.happycodelucky.backgrounder/WorkConstraints // com.happycodelucky.backgrounder/WorkRequest.Periodic.component2|component2(){}[0]
+        final fun component3(): com.happycodelucky.backgrounder/WorkInput // com.happycodelucky.backgrounder/WorkRequest.Periodic.component3|component3(){}[0]
+        final fun component4(): kotlin/Boolean // com.happycodelucky.backgrounder/WorkRequest.Periodic.component4|component4(){}[0]
+        final fun component5(): kotlin.time/Duration // com.happycodelucky.backgrounder/WorkRequest.Periodic.component5|component5(){}[0]
+        final fun component6(): kotlin.time/Duration? // com.happycodelucky.backgrounder/WorkRequest.Periodic.component6|component6(){}[0]
+        final fun copy(kotlin/String = ..., com.happycodelucky.backgrounder/WorkConstraints = ..., com.happycodelucky.backgrounder/WorkInput = ..., kotlin/Boolean = ..., kotlin.time/Duration = ..., kotlin.time/Duration? = ...): com.happycodelucky.backgrounder/WorkRequest.Periodic // com.happycodelucky.backgrounder/WorkRequest.Periodic.copy|copy(kotlin.String;com.happycodelucky.backgrounder.WorkConstraints;com.happycodelucky.backgrounder.WorkInput;kotlin.Boolean;kotlin.time.Duration;kotlin.time.Duration?){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.happycodelucky.backgrounder/WorkRequest.Periodic.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.happycodelucky.backgrounder/WorkRequest.Periodic.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.happycodelucky.backgrounder/WorkRequest.Periodic.toString|toString(){}[0]
+
+        final object $serializer : kotlinx.serialization.internal/GeneratedSerializer<com.happycodelucky.backgrounder/WorkRequest.Periodic> { // com.happycodelucky.backgrounder/WorkRequest.Periodic.$serializer|null[0]
+            final val descriptor // com.happycodelucky.backgrounder/WorkRequest.Periodic.$serializer.descriptor|{}descriptor[0]
+                final fun <get-descriptor>(): kotlinx.serialization.descriptors/SerialDescriptor // com.happycodelucky.backgrounder/WorkRequest.Periodic.$serializer.descriptor.<get-descriptor>|<get-descriptor>(){}[0]
+
+            final fun childSerializers(): kotlin/Array<kotlinx.serialization/KSerializer<*>> // com.happycodelucky.backgrounder/WorkRequest.Periodic.$serializer.childSerializers|childSerializers(){}[0]
+            final fun deserialize(kotlinx.serialization.encoding/Decoder): com.happycodelucky.backgrounder/WorkRequest.Periodic // com.happycodelucky.backgrounder/WorkRequest.Periodic.$serializer.deserialize|deserialize(kotlinx.serialization.encoding.Decoder){}[0]
+            final fun serialize(kotlinx.serialization.encoding/Encoder, com.happycodelucky.backgrounder/WorkRequest.Periodic) // com.happycodelucky.backgrounder/WorkRequest.Periodic.$serializer.serialize|serialize(kotlinx.serialization.encoding.Encoder;com.happycodelucky.backgrounder.WorkRequest.Periodic){}[0]
+        }
+
+        final object Companion { // com.happycodelucky.backgrounder/WorkRequest.Periodic.Companion|null[0]
+            final fun serializer(): kotlinx.serialization/KSerializer<com.happycodelucky.backgrounder/WorkRequest.Periodic> // com.happycodelucky.backgrounder/WorkRequest.Periodic.Companion.serializer|serializer(){}[0]
+        }
+    }
+
+    final object Companion : kotlinx.serialization.internal/SerializerFactory { // com.happycodelucky.backgrounder/WorkRequest.Companion|null[0]
+        final val MIN_RECOMMENDED_INTERVAL // com.happycodelucky.backgrounder/WorkRequest.Companion.MIN_RECOMMENDED_INTERVAL|{}MIN_RECOMMENDED_INTERVAL[0]
+            final fun <get-MIN_RECOMMENDED_INTERVAL>(): kotlin.time/Duration // com.happycodelucky.backgrounder/WorkRequest.Companion.MIN_RECOMMENDED_INTERVAL.<get-MIN_RECOMMENDED_INTERVAL>|<get-MIN_RECOMMENDED_INTERVAL>(){}[0]
+
+        final fun serializer(): kotlinx.serialization/KSerializer<com.happycodelucky.backgrounder/WorkRequest> // com.happycodelucky.backgrounder/WorkRequest.Companion.serializer|serializer(){}[0]
+        final fun serializer(kotlin/Array<out kotlinx.serialization/KSerializer<*>>...): kotlinx.serialization/KSerializer<*> // com.happycodelucky.backgrounder/WorkRequest.Companion.serializer|serializer(kotlin.Array<out|kotlinx.serialization.KSerializer<*>>...){}[0]
+    }
+}
+
+sealed interface com.happycodelucky.backgrounder/WorkResult { // com.happycodelucky.backgrounder/WorkResult|null[0]
+    final class Failure : com.happycodelucky.backgrounder/WorkResult { // com.happycodelucky.backgrounder/WorkResult.Failure|null[0]
+        constructor <init>(kotlin/String) // com.happycodelucky.backgrounder/WorkResult.Failure.<init>|<init>(kotlin.String){}[0]
+
+        final val reason // com.happycodelucky.backgrounder/WorkResult.Failure.reason|{}reason[0]
+            final fun <get-reason>(): kotlin/String // com.happycodelucky.backgrounder/WorkResult.Failure.reason.<get-reason>|<get-reason>(){}[0]
+
+        final fun component1(): kotlin/String // com.happycodelucky.backgrounder/WorkResult.Failure.component1|component1(){}[0]
+        final fun copy(kotlin/String = ...): com.happycodelucky.backgrounder/WorkResult.Failure // com.happycodelucky.backgrounder/WorkResult.Failure.copy|copy(kotlin.String){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.happycodelucky.backgrounder/WorkResult.Failure.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.happycodelucky.backgrounder/WorkResult.Failure.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.happycodelucky.backgrounder/WorkResult.Failure.toString|toString(){}[0]
+    }
+
+    final object Retry : com.happycodelucky.backgrounder/WorkResult { // com.happycodelucky.backgrounder/WorkResult.Retry|null[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.happycodelucky.backgrounder/WorkResult.Retry.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.happycodelucky.backgrounder/WorkResult.Retry.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.happycodelucky.backgrounder/WorkResult.Retry.toString|toString(){}[0]
+    }
+
+    final object Success : com.happycodelucky.backgrounder/WorkResult { // com.happycodelucky.backgrounder/WorkResult.Success|null[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.happycodelucky.backgrounder/WorkResult.Success.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.happycodelucky.backgrounder/WorkResult.Success.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.happycodelucky.backgrounder/WorkResult.Success.toString|toString(){}[0]
+    }
+}
+
+sealed interface com.happycodelucky.backgrounder/WorkValue { // com.happycodelucky.backgrounder/WorkValue|null[0]
+    final class BooleanValue : com.happycodelucky.backgrounder/WorkValue { // com.happycodelucky.backgrounder/WorkValue.BooleanValue|null[0]
+        constructor <init>(kotlin/Boolean) // com.happycodelucky.backgrounder/WorkValue.BooleanValue.<init>|<init>(kotlin.Boolean){}[0]
+
+        final val value // com.happycodelucky.backgrounder/WorkValue.BooleanValue.value|{}value[0]
+            final fun <get-value>(): kotlin/Boolean // com.happycodelucky.backgrounder/WorkValue.BooleanValue.value.<get-value>|<get-value>(){}[0]
+
+        final fun component1(): kotlin/Boolean // com.happycodelucky.backgrounder/WorkValue.BooleanValue.component1|component1(){}[0]
+        final fun copy(kotlin/Boolean = ...): com.happycodelucky.backgrounder/WorkValue.BooleanValue // com.happycodelucky.backgrounder/WorkValue.BooleanValue.copy|copy(kotlin.Boolean){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.happycodelucky.backgrounder/WorkValue.BooleanValue.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.happycodelucky.backgrounder/WorkValue.BooleanValue.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.happycodelucky.backgrounder/WorkValue.BooleanValue.toString|toString(){}[0]
+
+        final object $serializer : kotlinx.serialization.internal/GeneratedSerializer<com.happycodelucky.backgrounder/WorkValue.BooleanValue> { // com.happycodelucky.backgrounder/WorkValue.BooleanValue.$serializer|null[0]
+            final val descriptor // com.happycodelucky.backgrounder/WorkValue.BooleanValue.$serializer.descriptor|{}descriptor[0]
+                final fun <get-descriptor>(): kotlinx.serialization.descriptors/SerialDescriptor // com.happycodelucky.backgrounder/WorkValue.BooleanValue.$serializer.descriptor.<get-descriptor>|<get-descriptor>(){}[0]
+
+            final fun childSerializers(): kotlin/Array<kotlinx.serialization/KSerializer<*>> // com.happycodelucky.backgrounder/WorkValue.BooleanValue.$serializer.childSerializers|childSerializers(){}[0]
+            final fun deserialize(kotlinx.serialization.encoding/Decoder): com.happycodelucky.backgrounder/WorkValue.BooleanValue // com.happycodelucky.backgrounder/WorkValue.BooleanValue.$serializer.deserialize|deserialize(kotlinx.serialization.encoding.Decoder){}[0]
+            final fun serialize(kotlinx.serialization.encoding/Encoder, com.happycodelucky.backgrounder/WorkValue.BooleanValue) // com.happycodelucky.backgrounder/WorkValue.BooleanValue.$serializer.serialize|serialize(kotlinx.serialization.encoding.Encoder;com.happycodelucky.backgrounder.WorkValue.BooleanValue){}[0]
+        }
+
+        final object Companion { // com.happycodelucky.backgrounder/WorkValue.BooleanValue.Companion|null[0]
+            final fun serializer(): kotlinx.serialization/KSerializer<com.happycodelucky.backgrounder/WorkValue.BooleanValue> // com.happycodelucky.backgrounder/WorkValue.BooleanValue.Companion.serializer|serializer(){}[0]
+        }
+    }
+
+    final class BytesValue : com.happycodelucky.backgrounder/WorkValue { // com.happycodelucky.backgrounder/WorkValue.BytesValue|null[0]
+        constructor <init>(kotlin/ByteArray) // com.happycodelucky.backgrounder/WorkValue.BytesValue.<init>|<init>(kotlin.ByteArray){}[0]
+
+        final val value // com.happycodelucky.backgrounder/WorkValue.BytesValue.value|{}value[0]
+            final fun <get-value>(): kotlin/ByteArray // com.happycodelucky.backgrounder/WorkValue.BytesValue.value.<get-value>|<get-value>(){}[0]
+
+        final fun component1(): kotlin/ByteArray // com.happycodelucky.backgrounder/WorkValue.BytesValue.component1|component1(){}[0]
+        final fun copy(kotlin/ByteArray = ...): com.happycodelucky.backgrounder/WorkValue.BytesValue // com.happycodelucky.backgrounder/WorkValue.BytesValue.copy|copy(kotlin.ByteArray){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.happycodelucky.backgrounder/WorkValue.BytesValue.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.happycodelucky.backgrounder/WorkValue.BytesValue.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.happycodelucky.backgrounder/WorkValue.BytesValue.toString|toString(){}[0]
+
+        final object $serializer : kotlinx.serialization.internal/GeneratedSerializer<com.happycodelucky.backgrounder/WorkValue.BytesValue> { // com.happycodelucky.backgrounder/WorkValue.BytesValue.$serializer|null[0]
+            final val descriptor // com.happycodelucky.backgrounder/WorkValue.BytesValue.$serializer.descriptor|{}descriptor[0]
+                final fun <get-descriptor>(): kotlinx.serialization.descriptors/SerialDescriptor // com.happycodelucky.backgrounder/WorkValue.BytesValue.$serializer.descriptor.<get-descriptor>|<get-descriptor>(){}[0]
+
+            final fun childSerializers(): kotlin/Array<kotlinx.serialization/KSerializer<*>> // com.happycodelucky.backgrounder/WorkValue.BytesValue.$serializer.childSerializers|childSerializers(){}[0]
+            final fun deserialize(kotlinx.serialization.encoding/Decoder): com.happycodelucky.backgrounder/WorkValue.BytesValue // com.happycodelucky.backgrounder/WorkValue.BytesValue.$serializer.deserialize|deserialize(kotlinx.serialization.encoding.Decoder){}[0]
+            final fun serialize(kotlinx.serialization.encoding/Encoder, com.happycodelucky.backgrounder/WorkValue.BytesValue) // com.happycodelucky.backgrounder/WorkValue.BytesValue.$serializer.serialize|serialize(kotlinx.serialization.encoding.Encoder;com.happycodelucky.backgrounder.WorkValue.BytesValue){}[0]
+        }
+
+        final object Companion { // com.happycodelucky.backgrounder/WorkValue.BytesValue.Companion|null[0]
+            final fun serializer(): kotlinx.serialization/KSerializer<com.happycodelucky.backgrounder/WorkValue.BytesValue> // com.happycodelucky.backgrounder/WorkValue.BytesValue.Companion.serializer|serializer(){}[0]
+        }
+    }
+
+    final class DoubleValue : com.happycodelucky.backgrounder/WorkValue { // com.happycodelucky.backgrounder/WorkValue.DoubleValue|null[0]
+        constructor <init>(kotlin/Double) // com.happycodelucky.backgrounder/WorkValue.DoubleValue.<init>|<init>(kotlin.Double){}[0]
+
+        final val value // com.happycodelucky.backgrounder/WorkValue.DoubleValue.value|{}value[0]
+            final fun <get-value>(): kotlin/Double // com.happycodelucky.backgrounder/WorkValue.DoubleValue.value.<get-value>|<get-value>(){}[0]
+
+        final fun component1(): kotlin/Double // com.happycodelucky.backgrounder/WorkValue.DoubleValue.component1|component1(){}[0]
+        final fun copy(kotlin/Double = ...): com.happycodelucky.backgrounder/WorkValue.DoubleValue // com.happycodelucky.backgrounder/WorkValue.DoubleValue.copy|copy(kotlin.Double){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.happycodelucky.backgrounder/WorkValue.DoubleValue.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.happycodelucky.backgrounder/WorkValue.DoubleValue.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.happycodelucky.backgrounder/WorkValue.DoubleValue.toString|toString(){}[0]
+
+        final object $serializer : kotlinx.serialization.internal/GeneratedSerializer<com.happycodelucky.backgrounder/WorkValue.DoubleValue> { // com.happycodelucky.backgrounder/WorkValue.DoubleValue.$serializer|null[0]
+            final val descriptor // com.happycodelucky.backgrounder/WorkValue.DoubleValue.$serializer.descriptor|{}descriptor[0]
+                final fun <get-descriptor>(): kotlinx.serialization.descriptors/SerialDescriptor // com.happycodelucky.backgrounder/WorkValue.DoubleValue.$serializer.descriptor.<get-descriptor>|<get-descriptor>(){}[0]
+
+            final fun childSerializers(): kotlin/Array<kotlinx.serialization/KSerializer<*>> // com.happycodelucky.backgrounder/WorkValue.DoubleValue.$serializer.childSerializers|childSerializers(){}[0]
+            final fun deserialize(kotlinx.serialization.encoding/Decoder): com.happycodelucky.backgrounder/WorkValue.DoubleValue // com.happycodelucky.backgrounder/WorkValue.DoubleValue.$serializer.deserialize|deserialize(kotlinx.serialization.encoding.Decoder){}[0]
+            final fun serialize(kotlinx.serialization.encoding/Encoder, com.happycodelucky.backgrounder/WorkValue.DoubleValue) // com.happycodelucky.backgrounder/WorkValue.DoubleValue.$serializer.serialize|serialize(kotlinx.serialization.encoding.Encoder;com.happycodelucky.backgrounder.WorkValue.DoubleValue){}[0]
+        }
+
+        final object Companion { // com.happycodelucky.backgrounder/WorkValue.DoubleValue.Companion|null[0]
+            final fun serializer(): kotlinx.serialization/KSerializer<com.happycodelucky.backgrounder/WorkValue.DoubleValue> // com.happycodelucky.backgrounder/WorkValue.DoubleValue.Companion.serializer|serializer(){}[0]
+        }
+    }
+
+    final class LongValue : com.happycodelucky.backgrounder/WorkValue { // com.happycodelucky.backgrounder/WorkValue.LongValue|null[0]
+        constructor <init>(kotlin/Long) // com.happycodelucky.backgrounder/WorkValue.LongValue.<init>|<init>(kotlin.Long){}[0]
+
+        final val value // com.happycodelucky.backgrounder/WorkValue.LongValue.value|{}value[0]
+            final fun <get-value>(): kotlin/Long // com.happycodelucky.backgrounder/WorkValue.LongValue.value.<get-value>|<get-value>(){}[0]
+
+        final fun component1(): kotlin/Long // com.happycodelucky.backgrounder/WorkValue.LongValue.component1|component1(){}[0]
+        final fun copy(kotlin/Long = ...): com.happycodelucky.backgrounder/WorkValue.LongValue // com.happycodelucky.backgrounder/WorkValue.LongValue.copy|copy(kotlin.Long){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.happycodelucky.backgrounder/WorkValue.LongValue.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.happycodelucky.backgrounder/WorkValue.LongValue.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.happycodelucky.backgrounder/WorkValue.LongValue.toString|toString(){}[0]
+
+        final object $serializer : kotlinx.serialization.internal/GeneratedSerializer<com.happycodelucky.backgrounder/WorkValue.LongValue> { // com.happycodelucky.backgrounder/WorkValue.LongValue.$serializer|null[0]
+            final val descriptor // com.happycodelucky.backgrounder/WorkValue.LongValue.$serializer.descriptor|{}descriptor[0]
+                final fun <get-descriptor>(): kotlinx.serialization.descriptors/SerialDescriptor // com.happycodelucky.backgrounder/WorkValue.LongValue.$serializer.descriptor.<get-descriptor>|<get-descriptor>(){}[0]
+
+            final fun childSerializers(): kotlin/Array<kotlinx.serialization/KSerializer<*>> // com.happycodelucky.backgrounder/WorkValue.LongValue.$serializer.childSerializers|childSerializers(){}[0]
+            final fun deserialize(kotlinx.serialization.encoding/Decoder): com.happycodelucky.backgrounder/WorkValue.LongValue // com.happycodelucky.backgrounder/WorkValue.LongValue.$serializer.deserialize|deserialize(kotlinx.serialization.encoding.Decoder){}[0]
+            final fun serialize(kotlinx.serialization.encoding/Encoder, com.happycodelucky.backgrounder/WorkValue.LongValue) // com.happycodelucky.backgrounder/WorkValue.LongValue.$serializer.serialize|serialize(kotlinx.serialization.encoding.Encoder;com.happycodelucky.backgrounder.WorkValue.LongValue){}[0]
+        }
+
+        final object Companion { // com.happycodelucky.backgrounder/WorkValue.LongValue.Companion|null[0]
+            final fun serializer(): kotlinx.serialization/KSerializer<com.happycodelucky.backgrounder/WorkValue.LongValue> // com.happycodelucky.backgrounder/WorkValue.LongValue.Companion.serializer|serializer(){}[0]
+        }
+    }
+
+    final class StringValue : com.happycodelucky.backgrounder/WorkValue { // com.happycodelucky.backgrounder/WorkValue.StringValue|null[0]
+        constructor <init>(kotlin/String) // com.happycodelucky.backgrounder/WorkValue.StringValue.<init>|<init>(kotlin.String){}[0]
+
+        final val value // com.happycodelucky.backgrounder/WorkValue.StringValue.value|{}value[0]
+            final fun <get-value>(): kotlin/String // com.happycodelucky.backgrounder/WorkValue.StringValue.value.<get-value>|<get-value>(){}[0]
+
+        final fun component1(): kotlin/String // com.happycodelucky.backgrounder/WorkValue.StringValue.component1|component1(){}[0]
+        final fun copy(kotlin/String = ...): com.happycodelucky.backgrounder/WorkValue.StringValue // com.happycodelucky.backgrounder/WorkValue.StringValue.copy|copy(kotlin.String){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.happycodelucky.backgrounder/WorkValue.StringValue.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.happycodelucky.backgrounder/WorkValue.StringValue.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.happycodelucky.backgrounder/WorkValue.StringValue.toString|toString(){}[0]
+
+        final object $serializer : kotlinx.serialization.internal/GeneratedSerializer<com.happycodelucky.backgrounder/WorkValue.StringValue> { // com.happycodelucky.backgrounder/WorkValue.StringValue.$serializer|null[0]
+            final val descriptor // com.happycodelucky.backgrounder/WorkValue.StringValue.$serializer.descriptor|{}descriptor[0]
+                final fun <get-descriptor>(): kotlinx.serialization.descriptors/SerialDescriptor // com.happycodelucky.backgrounder/WorkValue.StringValue.$serializer.descriptor.<get-descriptor>|<get-descriptor>(){}[0]
+
+            final fun childSerializers(): kotlin/Array<kotlinx.serialization/KSerializer<*>> // com.happycodelucky.backgrounder/WorkValue.StringValue.$serializer.childSerializers|childSerializers(){}[0]
+            final fun deserialize(kotlinx.serialization.encoding/Decoder): com.happycodelucky.backgrounder/WorkValue.StringValue // com.happycodelucky.backgrounder/WorkValue.StringValue.$serializer.deserialize|deserialize(kotlinx.serialization.encoding.Decoder){}[0]
+            final fun serialize(kotlinx.serialization.encoding/Encoder, com.happycodelucky.backgrounder/WorkValue.StringValue) // com.happycodelucky.backgrounder/WorkValue.StringValue.$serializer.serialize|serialize(kotlinx.serialization.encoding.Encoder;com.happycodelucky.backgrounder.WorkValue.StringValue){}[0]
+        }
+
+        final object Companion { // com.happycodelucky.backgrounder/WorkValue.StringValue.Companion|null[0]
+            final fun serializer(): kotlinx.serialization/KSerializer<com.happycodelucky.backgrounder/WorkValue.StringValue> // com.happycodelucky.backgrounder/WorkValue.StringValue.Companion.serializer|serializer(){}[0]
+        }
+    }
+
+    final object Companion : kotlinx.serialization.internal/SerializerFactory { // com.happycodelucky.backgrounder/WorkValue.Companion|null[0]
+        final fun serializer(): kotlinx.serialization/KSerializer<com.happycodelucky.backgrounder/WorkValue> // com.happycodelucky.backgrounder/WorkValue.Companion.serializer|serializer(){}[0]
+        final fun serializer(kotlin/Array<out kotlinx.serialization/KSerializer<*>>...): kotlinx.serialization/KSerializer<*> // com.happycodelucky.backgrounder/WorkValue.Companion.serializer|serializer(kotlin.Array<out|kotlinx.serialization.KSerializer<*>>...){}[0]
+    }
+}
+
+final class com.happycodelucky.backgrounder/BackgroundTaskManager { // com.happycodelucky.backgrounder/BackgroundTaskManager|null[0]
+    final fun cancel(kotlin/String): com.happycodelucky.backgrounder/CancelOutcome // com.happycodelucky.backgrounder/BackgroundTaskManager.cancel|cancel(kotlin.String){}[0]
+    final fun cancelAll(): com.happycodelucky.backgrounder/CancelOutcome // com.happycodelucky.backgrounder/BackgroundTaskManager.cancelAll|cancelAll(){}[0]
+    final fun diagnostics(): com.happycodelucky.backgrounder/PlatformDiagnostics // com.happycodelucky.backgrounder/BackgroundTaskManager.diagnostics|diagnostics(){}[0]
+    final fun events(): kotlinx.coroutines.flow/SharedFlow<com.happycodelucky.backgrounder/MonitorEvent> // com.happycodelucky.backgrounder/BackgroundTaskManager.events|events(){}[0]
+    final fun guarantees(): com.happycodelucky.backgrounder/SchedulerGuarantees // com.happycodelucky.backgrounder/BackgroundTaskManager.guarantees|guarantees(){}[0]
+    final fun register(com.happycodelucky.backgrounder/BackgroundWorkerFactory) // com.happycodelucky.backgrounder/BackgroundTaskManager.register|register(com.happycodelucky.backgrounder.BackgroundWorkerFactory){}[0]
+    final fun register(kotlin/String, kotlin/Function0<com.happycodelucky.backgrounder/BackgroundWorker>) // com.happycodelucky.backgrounder/BackgroundTaskManager.register|register(kotlin.String;kotlin.Function0<com.happycodelucky.backgrounder.BackgroundWorker>){}[0]
+    final fun registeredFactories(): kotlin.collections/List<com.happycodelucky.backgrounder/FactoryDescriptor> // com.happycodelucky.backgrounder/BackgroundTaskManager.registeredFactories|registeredFactories(){}[0]
+    final fun registeredTaskIds(): kotlin.collections/Set<kotlin/String> // com.happycodelucky.backgrounder/BackgroundTaskManager.registeredTaskIds|registeredTaskIds(){}[0]
+    final fun schedule(com.happycodelucky.backgrounder/WorkRequest, com.happycodelucky.backgrounder/ConflictPolicy = ...): com.happycodelucky.backgrounder/ScheduleOutcome // com.happycodelucky.backgrounder/BackgroundTaskManager.schedule|schedule(com.happycodelucky.backgrounder.WorkRequest;com.happycodelucky.backgrounder.ConflictPolicy){}[0]
+    final fun shutdown() // com.happycodelucky.backgrounder/BackgroundTaskManager.shutdown|shutdown(){}[0]
+    final fun start() // com.happycodelucky.backgrounder/BackgroundTaskManager.start|start(){}[0]
+    final suspend fun <#A1: kotlin/Any?> runNow(kotlin/String, kotlin.coroutines/SuspendFunction0<#A1>): #A1 // com.happycodelucky.backgrounder/BackgroundTaskManager.runNow|runNow(kotlin.String;kotlin.coroutines.SuspendFunction0<0:0>){0§<kotlin.Any?>}[0]
+    final suspend fun scheduled(): kotlin.collections/List<com.happycodelucky.backgrounder/ScheduledTask> // com.happycodelucky.backgrounder/BackgroundTaskManager.scheduled|scheduled(){}[0]
+
+    final object Companion // com.happycodelucky.backgrounder/BackgroundTaskManager.Companion|null[0]
+}
+
+final class com.happycodelucky.backgrounder/PlatformCapabilities { // com.happycodelucky.backgrounder/PlatformCapabilities|null[0]
+    constructor <init>(kotlin.time/Duration, kotlin/Boolean) // com.happycodelucky.backgrounder/PlatformCapabilities.<init>|<init>(kotlin.time.Duration;kotlin.Boolean){}[0]
+
+    final val cancelsInFlight // com.happycodelucky.backgrounder/PlatformCapabilities.cancelsInFlight|{}cancelsInFlight[0]
+        final fun <get-cancelsInFlight>(): kotlin/Boolean // com.happycodelucky.backgrounder/PlatformCapabilities.cancelsInFlight.<get-cancelsInFlight>|<get-cancelsInFlight>(){}[0]
+    final val maxExecutionTime // com.happycodelucky.backgrounder/PlatformCapabilities.maxExecutionTime|{}maxExecutionTime[0]
+        final fun <get-maxExecutionTime>(): kotlin.time/Duration // com.happycodelucky.backgrounder/PlatformCapabilities.maxExecutionTime.<get-maxExecutionTime>|<get-maxExecutionTime>(){}[0]
+
+    final fun component1(): kotlin.time/Duration // com.happycodelucky.backgrounder/PlatformCapabilities.component1|component1(){}[0]
+    final fun component2(): kotlin/Boolean // com.happycodelucky.backgrounder/PlatformCapabilities.component2|component2(){}[0]
+    final fun copy(kotlin.time/Duration = ..., kotlin/Boolean = ...): com.happycodelucky.backgrounder/PlatformCapabilities // com.happycodelucky.backgrounder/PlatformCapabilities.copy|copy(kotlin.time.Duration;kotlin.Boolean){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.happycodelucky.backgrounder/PlatformCapabilities.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.happycodelucky.backgrounder/PlatformCapabilities.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.happycodelucky.backgrounder/PlatformCapabilities.toString|toString(){}[0]
+}
+
+final class com.happycodelucky.backgrounder/PlatformDiagnostics { // com.happycodelucky.backgrounder/PlatformDiagnostics|null[0]
+    constructor <init>(kotlin.collections/List<com.happycodelucky.backgrounder/PlatformDiagnostic>) // com.happycodelucky.backgrounder/PlatformDiagnostics.<init>|<init>(kotlin.collections.List<com.happycodelucky.backgrounder.PlatformDiagnostic>){}[0]
+
+    final val diagnostics // com.happycodelucky.backgrounder/PlatformDiagnostics.diagnostics|{}diagnostics[0]
+        final fun <get-diagnostics>(): kotlin.collections/List<com.happycodelucky.backgrounder/PlatformDiagnostic> // com.happycodelucky.backgrounder/PlatformDiagnostics.diagnostics.<get-diagnostics>|<get-diagnostics>(){}[0]
+    final val isHealthy // com.happycodelucky.backgrounder/PlatformDiagnostics.isHealthy|{}isHealthy[0]
+        final fun <get-isHealthy>(): kotlin/Boolean // com.happycodelucky.backgrounder/PlatformDiagnostics.isHealthy.<get-isHealthy>|<get-isHealthy>(){}[0]
+
+    final fun component1(): kotlin.collections/List<com.happycodelucky.backgrounder/PlatformDiagnostic> // com.happycodelucky.backgrounder/PlatformDiagnostics.component1|component1(){}[0]
+    final fun copy(kotlin.collections/List<com.happycodelucky.backgrounder/PlatformDiagnostic> = ...): com.happycodelucky.backgrounder/PlatformDiagnostics // com.happycodelucky.backgrounder/PlatformDiagnostics.copy|copy(kotlin.collections.List<com.happycodelucky.backgrounder.PlatformDiagnostic>){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.happycodelucky.backgrounder/PlatformDiagnostics.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.happycodelucky.backgrounder/PlatformDiagnostics.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.happycodelucky.backgrounder/PlatformDiagnostics.toString|toString(){}[0]
+
+    final object Companion { // com.happycodelucky.backgrounder/PlatformDiagnostics.Companion|null[0]
+        final val Healthy // com.happycodelucky.backgrounder/PlatformDiagnostics.Companion.Healthy|{}Healthy[0]
+            final fun <get-Healthy>(): com.happycodelucky.backgrounder/PlatformDiagnostics // com.happycodelucky.backgrounder/PlatformDiagnostics.Companion.Healthy.<get-Healthy>|<get-Healthy>(){}[0]
+    }
+}
+
+final class com.happycodelucky.backgrounder/ScheduledTask { // com.happycodelucky.backgrounder/ScheduledTask|null[0]
+    constructor <init>(kotlin/String, com.happycodelucky.backgrounder/ScheduledTask.Kind, com.happycodelucky.backgrounder/ScheduledTask.State, kotlin.time/Instant?, kotlin/Int, kotlin/Boolean, kotlin.collections/List<com.happycodelucky.backgrounder/PendingPredicate> = ...) // com.happycodelucky.backgrounder/ScheduledTask.<init>|<init>(kotlin.String;com.happycodelucky.backgrounder.ScheduledTask.Kind;com.happycodelucky.backgrounder.ScheduledTask.State;kotlin.time.Instant?;kotlin.Int;kotlin.Boolean;kotlin.collections.List<com.happycodelucky.backgrounder.PendingPredicate>){}[0]
+
+    final val attempt // com.happycodelucky.backgrounder/ScheduledTask.attempt|{}attempt[0]
+        final fun <get-attempt>(): kotlin/Int // com.happycodelucky.backgrounder/ScheduledTask.attempt.<get-attempt>|<get-attempt>(){}[0]
+    final val ephemeral // com.happycodelucky.backgrounder/ScheduledTask.ephemeral|{}ephemeral[0]
+        final fun <get-ephemeral>(): kotlin/Boolean // com.happycodelucky.backgrounder/ScheduledTask.ephemeral.<get-ephemeral>|<get-ephemeral>(){}[0]
+    final val kind // com.happycodelucky.backgrounder/ScheduledTask.kind|{}kind[0]
+        final fun <get-kind>(): com.happycodelucky.backgrounder/ScheduledTask.Kind // com.happycodelucky.backgrounder/ScheduledTask.kind.<get-kind>|<get-kind>(){}[0]
+    final val nextRunHint // com.happycodelucky.backgrounder/ScheduledTask.nextRunHint|{}nextRunHint[0]
+        final fun <get-nextRunHint>(): kotlin.time/Instant? // com.happycodelucky.backgrounder/ScheduledTask.nextRunHint.<get-nextRunHint>|<get-nextRunHint>(){}[0]
+    final val pendingPredicates // com.happycodelucky.backgrounder/ScheduledTask.pendingPredicates|{}pendingPredicates[0]
+        final fun <get-pendingPredicates>(): kotlin.collections/List<com.happycodelucky.backgrounder/PendingPredicate> // com.happycodelucky.backgrounder/ScheduledTask.pendingPredicates.<get-pendingPredicates>|<get-pendingPredicates>(){}[0]
+    final val state // com.happycodelucky.backgrounder/ScheduledTask.state|{}state[0]
+        final fun <get-state>(): com.happycodelucky.backgrounder/ScheduledTask.State // com.happycodelucky.backgrounder/ScheduledTask.state.<get-state>|<get-state>(){}[0]
+    final val taskId // com.happycodelucky.backgrounder/ScheduledTask.taskId|{}taskId[0]
+        final fun <get-taskId>(): kotlin/String // com.happycodelucky.backgrounder/ScheduledTask.taskId.<get-taskId>|<get-taskId>(){}[0]
+
+    final fun component1(): kotlin/String // com.happycodelucky.backgrounder/ScheduledTask.component1|component1(){}[0]
+    final fun component2(): com.happycodelucky.backgrounder/ScheduledTask.Kind // com.happycodelucky.backgrounder/ScheduledTask.component2|component2(){}[0]
+    final fun component3(): com.happycodelucky.backgrounder/ScheduledTask.State // com.happycodelucky.backgrounder/ScheduledTask.component3|component3(){}[0]
+    final fun component4(): kotlin.time/Instant? // com.happycodelucky.backgrounder/ScheduledTask.component4|component4(){}[0]
+    final fun component5(): kotlin/Int // com.happycodelucky.backgrounder/ScheduledTask.component5|component5(){}[0]
+    final fun component6(): kotlin/Boolean // com.happycodelucky.backgrounder/ScheduledTask.component6|component6(){}[0]
+    final fun component7(): kotlin.collections/List<com.happycodelucky.backgrounder/PendingPredicate> // com.happycodelucky.backgrounder/ScheduledTask.component7|component7(){}[0]
+    final fun copy(kotlin/String = ..., com.happycodelucky.backgrounder/ScheduledTask.Kind = ..., com.happycodelucky.backgrounder/ScheduledTask.State = ..., kotlin.time/Instant? = ..., kotlin/Int = ..., kotlin/Boolean = ..., kotlin.collections/List<com.happycodelucky.backgrounder/PendingPredicate> = ...): com.happycodelucky.backgrounder/ScheduledTask // com.happycodelucky.backgrounder/ScheduledTask.copy|copy(kotlin.String;com.happycodelucky.backgrounder.ScheduledTask.Kind;com.happycodelucky.backgrounder.ScheduledTask.State;kotlin.time.Instant?;kotlin.Int;kotlin.Boolean;kotlin.collections.List<com.happycodelucky.backgrounder.PendingPredicate>){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.happycodelucky.backgrounder/ScheduledTask.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.happycodelucky.backgrounder/ScheduledTask.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.happycodelucky.backgrounder/ScheduledTask.toString|toString(){}[0]
+
+    final enum class Kind : kotlin/Enum<com.happycodelucky.backgrounder/ScheduledTask.Kind> { // com.happycodelucky.backgrounder/ScheduledTask.Kind|null[0]
+        enum entry OneTime // com.happycodelucky.backgrounder/ScheduledTask.Kind.OneTime|null[0]
+        enum entry Periodic // com.happycodelucky.backgrounder/ScheduledTask.Kind.Periodic|null[0]
+
+        final val entries // com.happycodelucky.backgrounder/ScheduledTask.Kind.entries|#static{}entries[0]
+            final fun <get-entries>(): kotlin.enums/EnumEntries<com.happycodelucky.backgrounder/ScheduledTask.Kind> // com.happycodelucky.backgrounder/ScheduledTask.Kind.entries.<get-entries>|<get-entries>#static(){}[0]
+
+        final fun valueOf(kotlin/String): com.happycodelucky.backgrounder/ScheduledTask.Kind // com.happycodelucky.backgrounder/ScheduledTask.Kind.valueOf|valueOf#static(kotlin.String){}[0]
+        final fun values(): kotlin/Array<com.happycodelucky.backgrounder/ScheduledTask.Kind> // com.happycodelucky.backgrounder/ScheduledTask.Kind.values|values#static(){}[0]
+    }
+
+    final enum class State : kotlin/Enum<com.happycodelucky.backgrounder/ScheduledTask.State> { // com.happycodelucky.backgrounder/ScheduledTask.State|null[0]
+        enum entry Backoff // com.happycodelucky.backgrounder/ScheduledTask.State.Backoff|null[0]
+        enum entry Blocked // com.happycodelucky.backgrounder/ScheduledTask.State.Blocked|null[0]
+        enum entry Pending // com.happycodelucky.backgrounder/ScheduledTask.State.Pending|null[0]
+        enum entry Running // com.happycodelucky.backgrounder/ScheduledTask.State.Running|null[0]
+
+        final val entries // com.happycodelucky.backgrounder/ScheduledTask.State.entries|#static{}entries[0]
+            final fun <get-entries>(): kotlin.enums/EnumEntries<com.happycodelucky.backgrounder/ScheduledTask.State> // com.happycodelucky.backgrounder/ScheduledTask.State.entries.<get-entries>|<get-entries>#static(){}[0]
+
+        final fun valueOf(kotlin/String): com.happycodelucky.backgrounder/ScheduledTask.State // com.happycodelucky.backgrounder/ScheduledTask.State.valueOf|valueOf#static(kotlin.String){}[0]
+        final fun values(): kotlin/Array<com.happycodelucky.backgrounder/ScheduledTask.State> // com.happycodelucky.backgrounder/ScheduledTask.State.values|values#static(){}[0]
+    }
+}
+
+final class com.happycodelucky.backgrounder/SchedulerGuarantees { // com.happycodelucky.backgrounder/SchedulerGuarantees|null[0]
+    constructor <init>(kotlin/Boolean, kotlin/Boolean, kotlin/Boolean, kotlin/Boolean, kotlin/Boolean, kotlin/Boolean, kotlin.time/Duration?, kotlin/Int?) // com.happycodelucky.backgrounder/SchedulerGuarantees.<init>|<init>(kotlin.Boolean;kotlin.Boolean;kotlin.Boolean;kotlin.Boolean;kotlin.Boolean;kotlin.Boolean;kotlin.time.Duration?;kotlin.Int?){}[0]
+
+    final val cancelsInFlight // com.happycodelucky.backgrounder/SchedulerGuarantees.cancelsInFlight|{}cancelsInFlight[0]
+        final fun <get-cancelsInFlight>(): kotlin/Boolean // com.happycodelucky.backgrounder/SchedulerGuarantees.cancelsInFlight.<get-cancelsInFlight>|<get-cancelsInFlight>(){}[0]
+    final val honoursWallClock // com.happycodelucky.backgrounder/SchedulerGuarantees.honoursWallClock|{}honoursWallClock[0]
+        final fun <get-honoursWallClock>(): kotlin/Boolean // com.happycodelucky.backgrounder/SchedulerGuarantees.honoursWallClock.<get-honoursWallClock>|<get-honoursWallClock>(){}[0]
+    final val maxConcurrentTasks // com.happycodelucky.backgrounder/SchedulerGuarantees.maxConcurrentTasks|{}maxConcurrentTasks[0]
+        final fun <get-maxConcurrentTasks>(): kotlin/Int? // com.happycodelucky.backgrounder/SchedulerGuarantees.maxConcurrentTasks.<get-maxConcurrentTasks>|<get-maxConcurrentTasks>(){}[0]
+    final val minimumPeriodicInterval // com.happycodelucky.backgrounder/SchedulerGuarantees.minimumPeriodicInterval|{}minimumPeriodicInterval[0]
+        final fun <get-minimumPeriodicInterval>(): kotlin.time/Duration? // com.happycodelucky.backgrounder/SchedulerGuarantees.minimumPeriodicInterval.<get-minimumPeriodicInterval>|<get-minimumPeriodicInterval>(){}[0]
+    final val supportsRetryBackoff // com.happycodelucky.backgrounder/SchedulerGuarantees.supportsRetryBackoff|{}supportsRetryBackoff[0]
+        final fun <get-supportsRetryBackoff>(): kotlin/Boolean // com.happycodelucky.backgrounder/SchedulerGuarantees.supportsRetryBackoff.<get-supportsRetryBackoff>|<get-supportsRetryBackoff>(){}[0]
+    final val survivesForceQuit // com.happycodelucky.backgrounder/SchedulerGuarantees.survivesForceQuit|{}survivesForceQuit[0]
+        final fun <get-survivesForceQuit>(): kotlin/Boolean // com.happycodelucky.backgrounder/SchedulerGuarantees.survivesForceQuit.<get-survivesForceQuit>|<get-survivesForceQuit>(){}[0]
+    final val survivesProcessDeath // com.happycodelucky.backgrounder/SchedulerGuarantees.survivesProcessDeath|{}survivesProcessDeath[0]
+        final fun <get-survivesProcessDeath>(): kotlin/Boolean // com.happycodelucky.backgrounder/SchedulerGuarantees.survivesProcessDeath.<get-survivesProcessDeath>|<get-survivesProcessDeath>(){}[0]
+    final val survivesReboot // com.happycodelucky.backgrounder/SchedulerGuarantees.survivesReboot|{}survivesReboot[0]
+        final fun <get-survivesReboot>(): kotlin/Boolean // com.happycodelucky.backgrounder/SchedulerGuarantees.survivesReboot.<get-survivesReboot>|<get-survivesReboot>(){}[0]
+
+    final fun component1(): kotlin/Boolean // com.happycodelucky.backgrounder/SchedulerGuarantees.component1|component1(){}[0]
+    final fun component2(): kotlin/Boolean // com.happycodelucky.backgrounder/SchedulerGuarantees.component2|component2(){}[0]
+    final fun component3(): kotlin/Boolean // com.happycodelucky.backgrounder/SchedulerGuarantees.component3|component3(){}[0]
+    final fun component4(): kotlin/Boolean // com.happycodelucky.backgrounder/SchedulerGuarantees.component4|component4(){}[0]
+    final fun component5(): kotlin/Boolean // com.happycodelucky.backgrounder/SchedulerGuarantees.component5|component5(){}[0]
+    final fun component6(): kotlin/Boolean // com.happycodelucky.backgrounder/SchedulerGuarantees.component6|component6(){}[0]
+    final fun component7(): kotlin.time/Duration? // com.happycodelucky.backgrounder/SchedulerGuarantees.component7|component7(){}[0]
+    final fun component8(): kotlin/Int? // com.happycodelucky.backgrounder/SchedulerGuarantees.component8|component8(){}[0]
+    final fun copy(kotlin/Boolean = ..., kotlin/Boolean = ..., kotlin/Boolean = ..., kotlin/Boolean = ..., kotlin/Boolean = ..., kotlin/Boolean = ..., kotlin.time/Duration? = ..., kotlin/Int? = ...): com.happycodelucky.backgrounder/SchedulerGuarantees // com.happycodelucky.backgrounder/SchedulerGuarantees.copy|copy(kotlin.Boolean;kotlin.Boolean;kotlin.Boolean;kotlin.Boolean;kotlin.Boolean;kotlin.Boolean;kotlin.time.Duration?;kotlin.Int?){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.happycodelucky.backgrounder/SchedulerGuarantees.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.happycodelucky.backgrounder/SchedulerGuarantees.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.happycodelucky.backgrounder/SchedulerGuarantees.toString|toString(){}[0]
+}
+
+final class com.happycodelucky.backgrounder/WorkConstraints { // com.happycodelucky.backgrounder/WorkConstraints|null[0]
+    constructor <init>(com.happycodelucky.backgrounder/NetworkRequirement = ..., kotlin/Boolean = ..., kotlin/Boolean = ...) // com.happycodelucky.backgrounder/WorkConstraints.<init>|<init>(com.happycodelucky.backgrounder.NetworkRequirement;kotlin.Boolean;kotlin.Boolean){}[0]
+
+    final val networkRequired // com.happycodelucky.backgrounder/WorkConstraints.networkRequired|{}networkRequired[0]
+        final fun <get-networkRequired>(): com.happycodelucky.backgrounder/NetworkRequirement // com.happycodelucky.backgrounder/WorkConstraints.networkRequired.<get-networkRequired>|<get-networkRequired>(){}[0]
+    final val requiresCharging // com.happycodelucky.backgrounder/WorkConstraints.requiresCharging|{}requiresCharging[0]
+        final fun <get-requiresCharging>(): kotlin/Boolean // com.happycodelucky.backgrounder/WorkConstraints.requiresCharging.<get-requiresCharging>|<get-requiresCharging>(){}[0]
+    final val requiresDeviceIdle // com.happycodelucky.backgrounder/WorkConstraints.requiresDeviceIdle|{}requiresDeviceIdle[0]
+        final fun <get-requiresDeviceIdle>(): kotlin/Boolean // com.happycodelucky.backgrounder/WorkConstraints.requiresDeviceIdle.<get-requiresDeviceIdle>|<get-requiresDeviceIdle>(){}[0]
+
+    final fun component1(): com.happycodelucky.backgrounder/NetworkRequirement // com.happycodelucky.backgrounder/WorkConstraints.component1|component1(){}[0]
+    final fun component2(): kotlin/Boolean // com.happycodelucky.backgrounder/WorkConstraints.component2|component2(){}[0]
+    final fun component3(): kotlin/Boolean // com.happycodelucky.backgrounder/WorkConstraints.component3|component3(){}[0]
+    final fun copy(com.happycodelucky.backgrounder/NetworkRequirement = ..., kotlin/Boolean = ..., kotlin/Boolean = ...): com.happycodelucky.backgrounder/WorkConstraints // com.happycodelucky.backgrounder/WorkConstraints.copy|copy(com.happycodelucky.backgrounder.NetworkRequirement;kotlin.Boolean;kotlin.Boolean){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.happycodelucky.backgrounder/WorkConstraints.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.happycodelucky.backgrounder/WorkConstraints.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.happycodelucky.backgrounder/WorkConstraints.toString|toString(){}[0]
+
+    final object $serializer : kotlinx.serialization.internal/GeneratedSerializer<com.happycodelucky.backgrounder/WorkConstraints> { // com.happycodelucky.backgrounder/WorkConstraints.$serializer|null[0]
+        final val descriptor // com.happycodelucky.backgrounder/WorkConstraints.$serializer.descriptor|{}descriptor[0]
+            final fun <get-descriptor>(): kotlinx.serialization.descriptors/SerialDescriptor // com.happycodelucky.backgrounder/WorkConstraints.$serializer.descriptor.<get-descriptor>|<get-descriptor>(){}[0]
+
+        final fun childSerializers(): kotlin/Array<kotlinx.serialization/KSerializer<*>> // com.happycodelucky.backgrounder/WorkConstraints.$serializer.childSerializers|childSerializers(){}[0]
+        final fun deserialize(kotlinx.serialization.encoding/Decoder): com.happycodelucky.backgrounder/WorkConstraints // com.happycodelucky.backgrounder/WorkConstraints.$serializer.deserialize|deserialize(kotlinx.serialization.encoding.Decoder){}[0]
+        final fun serialize(kotlinx.serialization.encoding/Encoder, com.happycodelucky.backgrounder/WorkConstraints) // com.happycodelucky.backgrounder/WorkConstraints.$serializer.serialize|serialize(kotlinx.serialization.encoding.Encoder;com.happycodelucky.backgrounder.WorkConstraints){}[0]
+    }
+
+    final object Companion { // com.happycodelucky.backgrounder/WorkConstraints.Companion|null[0]
+        final val $childSerializers // com.happycodelucky.backgrounder/WorkConstraints.Companion.$childSerializers|{}$childSerializers[0]
+
+        final fun serializer(): kotlinx.serialization/KSerializer<com.happycodelucky.backgrounder/WorkConstraints> // com.happycodelucky.backgrounder/WorkConstraints.Companion.serializer|serializer(){}[0]
+    }
+}
+
+final class com.happycodelucky.backgrounder/WorkInput { // com.happycodelucky.backgrounder/WorkInput|null[0]
+    final val isEmpty // com.happycodelucky.backgrounder/WorkInput.isEmpty|{}isEmpty[0]
+        final fun <get-isEmpty>(): kotlin/Boolean // com.happycodelucky.backgrounder/WorkInput.isEmpty.<get-isEmpty>|<get-isEmpty>(){}[0]
+    final val size // com.happycodelucky.backgrounder/WorkInput.size|{}size[0]
+        final fun <get-size>(): kotlin/Int // com.happycodelucky.backgrounder/WorkInput.size.<get-size>|<get-size>(){}[0]
+
+    final fun entries(): kotlin.collections/Set<kotlin.collections/Map.Entry<kotlin/String, com.happycodelucky.backgrounder/WorkValue>> // com.happycodelucky.backgrounder/WorkInput.entries|entries(){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.happycodelucky.backgrounder/WorkInput.equals|equals(kotlin.Any?){}[0]
+    final fun get(kotlin/String): com.happycodelucky.backgrounder/WorkValue? // com.happycodelucky.backgrounder/WorkInput.get|get(kotlin.String){}[0]
+    final fun hashCode(): kotlin/Int // com.happycodelucky.backgrounder/WorkInput.hashCode|hashCode(){}[0]
+    final fun keysSnapshot(): kotlin.collections/Set<kotlin/String> // com.happycodelucky.backgrounder/WorkInput.keysSnapshot|keysSnapshot(){}[0]
+    final fun toJson(): kotlin/String // com.happycodelucky.backgrounder/WorkInput.toJson|toJson(){}[0]
+    final fun toString(): kotlin/String // com.happycodelucky.backgrounder/WorkInput.toString|toString(){}[0]
+
+    final object $serializer : kotlinx.serialization.internal/GeneratedSerializer<com.happycodelucky.backgrounder/WorkInput> { // com.happycodelucky.backgrounder/WorkInput.$serializer|null[0]
+        final val descriptor // com.happycodelucky.backgrounder/WorkInput.$serializer.descriptor|{}descriptor[0]
+            final fun <get-descriptor>(): kotlinx.serialization.descriptors/SerialDescriptor // com.happycodelucky.backgrounder/WorkInput.$serializer.descriptor.<get-descriptor>|<get-descriptor>(){}[0]
+
+        final fun childSerializers(): kotlin/Array<kotlinx.serialization/KSerializer<*>> // com.happycodelucky.backgrounder/WorkInput.$serializer.childSerializers|childSerializers(){}[0]
+        final fun deserialize(kotlinx.serialization.encoding/Decoder): com.happycodelucky.backgrounder/WorkInput // com.happycodelucky.backgrounder/WorkInput.$serializer.deserialize|deserialize(kotlinx.serialization.encoding.Decoder){}[0]
+        final fun serialize(kotlinx.serialization.encoding/Encoder, com.happycodelucky.backgrounder/WorkInput) // com.happycodelucky.backgrounder/WorkInput.$serializer.serialize|serialize(kotlinx.serialization.encoding.Encoder;com.happycodelucky.backgrounder.WorkInput){}[0]
+    }
+
+    final object Companion { // com.happycodelucky.backgrounder/WorkInput.Companion|null[0]
+        final const val MAX_SERIALIZED_BYTES // com.happycodelucky.backgrounder/WorkInput.Companion.MAX_SERIALIZED_BYTES|{}MAX_SERIALIZED_BYTES[0]
+            final fun <get-MAX_SERIALIZED_BYTES>(): kotlin/Int // com.happycodelucky.backgrounder/WorkInput.Companion.MAX_SERIALIZED_BYTES.<get-MAX_SERIALIZED_BYTES>|<get-MAX_SERIALIZED_BYTES>(){}[0]
+
+        final val $childSerializers // com.happycodelucky.backgrounder/WorkInput.Companion.$childSerializers|{}$childSerializers[0]
+
+        final fun empty(): com.happycodelucky.backgrounder/WorkInput // com.happycodelucky.backgrounder/WorkInput.Companion.empty|empty(){}[0]
+        final fun of(kotlin/Array<out kotlin/Pair<kotlin/String, com.happycodelucky.backgrounder/WorkValue>>...): com.happycodelucky.backgrounder/WorkInput // com.happycodelucky.backgrounder/WorkInput.Companion.of|of(kotlin.Array<out|kotlin.Pair<kotlin.String,com.happycodelucky.backgrounder.WorkValue>>...){}[0]
+        final fun ofMap(kotlin.collections/Map<kotlin/String, com.happycodelucky.backgrounder/WorkValue>): com.happycodelucky.backgrounder/WorkInput // com.happycodelucky.backgrounder/WorkInput.Companion.ofMap|ofMap(kotlin.collections.Map<kotlin.String,com.happycodelucky.backgrounder.WorkValue>){}[0]
+        final fun serializer(): kotlinx.serialization/KSerializer<com.happycodelucky.backgrounder/WorkInput> // com.happycodelucky.backgrounder/WorkInput.Companion.serializer|serializer(){}[0]
+    }
+}
+
+final class com.happycodelucky.backgrounder/WorkerContext { // com.happycodelucky.backgrounder/WorkerContext|null[0]
+    final val attempt // com.happycodelucky.backgrounder/WorkerContext.attempt|{}attempt[0]
+        final fun <get-attempt>(): kotlin/Int // com.happycodelucky.backgrounder/WorkerContext.attempt.<get-attempt>|<get-attempt>(){}[0]
+    final val capabilities // com.happycodelucky.backgrounder/WorkerContext.capabilities|{}capabilities[0]
+        final fun <get-capabilities>(): com.happycodelucky.backgrounder/PlatformCapabilities // com.happycodelucky.backgrounder/WorkerContext.capabilities.<get-capabilities>|<get-capabilities>(){}[0]
+    final val input // com.happycodelucky.backgrounder/WorkerContext.input|{}input[0]
+        final fun <get-input>(): com.happycodelucky.backgrounder/WorkInput // com.happycodelucky.backgrounder/WorkerContext.input.<get-input>|<get-input>(){}[0]
+    final val taskId // com.happycodelucky.backgrounder/WorkerContext.taskId|{}taskId[0]
+        final fun <get-taskId>(): kotlin/String // com.happycodelucky.backgrounder/WorkerContext.taskId.<get-taskId>|<get-taskId>(){}[0]
+}
+
+final class com.happycodelucky.backgrounder/WorkerRegistry { // com.happycodelucky.backgrounder/WorkerRegistry|null[0]
+    final fun factoryDescriptors(): kotlin.collections/List<com.happycodelucky.backgrounder/FactoryDescriptor> // com.happycodelucky.backgrounder/WorkerRegistry.factoryDescriptors|factoryDescriptors(){}[0]
+    final fun register(com.happycodelucky.backgrounder/BackgroundWorkerFactory) // com.happycodelucky.backgrounder/WorkerRegistry.register|register(com.happycodelucky.backgrounder.BackgroundWorkerFactory){}[0]
+    final fun register(kotlin/String, kotlin/Function0<com.happycodelucky.backgrounder/BackgroundWorker>) // com.happycodelucky.backgrounder/WorkerRegistry.register|register(kotlin.String;kotlin.Function0<com.happycodelucky.backgrounder.BackgroundWorker>){}[0]
+    final fun registeredIds(): kotlin.collections/Set<kotlin/String> // com.happycodelucky.backgrounder/WorkerRegistry.registeredIds|registeredIds(){}[0]
+
+    final class FactoryDeclinedException : kotlin/IllegalStateException { // com.happycodelucky.backgrounder/WorkerRegistry.FactoryDeclinedException|null[0]
+        constructor <init>(kotlin/String) // com.happycodelucky.backgrounder/WorkerRegistry.FactoryDeclinedException.<init>|<init>(kotlin.String){}[0]
+
+        final val taskId // com.happycodelucky.backgrounder/WorkerRegistry.FactoryDeclinedException.taskId|{}taskId[0]
+            final fun <get-taskId>(): kotlin/String // com.happycodelucky.backgrounder/WorkerRegistry.FactoryDeclinedException.taskId.<get-taskId>|<get-taskId>(){}[0]
+    }
+
+    final class NoFactoryRegisteredException : kotlin/IllegalStateException { // com.happycodelucky.backgrounder/WorkerRegistry.NoFactoryRegisteredException|null[0]
+        constructor <init>(kotlin/String) // com.happycodelucky.backgrounder/WorkerRegistry.NoFactoryRegisteredException.<init>|<init>(kotlin.String){}[0]
+
+        final val taskId // com.happycodelucky.backgrounder/WorkerRegistry.NoFactoryRegisteredException.taskId|{}taskId[0]
+            final fun <get-taskId>(): kotlin/String // com.happycodelucky.backgrounder/WorkerRegistry.NoFactoryRegisteredException.taskId.<get-taskId>|<get-taskId>(){}[0]
+    }
+}
+
+final val com.happycodelucky.backgrounder/shared // com.happycodelucky.backgrounder/shared|@com.happycodelucky.backgrounder.BackgroundTaskManager.Companion{}shared[0]
+    final fun (com.happycodelucky.backgrounder/BackgroundTaskManager.Companion).<get-shared>(): com.happycodelucky.backgrounder/BackgroundTaskManager // com.happycodelucky.backgrounder/shared.<get-shared>|<get-shared>@com.happycodelucky.backgrounder.BackgroundTaskManager.Companion(){}[0]
+
+final fun (com.happycodelucky.backgrounder/BackgroundTaskManager.Companion).com.happycodelucky.backgrounder/sharedInstance(): com.happycodelucky.backgrounder/BackgroundTaskManager // com.happycodelucky.backgrounder/sharedInstance|sharedInstance@com.happycodelucky.backgrounder.BackgroundTaskManager.Companion(){}[0]
+
+// Targets: [ios]
+final fun (com.happycodelucky.backgrounder/BackgroundTaskManager.Companion).com.happycodelucky.backgrounder/create(kotlin/String, com.happycodelucky.backgrounder/BackgrounderEventListener = ...): com.happycodelucky.backgrounder/BackgroundTaskManager // com.happycodelucky.backgrounder/create|create@com.happycodelucky.backgrounder.BackgroundTaskManager.Companion(kotlin.String;com.happycodelucky.backgrounder.BackgrounderEventListener){}[0]
+
+// Targets: [ios]
+final fun (com.happycodelucky.backgrounder/BackgroundTaskManager.Companion).com.happycodelucky.backgrounder/defaultTickIdentifier(): kotlin/String // com.happycodelucky.backgrounder/defaultTickIdentifier|defaultTickIdentifier@com.happycodelucky.backgrounder.BackgroundTaskManager.Companion(){}[0]
+
+// Targets: [macosArm64]
+final fun (com.happycodelucky.backgrounder/BackgroundTaskManager.Companion).com.happycodelucky.backgrounder/create(com.happycodelucky.backgrounder/BackgrounderEventListener = ...): com.happycodelucky.backgrounder/BackgroundTaskManager // com.happycodelucky.backgrounder/create|create@com.happycodelucky.backgrounder.BackgroundTaskManager.Companion(com.happycodelucky.backgrounder.BackgrounderEventListener){}[0]
