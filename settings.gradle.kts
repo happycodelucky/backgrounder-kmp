@@ -18,6 +18,7 @@
 @file:Suppress("UnstableApiUsage")
 
 pluginManagement {
+    includeBuild("gradle/plugins")
     repositories {
         google {
             content {

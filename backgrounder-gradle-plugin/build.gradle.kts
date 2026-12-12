@@ -17,11 +17,14 @@
  */
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
+import org.jetbrains.kotlin.gradle.dsl.abi.ExperimentalAbiValidation
 
 plugins {
     alias(libs.plugins.kotlin.jvm)
     `java-gradle-plugin`
     alias(libs.plugins.maven.publish)
+    alias(libs.plugins.dokka)
+    id("backgrounder.llms-txt")
 }
 
 kotlin {
@@ -38,6 +41,10 @@ kotlin {
         // a plugin compiled for 21 would refuse to load on a 17 daemon.
         jvmTarget.set(JvmTarget.JVM_17)
     }
+
+    // Track the public API/ABI in backgrounder-gradle-plugin/api/.
+    @OptIn(ExperimentalAbiValidation::class)
+    abiValidation { }
 }
 
 java {

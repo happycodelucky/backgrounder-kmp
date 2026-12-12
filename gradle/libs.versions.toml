@@ -107,6 +107,9 @@ reachable-testing = { module = "com.happycodelucky.reachable:reachable-testing",
 turbine = { module = "app.cash.turbine:turbine", version.ref = "turbine" }
 asm = { module = "org.ow2.asm:asm", version.ref = "asm" }
 
+# --- Gradle plugin artifacts (build-logic only) ------------------------------
+dokka-gradle-plugin = { module = "org.jetbrains.dokka:dokka-gradle-plugin", version.ref = "dokka" }
+
 
 [plugins]
 

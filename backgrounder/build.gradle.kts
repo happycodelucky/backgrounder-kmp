@@ -12,6 +12,7 @@
  */
 
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import org.jetbrains.kotlin.gradle.dsl.abi.ExperimentalAbiValidation
 
 plugins {
     alias(libs.plugins.kotlin.multiplatform)
@@ -25,6 +26,7 @@ plugins {
     // `mavenPublishing { }` block below configures the Central Portal target,
     // POM metadata, and in-memory GPG signing.
     alias(libs.plugins.maven.publish)
+    id("backgrounder.llms-txt")
     // KMMBridge (CLAUDE.md §9): aggregates the per-target framework binaries
     // declared below into `Backgrounder.xcframework`
     // (build/XCFrameworks/{debug,release}/), publishes the release zip as a
@@ -134,6 +136,12 @@ kotlin {
         // Fail builds on stable-API misuse, not just experimental.
         allWarningsAsErrors.set(false) // bump to true once codebase settles.
     }
+
+    // Track the public API/ABI across all targets in backgrounder/api/.
+    // `mise run api:check` (wired into `check`) fails CI on unintended changes;
+    // run `mise run api:dump` after deliberate public API updates.
+    @OptIn(ExperimentalAbiValidation::class)
+    abiValidation { }
 
     sourceSets {
         commonMain.dependencies {

@@ -1,0 +1,36 @@
+public abstract class com/happycodelucky/backgrounder/gradle/BackgrounderExtension {
+	public fun <init> ()V
+	public abstract fun getIosBundleIdentifier ()Lorg/gradle/api/provider/Property;
+	public abstract fun getIosInfoPlist ()Lorg/gradle/api/file/RegularFileProperty;
+	public abstract fun getManifest ()Lorg/gradle/api/file/RegularFileProperty;
+	public abstract fun getScanCompileTask ()Lorg/gradle/api/provider/Property;
+	public abstract fun getWarnOnNonReverseDns ()Lorg/gradle/api/provider/Property;
+}
+
+public final class com/happycodelucky/backgrounder/gradle/BackgrounderPlugin : org/gradle/api/Plugin {
+	public fun <init> ()V
+	public synthetic fun apply (Ljava/lang/Object;)V
+	public fun apply (Lorg/gradle/api/Project;)V
+}
+
+public abstract class com/happycodelucky/backgrounder/gradle/CollectBackgroundTaskIdsTask : org/gradle/api/DefaultTask {
+	public fun <init> ()V
+	public final fun collect ()V
+	public abstract fun getClassDirs ()Lorg/gradle/api/file/ConfigurableFileCollection;
+	public abstract fun getManifest ()Lorg/gradle/api/file/RegularFileProperty;
+	public abstract fun getWarnOnNonReverseDns ()Lorg/gradle/api/provider/Property;
+}
+
+public abstract class com/happycodelucky/backgrounder/gradle/UpdateInfoPlistTask : org/gradle/api/DefaultTask {
+	public static final field Companion Lcom/happycodelucky/backgrounder/gradle/UpdateInfoPlistTask$Companion;
+	public static final field DEFAULT_TICK_SUFFIX Ljava/lang/String;
+	public fun <init> ()V
+	public abstract fun getDefaultTickIdentifier ()Lorg/gradle/api/provider/Property;
+	public abstract fun getInfoPlist ()Lorg/gradle/api/file/RegularFileProperty;
+	public abstract fun getManifest ()Lorg/gradle/api/file/RegularFileProperty;
+	public final fun update ()V
+}
+
+public final class com/happycodelucky/backgrounder/gradle/UpdateInfoPlistTask$Companion {
+}
+
