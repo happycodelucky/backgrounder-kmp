@@ -73,7 +73,7 @@ turbine = "1.2.1"
 # ASM reads the compiled class files for `@BackgroundTaskId` constants. Gradle
 # bundles its own ASM internally but does not expose it to plugins, so we
 # declare it. 9.10.1 is the latest stable as of 2026-09.
-asm = "9.10.1"
+asm = "9.11.1"
 
 # --- Lint ------------------------------------------------------------------
 ktlint = "1.8.0"               # The ktlint tool itself.
