@@ -1,5 +1,7 @@
 # Changelog
 
+<!-- changesets: new releases are inserted below this line -->
+
 ## Unreleased
 
 ### Built with Kotlin 2.4

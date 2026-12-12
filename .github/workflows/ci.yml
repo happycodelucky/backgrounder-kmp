@@ -6,60 +6,90 @@ on:
   pull_request:
   workflow_dispatch:
 
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
 jobs:
-  build:
+  # --- Fast leg: everything that doesn't need a Mac ---------------------------
+  fast:
+    name: Lint + JVM/Android tests
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Set up mise toolchain
+        uses: jdx/mise-action@v5
+        with:
+          install: true
+          cache: true
+
+      # `cache-provider: basic` = the MIT-licensed caching provider (plain
+      # actions/cache), never Gradle's proprietary Enhanced Caching.
+      - name: Set up Gradle cache
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-provider: basic
+          cache-read-only: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.fork }}
+
+      - name: Lint, JVM + Android tests
+        run: |
+          mise run lint
+          mise run test:jvm
+          mise run test:android
+
+      - name: Upload reports on failure
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: fast-reports
+          path: |
+            backgrounder/build/reports/
+            background-monitor/build/reports/
+            backgrounder-gradle-plugin/build/reports/
+          if-no-files-found: ignore
+
+  # --- Apple leg: full check + XCFramework + llms.txt check -------------------
+  apple:
+    name: Apple build + full check
     runs-on: macos-latest
 
     steps:
       - name: Check out repository
         uses: actions/checkout@v7
 
-      # mise pins the JDK, Gradle bootstrap binary, gh, and python (see
-      # /mise.toml). One install gives CI and local dev the same toolchain.
-      # setup-gradle below is layered on top purely for its dependency +
-      # build cache — mise has no equivalent.
       - name: Set up mise toolchain
-        uses: jdx/mise-action@v4
+        uses: jdx/mise-action@v5
         with:
           install: true
           cache: true
 
-      # Intentionally pinned at v5 rather than v6. v6 extracted the
-      # caching engine into a separately-licensed `gradle-actions-caching`
-      # component (commercial Terms of Use). v5 keeps the freely-licensed
-      # caching from v4 *and* runs on Node 24, so it sidesteps both the
-      # Node 20 deprecation warning and the v6 license entanglement.
       - name: Set up Gradle cache
-        uses: gradle/actions/setup-gradle@v5
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-provider: basic
+          cache-read-only: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.fork }}
 
-      # Read major.minor from the in-tree fallback literal in build.gradle.kts
-      # (the `getOrElse("X.Y.0-SNAPSHOT")` argument) and stamp the patch with
-      # the CI run number. Humans bump major/minor in build.gradle.kts; CI
-      # never writes back. Mirrors the pattern used by other repos in this org.
+      # Stamp CI builds `<gradle.properties version>-ci.<run>`.
       - name: Compute version
         id: version
         run: |
-          MAJOR_MINOR=$(grep -oE 'getOrElse\("[0-9]+\.[0-9]+' build.gradle.kts | head -1 | cut -d'"' -f2)
-          if [[ -z "$MAJOR_MINOR" ]]; then
-            echo "Could not parse major.minor from build.gradle.kts" >&2
-            exit 1
-          fi
-          VERSION="${MAJOR_MINOR}.0-ci.${GITHUB_RUN_NUMBER}"
+          set -euo pipefail
+          VERSION="$(python3 scripts/changeset.py current)-ci.${GITHUB_RUN_NUMBER}"
           echo "VERSION=$VERSION" >> "$GITHUB_OUTPUT"
           echo "Computed CI version: $VERSION"
 
-      # `mise run check` runs ktlint + every unit test on every target
-      # (iosSimulatorArm64Test, macosArm64Test, testAndroidHostTest, jvmTest).
-      # `mise run xcframework` builds the KMMBridge-consumable artifact
-      # (CLAUDE.md §9). The CI version stamp is passed through to Gradle via
-      # ORG_GRADLE_PROJECT_version — the standard env-var form of
-      # `-Pversion=…` so the mise tasks don't need to know CI is the caller.
-      - name: Build, test, and assemble XCFramework
+      - name: Full check + assemble XCFramework
         env:
           ORG_GRADLE_PROJECT_version: ${{ steps.version.outputs.VERSION }}
         run: |
           mise run check
           mise run xcframework
+
+      - name: Verify llms.txt ships in every artifact
+        run: mise run llms:check
 
       - name: Upload XCFramework
         uses: actions/upload-artifact@v7
@@ -76,4 +106,8 @@ jobs:
           path: |
             backgrounder/build/reports/tests/
             backgrounder/build/reports/ktlint/
+            background-monitor/build/reports/tests/
+            background-monitor/build/reports/ktlint/
+            backgrounder-gradle-plugin/build/reports/tests/
+            backgrounder-gradle-plugin/build/reports/ktlint/
           if-no-files-found: ignore

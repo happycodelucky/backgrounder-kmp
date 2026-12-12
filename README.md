@@ -35,25 +35,29 @@ Full documentation: **[happycodelucky.github.io/backgrounder-kmp](https://happyc
 
 Backgrounder publishes to Maven Central. From a Kotlin Multiplatform project, depend on it from `commonMain` and KMP resolves the right slice per target (Android AAR, `jvm` JAR, `iosArm64`, `iosSimulatorArm64`, `macosArm64`):
 
+<!-- x-release-version-start -->
 ```kotlin
 // shared/build.gradle.kts
 kotlin {
     sourceSets {
         commonMain.dependencies {
-            implementation("com.happycodelucky.backgrounder:backgrounder:0.9.0")
+            implementation("com.happycodelucky.backgrounder:backgrounder:0.13.0")
         }
     }
 }
 ```
+<!-- x-release-version-end -->
 
 Android-only apps depend on the Android artifact directly:
 
+<!-- x-release-version-start -->
 ```kotlin
 // app/build.gradle.kts
 dependencies {
-    implementation("com.happycodelucky.backgrounder:backgrounder-android:0.9.0")
+    implementation("com.happycodelucky.backgrounder:backgrounder-android:0.13.0")
 }
 ```
+<!-- x-release-version-end -->
 
 Pure-Swift apps add this repository as a Swift Package Manager dependency pinned to a release tag; the tagged `Package.swift` hands SPM a prebuilt, SKIE-enhanced `Backgrounder.xcframework`. See [Installation](https://happycodelucky.github.io/backgrounder-kmp/installation/) for platform floors and the SPM details.
 
@@ -61,11 +65,12 @@ Pure-Swift apps add this repository as a Swift Package Manager dependency pinned
 
 iOS only fires a background task whose identifier is listed in the app's `Info.plist` under `BGTaskSchedulerPermittedIdentifiers`. Keeping that list in sync with code by hand is the classic way to ship a task that silently never runs. The Backgrounder Gradle plugin writes the list from your code instead:
 
+<!-- x-release-version-start -->
 ```kotlin
 // shared/build.gradle.kts
 plugins {
     kotlin("multiplatform")
-    id("com.happycodelucky.backgrounder") version "0.9.0"
+    id("com.happycodelucky.backgrounder") version "0.13.0"
 }
 
 backgrounder {
@@ -73,6 +78,7 @@ backgrounder {
     iosBundleIdentifier = "dev.example.app"   // adds the default tick identifier for you
 }
 ```
+<!-- x-release-version-end -->
 
 Mark each task id that iOS must know about — every id you may schedule as a one-shot — and run `./gradlew updateBackgrounderInfoPlist` (from an Xcode run-script phase, a pre-commit hook, or by hand):
 

@@ -16,55 +16,19 @@
 #
 # Xcode is NOT managed by mise. Install the latest stable Xcode that SKIE
 # supports; CLAUDE.md §2 records the floor.
-#
-# Quick reference:
-#   mise run build       — assemble all production targets (fast)
-#   mise run test        — fast inner-loop tests (macOS arm64 only)
-#   mise run check       — what CI runs (lint + every test on every target)
-#   mise run framework   — link iOS arm64 debug framework with SKIE
-#   mise run xcframework — release XCFramework (all slices)
-#   mise run spm:dev     — rebuild debug XCFramework + flip Package.swift to local path
-#   mise run spm:restore — restore the committed (released) Package.swift
-#   mise run ci          — exact CI sequence locally
-#   mise run docs:serve  — local mkdocs preview at http://localhost:8000
-#   mise run format      — auto-fix ktlint findings
-#   mise run clean       — gradle clean
-#
-# Conventions:
-# - Task naming uses `domain:action`, colon-separated, lowercase. Hyphens are
-#   reserved for word separation *inside* a single segment (none today).
-# - All tasks scope to `:backgrounder` — the only module in the repo today.
-#   (Renamed from `:shared`; the directory and Gradle module name now match
-#   the published Maven artifact id `com.happycodelucky.backgrounder:backgrounder`.)
-# - Tests on each target run independently. The "fast" macOS path covers
-#   commonTest and is the right inner loop (test:jvm is even faster — no K/N
-#   compile — and additionally covers the JVM scheduler). iOS simulator tests
-#   are slower (boot a simulator per task) and live under `test:apple`.
-# - `check` mirrors CI: ktlint + every unit test target (commonTest +
-#   iosSimulatorArm64Test + macosArm64Test + androidHostTest + jvmTest).
-# - Lowercase ios/macos in task names is fine — these are CLI tokens, not
-#   source-identifier symbols. The Apple-casing rule (CLAUDE.md §3) still
-#   applies to file names, types, and comments below.
 
 [tools]
 java        = "temurin-21"   # Latest temurin 21.x — JDK 21 LTS, Apple Silicon.
 gradle      = "9"            # Wrapper is SOT; this is a 9.x fallback for shell use.
-python      = "3.12"         # Latest 3.12.x for the mkdocs toolchain.
+python      = "3.12"         # Latest 3.12.x for the mkdocs toolchain + changeset scripts.
 xcodegen    = "latest"       # CLI tool — not in build graph.
 gh          = "latest"       # CI/release CLI — track newest stable.
-
-# Deliberately NOT pinned here:
-#   - kotlin: gradle/libs.versions.toml owns it (CLAUDE.md §2).
-#   - cocoapods: forbidden (CLAUDE.md §9, §13).
-#   - node: not used in this repo.
-#   - xcodegen/swiftlint/swiftformat: no sample iOSApp/macOSApp yet. Add when
-#     the platform apps land (mirror reachable's mise.toml at that point).
 
 # ── Build ──────────────────────────────────────────────────────────────────
 
 [tasks.build]
-description = "Assemble all production targets (Android + iOS arm64 + iOS sim arm64 + macOS arm64)"
-run = "./gradlew :backgrounder:assemble"
+description = "Assemble all production targets across all modules"
+run = "./gradlew assemble"
 
 [tasks."build:ios"]
 description = "Link the iOS arm64 debug framework slices (device + Apple Silicon simulator)"
@@ -78,54 +42,48 @@ description = "Link the debug macOS framework slice (Apple Silicon)"
 run = "./gradlew :backgrounder:linkDebugFrameworkMacosArm64"
 
 [tasks."build:android"]
-description = "Assemble the Android AAR"
-run = "./gradlew :backgrounder:assemble"
+description = "Assemble the Android AARs"
+run = "./gradlew :backgrounder:assemble :background-monitor:assemble"
 
 [tasks.framework]
-description = "Link the iOS arm64 debug framework with SKIE — fast iOS smoke test (alias of build:ios for the device slice only)"
+description = "Link the iOS arm64 debug framework with SKIE — fast iOS smoke test"
 run = "./gradlew :backgrounder:linkDebugFrameworkIosArm64"
 
 [tasks.xcframework]
 description = "Build the release XCFramework (all slices — iosArm64, iosSimulatorArm64, macosArm64)"
 run = "./gradlew :backgrounder:assembleBackgrounderXCFramework"
 
+[tasks."build:profile"]
+description = "Profile a real build — per-task timings, configuration time, dependency resolution (local HTML report)."
+run = "./gradlew assemble --profile"
+
 # ── Iteration helpers ───────────────────────────────────────────────────────
 
 [tasks."spm:dev"]
 description = "Rebuild the debug Backgrounder.xcframework and point /Package.swift at it (local dev mode)."
-# KMMBridge's `spmDevBuild` builds the debug XCFramework and REWRITES the
-# root /Package.swift to a `.binaryTarget(path: …)` pointing at
-# `backgrounder/build/XCFrameworks/debug/Backgrounder.xcframework`, so the
-# sample apps pick up local Kotlin edits without Gradle inside Xcode.
-#
-# After the first tagged release, the committed Package.swift is the
-# *released* form — a remote `.binaryTarget(url:checksum:)` against the
-# GitHub Release asset, written by the release workflow (CLAUDE.md §9).
-# The local-dev rewrite is a working-tree-only convenience: do NOT commit
-# it. `mise run spm:restore` puts the committed version back.
 run = "./gradlew :backgrounder:spmDevBuild"
 
 [tasks."spm:restore"]
-description = "Restore the committed (released) /Package.swift after spm:dev rewrote it."
+description = "Restore the committed /Package.swift after spm:dev rewrote it."
 run = "git restore Package.swift"
 
 # ── Test ───────────────────────────────────────────────────────────────────
 
 [tasks.test]
-description = "Fast inner-loop tests — macOS arm64 only (covers commonTest)"
-run = "./gradlew :backgrounder:macosArm64Test"
+description = "Fast inner-loop tests — macOS arm64 (covers commonTest)"
+run = "./gradlew :backgrounder:macosArm64Test :background-monitor:macosArm64Test"
 
 [tasks."test:android"]
 description = "Android host unit tests"
-run = "./gradlew :backgrounder:testAndroidHostTest"
+run = "./gradlew :backgrounder:testAndroidHostTest :background-monitor:testAndroidHostTest"
 
 [tasks."test:jvm"]
-description = "JVM unit tests (fastest target — no K/N compile, covers commonTest + the JVM scheduler)"
-run = "./gradlew :backgrounder:jvmTest"
+description = "JVM unit tests (fastest target — no K/N compile, covers commonTest + JVM scheduler + Gradle plugin)"
+run = "./gradlew :backgrounder:jvmTest :background-monitor:jvmTest :backgrounder-gradle-plugin:test"
 
 [tasks."test:ios"]
 description = "iOS simulator arm64 tests (slower — boots a simulator)"
-run = "./gradlew :backgrounder:iosSimulatorArm64Test"
+run = "./gradlew :backgrounder:iosSimulatorArm64Test :background-monitor:iosSimulatorArm64Test"
 
 [tasks."test:apple"]
 description = "Both Apple test targets (macOS arm64 + iOS simulator arm64)"
@@ -138,12 +96,26 @@ depends = ["test", "test:ios", "test:android", "test:jvm"]
 # ── Lint / format ──────────────────────────────────────────────────────────
 
 [tasks.lint]
-description = "ktlint check (no tests)"
-run = "./gradlew :backgrounder:ktlintCheck"
+description = "ktlint check across all modules (no tests)"
+run = "./gradlew ktlintCheck"
 
 [tasks.format]
-description = "Auto-fix ktlint findings where possible"
-run = "./gradlew :backgrounder:ktlintFormat"
+description = "Auto-fix ktlint findings across all modules"
+run = "./gradlew ktlintFormat"
+
+# ── Public API / ABI ───────────────────────────────────────────────────────
+# The committed dumps under <module>/api/ are the reference for the public
+# surface. `api:check` runs as part of `check` (and CI) — it fails if the public
+# API changed without a deliberate `api:dump`. Review the api/ diff like any
+# other code change.
+
+[tasks."api:check"]
+description = "Verify the public API/ABI matches the committed dumps (also runs inside `check`)."
+run = "./gradlew checkKotlinAbi"
+
+[tasks."api:dump"]
+description = "Regenerate the committed public API/ABI dumps after an INTENTIONAL public change. Review + commit the api/ diff."
+run = "./gradlew updateKotlinAbi"
 
 # ── Docs ───────────────────────────────────────────────────────────────────
 # mkdocs site lives under /docs; Dokka HTML for the public API is mirrored
@@ -176,21 +148,68 @@ run = "mkdocs build --strict"
 description = "Strict mkdocs build, assuming docs:dokka + docs:check already ran (CI uses this)."
 run = "mkdocs build --strict"
 
+# ── Changesets / release notes ─────────────────────────────────────────────
+# Every PR that reaches consumers adds a changeset (.changeset/README.md); the
+# Release PR workflow turns the pending ones into the next version + changelog.
+
+[tasks.changeset]
+description = "Add a changeset for this branch (.changeset/<branch>.md). Prompts for title / change / description unless passed as flags."
+raw = true
+run = "python3 scripts/changeset.py new"
+
+[tasks."changeset:status"]
+description = "Pending changesets, the next version they add up to, and a preview of its changelog entry."
+run = "python3 scripts/changeset.py status"
+
+[tasks."changeset:scope"]
+description = "Which files this branch changes since origin/main, in release scope (.changeset/config.toml) or not — whether the PR needs a changeset."
+run = "python3 scripts/changeset.py scope"
+
+[tasks."changeset:check"]
+description = "Validate every pending changeset — the PR check runs this."
+run = "python3 scripts/changeset.py check"
+
+# ── Publish ────────────────────────────────────────────────────────────────
+
+[tasks."publish:local"]
+description = "Publish all modules to the local Maven repo (~/.m2) as the next -SNAPSHOT (e.g. 0.13.1-SNAPSHOT)."
+run = './gradlew publishToMavenLocal -Pversion="$(python3 scripts/changeset.py snapshot)"'
+
+[tasks."llms:generate"]
+description = "Write each module's llms.txt + llms-full.txt (its public API, from Dokka) to <module>/build/llms/ to preview them."
+run = "./gradlew :backgrounder:generateLlmsTxt :background-monitor:generateLlmsTxt :backgrounder-gradle-plugin:generateLlmsTxt"
+
+[tasks."llms:check"]
+description = "publish:local, then verify every published jar and AAR carries llms.txt + llms-full.txt (CI's Apple leg runs this)."
+depends = ["publish:local"]
+run = 'sh scripts/check-llms.sh "$(python3 scripts/changeset.py snapshot)"'
+
+[tasks."publish:maven"]
+description = "Release by hand: gradle.properties' version, or --version X.Y.Z-rc.1 for a pre-release; --dryrun stages only. See scripts/release.sh."
+usage = '''
+flag "--version <version>" help="Release this version instead of gradle.properties' — a pre-release like 0.14.0-rc.1."
+flag "--dryrun" help="Upload to Central staging only; no release, tag, or commit."
+'''
+run = '''
+ARGS=""
+[ "{{flag(name='dryrun')}}" = "true" ] && ARGS="$ARGS --dryrun"
+VERSION="{{option(name='version')}}"
+[ -n "$VERSION" ] && ARGS="$ARGS --version $VERSION"
+sh scripts/release.sh $ARGS
+'''
+
 # ── Aggregates ─────────────────────────────────────────────────────────────
 
 [tasks.check]
-description = "Full local check — what CI runs: every module's check (ktlint + tests) plus the commonMain metadata compile that publishing needs"
+description = "Full local check — what CI runs: every module's check (ktlint + ABI check + tests) plus the commonMain metadata compile"
 # `compileKotlinMetadata` compiles commonMain as a standalone metadata klib — the
-# compilation Maven Central publishing runs and `check` alone does not. It is
-# stricter than the per-target compiles (e.g. kotlin.coroutines.cancellation
-# vs kotlinx.coroutines CancellationException are distinct types there), so it
-# belongs in the pre-merge gate. See LESSONS B-028.
+# compilation Maven Central publishing runs and `check` alone does not (LESSONS B-028).
 run = "./gradlew check compileKotlinMetadata"
 
 [tasks.ci]
 description = "Run the exact CI sequence locally: check + xcframework"
-run = "./gradlew :backgrounder:check :backgrounder:assembleBackgrounderXCFramework"
+depends = ["check", "xcframework"]
 
 [tasks.clean]
 description = "Gradle clean"
-run = "./gradlew :backgrounder:clean"
+run = "./gradlew clean"
