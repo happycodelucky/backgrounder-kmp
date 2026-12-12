@@ -172,7 +172,7 @@ kotlin {
 
         androidMain.dependencies {
             implementation(libs.androidx.work.runtime)
-            implementation(libs.androidx.startup.runtime)
+            implementation(libs.appcontext)
             implementation(libs.kotlinx.coroutines.android)
         }
 
@@ -188,6 +188,7 @@ kotlin {
             implementation(kotlin("test"))
             implementation(libs.kotlinx.coroutines.test)
             implementation(libs.androidx.work.testing)
+            implementation(libs.appcontext.testing)
             implementation(libs.turbine)
         }
     }

@@ -13,11 +13,14 @@ import kotlin.native.ObjCName
  * BackgroundTaskManager.shared.start()
  * ```
  *
- * - **Android**: populated before `Application.onCreate` by the
- *   `androidx.startup` initializer the library registers in its manifest.
- *   If your app removed the `InitializationProvider`, call
- *   `BackgroundTaskManager.configure(application)` first; accessing `shared` before
- *   either has run throws [IllegalStateException] with that instruction.
+ * - **Android**: created lazily on first access from `AppContext.application`
+ *   (`com.happycodelucky.appcontext:appcontext`, populated before
+ *   `Application.onCreate` by `AppContextInitializer`). Call
+ *   `BackgroundTaskManager.configure(...)` first if you need a custom
+ *   `Application`, a [BackgrounderEventListener], or a pre-resolved
+ *   `WorkManager` — or if your app removed `InitializationProvider` without
+ *   calling `AppContext.install(application)`. Accessing `shared` before
+ *   `AppContext` or `configure` has run throws [IllegalStateException].
  * - **iOS / macOS / JVM**: created lazily on first access. Call
  *   `BackgroundTaskManager.create(...)` first only if you need a
  *   [BackgrounderEventListener] or, on iOS, a custom tick identifier.

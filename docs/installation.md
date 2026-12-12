@@ -53,7 +53,7 @@ list, so no `repositories { }` block changes are needed.
 
 Backgrounder pulls `kotlinx.coroutines`, `kotlinx.serialization`,
 `multiplatform-settings`, `kermit`, and (on Android only)
-`androidx.work-runtime` + `androidx.startup-runtime` transitively.
+`androidx.work-runtime` + `com.happycodelucky.appcontext:appcontext` transitively.
 **No DI container is required** — the library uses constructor injection
 internally and a factory-closure seam for user code, so any DI graph you
 already use plugs in cleanly.
@@ -99,9 +99,8 @@ You'll need to install Backgrounder's `WorkerFactory` via
 `Configuration.Provider` (mandatory; see [Platforms → Android](platforms/android.md)
 for the full launch-sequence snippet) and disable WorkManager's default
 auto-init in your `AndroidManifest.xml`. Remove only WorkManager's `meta-data`
-entry — Backgrounder's own startup initializer, which populates
-`BackgroundTaskManager.shared` before `Application.onCreate`, rides on the same
-provider:
+entry — `appcontext`'s `AppContextInitializer`, which supplies `AppContext.application`
+to `BackgroundTaskManager.shared`, rides on the same provider:
 
 ```xml
 <provider

@@ -51,9 +51,9 @@ internal object AndroidBackgrounderBuilder {
         // Eager ephemeral sweep — first thing we do, before any worker can fire.
         // Snapshots the ephemeral ids now; cancels them inside start(), once
         // Configuration.Provider has been able to install our WorkerFactory.
-        // (Construction may run from the androidx.startup initializer, before
-        // Application.onCreate — touching WorkManager there would lock in the
-        // default Configuration.)
+        // (Construction may run before Configuration.Provider has had a chance
+        // to install our WorkerFactory — touching WorkManager here would lock
+        // in the default Configuration.)
         val sweep = AndroidEphemeralSweep(application, ephemeral)
 
         // Per-instance ready gate. Replaces the old top-level
