@@ -4,7 +4,8 @@ import co.touchlab.kermit.Logger
 import com.happycodelucky.backgrounder.BackgroundTaskManager
 import com.happycodelucky.backgrounder.PlatformDiagnostics
 import com.happycodelucky.backgrounder.ScheduledTask
-import kotlinx.atomicfu.atomic
+import kotlinx.atomicfu.locks.SynchronizedObject
+import kotlinx.atomicfu.locks.synchronized
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job
@@ -13,6 +14,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.isActive
+import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.experimental.ExperimentalObjCName
@@ -47,10 +49,20 @@ import kotlin.time.Duration
  */
 @OptIn(ExperimentalObjCName::class)
 @ObjCName(swiftName = "SnapshotPoller")
-public class SnapshotPoller(
-    private val backgrounder: BackgroundTaskManager,
+public class SnapshotPoller internal constructor(
     private val interval: Duration,
+    private val readScheduled: suspend () -> List<ScheduledTask>,
+    private val readDiagnostics: () -> PlatformDiagnostics,
 ) {
+    /** Poll [backgrounder] at a positive [interval]. Throws [IllegalArgumentException] for a non-positive interval. */
+    @Throws(IllegalArgumentException::class)
+    public constructor(backgrounder: BackgroundTaskManager, interval: Duration) :
+        this(interval, backgrounder::scheduled, backgrounder::diagnostics)
+
+    init {
+        require(interval.isPositive()) { "Polling interval must be positive" }
+    }
+
     private val _scheduled = MutableStateFlow<List<ScheduledTask>?>(null)
 
     /**
@@ -58,7 +70,7 @@ public class SnapshotPoller(
      * completes. SKIE bridges this as `AsyncSequence<[ScheduledTask]?>`.
      */
     @ObjCName(swiftName = "scheduled")
-    public val scheduled: StateFlow<List<ScheduledTask>?> get() = _scheduled.asStateFlow()
+    public val scheduled: StateFlow<List<ScheduledTask>?> = _scheduled.asStateFlow()
 
     private val _diagnostics = MutableStateFlow(PlatformDiagnostics.Healthy)
 
@@ -67,15 +79,15 @@ public class SnapshotPoller(
      * [PlatformDiagnostics.Healthy] until the first poll.
      */
     @ObjCName(swiftName = "diagnostics")
-    public val diagnostics: StateFlow<PlatformDiagnostics> get() = _diagnostics.asStateFlow()
+    public val diagnostics: StateFlow<PlatformDiagnostics> = _diagnostics.asStateFlow()
 
     private val log = Logger.withTag("Backgrounder/Monitor/SnapshotPoller")
 
-    // Single-slot loop handle. `atomic` (not a plain `var`): start()/stop() are
-    // public API callable from any thread (ViewModel recreation, config change),
-    // and the read-cancel-write sequence must claim the slot atomically or a
-    // racing start() leaks an uncancellable loop.
-    private val loop = atomic<Job?>(null)
+    // MUST NOT call suspend functions inside this block
+    private val lock = SynchronizedObject()
+    private var loop: Job? = null
+
+    private fun swap(next: Job?): Job? = synchronized(lock) { loop.also { loop = next } }
 
     /**
      * Begin polling on [scope]. Idempotent — calling twice is treated as a
@@ -89,20 +101,25 @@ public class SnapshotPoller(
         val job =
             scope.launch(start = CoroutineStart.LAZY) {
                 while (isActive) {
-                    runCatching {
-                        _scheduled.value = backgrounder.scheduled()
-                        _diagnostics.value = backgrounder.diagnostics()
-                    }.onFailure { t ->
-                        if (t is CancellationException) throw t
-                        // Swallow and poll again next tick — but never silently:
-                        // this is a diagnostics surface, and a quiet failure
-                        // defeats its purpose.
-                        log.e(t) { "poll failed; retrying next tick" }
+                    try {
+                        val tasks = readScheduled()
+                        val diagnostics = readDiagnostics()
+                        val owner = coroutineContext.job
+                        synchronized(lock) {
+                            if (owner === loop && owner.isActive) {
+                                _scheduled.value = tasks
+                                if (owner === loop) _diagnostics.value = diagnostics
+                            }
+                        }
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        log.e(e) { "poll failed; retrying next tick" }
                     }
                     delay(interval)
                 }
             }
-        loop.getAndSet(job)?.cancel()
+        swap(job)?.cancel()
         job.start()
         return job
     }
@@ -110,6 +127,6 @@ public class SnapshotPoller(
     /** Stop polling. Idempotent. */
     @ObjCName(swiftName = "stop")
     public fun stop() {
-        loop.getAndSet(null)?.cancel()
+        swap(null)?.cancel()
     }
 }

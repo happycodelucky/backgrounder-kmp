@@ -2,7 +2,8 @@ public final class com/happycodelucky/backgrounder/monitor/AttachKt {
 	public static final fun attachMonitor (Lcom/happycodelucky/backgrounder/BackgroundTaskManager;Lkotlinx/coroutines/CoroutineScope;Lcom/happycodelucky/backgrounder/monitor/Monitor;)Lcom/happycodelucky/backgrounder/monitor/AttachedMonitor;
 }
 
-public final class com/happycodelucky/backgrounder/monitor/AttachedMonitor {
+public final class com/happycodelucky/backgrounder/monitor/AttachedMonitor : java/lang/AutoCloseable {
+	public fun close ()V
 	public final fun detach ()V
 	public final fun isActive ()Z
 }

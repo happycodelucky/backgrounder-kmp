@@ -6,14 +6,15 @@
 // - Show declarations: true
 
 // Library unique name: <com.happycodelucky.backgrounder:background-monitor>
-abstract interface com.happycodelucky.backgrounder.monitor/Monitor { // com.happycodelucky.backgrounder.monitor/Monitor|null[0]
+abstract fun interface com.happycodelucky.backgrounder.monitor/Monitor { // com.happycodelucky.backgrounder.monitor/Monitor|null[0]
     abstract suspend fun onEvent(com.happycodelucky.backgrounder/MonitorEvent) // com.happycodelucky.backgrounder.monitor/Monitor.onEvent|onEvent(com.happycodelucky.backgrounder.MonitorEvent){}[0]
 }
 
-final class com.happycodelucky.backgrounder.monitor/AttachedMonitor { // com.happycodelucky.backgrounder.monitor/AttachedMonitor|null[0]
+final class com.happycodelucky.backgrounder.monitor/AttachedMonitor : kotlin/AutoCloseable { // com.happycodelucky.backgrounder.monitor/AttachedMonitor|null[0]
     final val isActive // com.happycodelucky.backgrounder.monitor/AttachedMonitor.isActive|{}isActive[0]
         final fun <get-isActive>(): kotlin/Boolean // com.happycodelucky.backgrounder.monitor/AttachedMonitor.isActive.<get-isActive>|<get-isActive>(){}[0]
 
+    final fun close() // com.happycodelucky.backgrounder.monitor/AttachedMonitor.close|close(){}[0]
     final fun detach() // com.happycodelucky.backgrounder.monitor/AttachedMonitor.detach|detach(){}[0]
 }
 

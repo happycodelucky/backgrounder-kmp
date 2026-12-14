@@ -2,7 +2,10 @@ package com.happycodelucky.backgrounder.monitor
 
 import co.touchlab.kermit.Logger
 import com.happycodelucky.backgrounder.BackgroundTaskManager
+import com.happycodelucky.backgrounder.MonitorEvent
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.launch
 import kotlin.coroutines.cancellation.CancellationException
@@ -37,15 +40,21 @@ private val log = Logger.withTag("Backgrounder/Monitor")
 public fun BackgroundTaskManager.attachMonitor(
     scope: CoroutineScope,
     monitor: Monitor,
+): AttachedMonitor = subscribe(scope, events(), monitor)
+
+internal fun subscribe(
+    scope: CoroutineScope,
+    source: SharedFlow<MonitorEvent>,
+    monitor: Monitor,
 ): AttachedMonitor {
     val job =
-        scope.launch {
-            events().collect { event ->
+        scope.launch(start = CoroutineStart.UNDISPATCHED) {
+            source.collect { event ->
                 try {
                     monitor.onEvent(event)
                 } catch (e: CancellationException) {
                     throw e
-                } catch (t: Throwable) {
+                } catch (t: Exception) {
                     // Library boundary: never let user monitor code poison the
                     // caller-supplied scope. Drop the event, keep collecting.
                     log.e(t) { "Monitor.onEvent threw; event dropped, subscription continues" }
