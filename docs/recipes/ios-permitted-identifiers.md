@@ -42,7 +42,10 @@ backgrounder {
 }
 ```
 
-The plugin resolves from Maven Central, so no `pluginManagement` changes are needed.
+Backgrounder publishes its plugin to Maven Central. Include `mavenCentral()` in
+`pluginManagement.repositories` in `settings.gradle.kts`. Keep any existing
+plugin repositories. A project dependency repository alone does not configure
+plugin resolution.
 
 ## 3. Run it
 

@@ -183,7 +183,7 @@ internal class IOSPeriodicDispatcher(
             // `WorkConstraints.networkRequired` at the library level by passing
             // the RAW per-invocation budget; the gate owns the single
             // `min(5s, budget / 4)` quartering and reports the effective wait
-            // it used (see B-032), short-circuiting to Retry on timeout. The
+            // it used, short-circuiting to Retry on timeout. The
             // cancellation / worker-throw branches below catch the same shape.
             val gateResult = gate.awaitReachable(networkRequired, capabilities.maxExecutionTime)
 
@@ -332,7 +332,7 @@ internal class IOSPeriodicDispatcher(
                 // We compute the absolute timestamp from our injected `clock`
                 // (via the `now` already captured at runOne entry).
                 // IOSBackoffEmulation.nextRunEpochMs is now pure (takes nowMs;
-                // no wall-clock read — N-011), so it would also be correct
+                // no wall-clock read), so it would also be correct
                 // here; we keep the local computation since `now` is already
                 // in hand.
                 val backoffDelayMs = backoff.delayFor(attempt).inWholeMilliseconds

@@ -99,7 +99,7 @@ internal class NSBackgroundActivityBackedScheduler(
             return ScheduleOutcome.Scheduled
         }
 
-        // Single authoritative critical section (B-022): decide, mutate the
+        // Single authoritative critical section: decide, mutate the
         // maps, and record what happened. Events are emitted *after* the lock,
         // derived from the decision — never speculatively before it — so a
         // lost Keep race can't produce phantom Scheduled / ScheduleReplaced
@@ -175,7 +175,7 @@ internal class NSBackgroundActivityBackedScheduler(
         )
 
         // scheduleWithBlock is an ObjC dispatch into Foundation — never call it
-        // while holding `lock` (N-013): Foundation takes internal locks of its
+        // while holding `lock`: Foundation takes internal locks of its
         // own, and the fired block re-enters Kotlin code that acquires `lock`.
         // A concurrent cancel()/Replace between the map insert above and this
         // call invalidates `activity` first, making this a harmless no-op.
@@ -253,7 +253,7 @@ internal class NSBackgroundActivityBackedScheduler(
                 // its own, so without this gate `WorkConstraints.networkRequired`
                 // would be silently ignored. Pass the RAW per-invocation budget;
                 // the gate owns the single `min(5s, budget/4)` quartering and
-                // reports the effective wait it used (see B-032). With our
+                // reports the effective wait it used. With our
                 // 5-minute macOS budget that resolves to MAX_WAIT (5s). On
                 // timeout, treat as `Retry` so the rest of the macOS retry
                 // machinery (`handleOneShotRetry` for one-shots, periodic
@@ -413,7 +413,7 @@ internal class NSBackgroundActivityBackedScheduler(
                 activities[request.taskId] = fresh
                 fresh
             }
-        // Launch the fresh activity OUTSIDE the lock (N-013) — scheduleWithBlock
+        // Launch the fresh activity OUTSIDE the lock — scheduleWithBlock
         // is an ObjC dispatch into Foundation. The closure captures the same
         // `request`, so when it fires the worker sees the same input /
         // constraints / backoff.
@@ -505,9 +505,9 @@ private val MACOS_GUARANTEES =
     SchedulerGuarantees(
         // NSBackgroundActivityScheduler is in-process: registered activities die
         // with the process — nothing survives quit, force-quit, or reboot, and
-        // nothing relaunches the app. The previous `true` values misadvertised
-        // (B-027). Apps re-schedule from their own init path at next launch;
-        // the process-death contract (D-020/D-022) means the library never
+        // nothing relaunches the app.
+        // Apps schedule work again at the next launch.
+        // the process-death contract means the library never
         // replays a run that died with its process.
         survivesProcessDeath = false,
         survivesReboot = false,

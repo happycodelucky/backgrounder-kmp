@@ -181,7 +181,7 @@ class WorkerRegistryTest {
         }
     }
 
-    // Anchor for B-021: create() resolves the factory under the registry lock
+    // create() resolves the factory under the registry lock
     // but invokes it OUTSIDE the lock, so factory code (which is user code) may
     // freely call back into registry read APIs. Guards against a refactor that
     // moves the invocation back inside the critical section.

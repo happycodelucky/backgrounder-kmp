@@ -7,7 +7,7 @@ import platform.BackgroundTasks.BGTaskScheduler
 /**
  * Launch-time cleanup for one-shots whose run died with a previous process.
  *
- * Process-death contract (D-020/D-022): a run interrupted by process death is
+ * Process-death contract: a run interrupted by process death is
  * dead — its transaction state must die with it. When a one-shot's `BGTask`
  * fires, iOS consumes the pending request; if the process then dies
  * mid-execution, nothing will ever fire for that id again, but the state

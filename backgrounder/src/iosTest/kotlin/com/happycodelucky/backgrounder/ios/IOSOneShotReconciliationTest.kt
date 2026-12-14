@@ -9,7 +9,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 /**
- * Anchor for the process-death contract (D-020/D-022) on iOS: a one-shot whose
+ * Anchor for the process-death contract on iOS: a one-shot whose
  * run died with a previous process (active in the store, no pending OS
  * request) is cleared at launch; pending-but-unfired one-shots and periodics
  * are untouched. Drives [IOSOneShotReconciliation.apply] directly with a fake

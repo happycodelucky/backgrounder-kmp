@@ -17,11 +17,14 @@ class DocumentVM(private val backgrounder: BackgroundTaskManager, private val re
 }
 ```
 
-Swift call site:
+The generated Swift API takes a Kotlin suspend function and returns `Any?`.
+If your shared Kotlin code already exposes a task, you can pass it directly.
 
 ```swift
-let saved: SavedDocument = try await backgrounder.run(taskId: saveTaskId) {
-    try await repo.save(draft)
+import Backgrounder
+
+func runSave(_ task: any KotlinSuspendFunction0) async throws -> Any? {
+    try await BackgroundTaskManager.shared.run(taskId: "dev.example.app.save-document", task: task)
 }
 ```
 
@@ -88,7 +91,7 @@ try {
 }
 ```
 
-The platform layer reports `WorkResult.Failure(message)` to the OS (so iOS / WorkManager don't think the process crashed); the caller sees the original exception. `CancellationException` surfaces in Swift as the native `CancellationError`.
+Kotlin callers receive the original exception. Swift callers can catch the bridged exception, which may wrap the original error. Cancellation surfaces in Swift as `CancellationError`.
 
 ## Platform notes
 

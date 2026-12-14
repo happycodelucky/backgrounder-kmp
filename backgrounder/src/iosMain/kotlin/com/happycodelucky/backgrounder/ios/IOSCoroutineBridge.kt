@@ -177,8 +177,8 @@ internal class IOSCoroutineBridge(
                     // network-required field entirely and `BGProcessingTaskRequest`
                     // only treats it as advisory. We pass the RAW per-invocation
                     // budget; the gate owns the single `min(5s, budget / 4)`
-                    // quartering and reports the effective wait it used (see
-                    // B-032). On timeout we short-circuit to `WorkResult.Retry`
+                    // quartering and reports the effective wait it used.
+                    // On timeout we short-circuit to `WorkResult.Retry`
                     // so the scheduler's backoff path reschedules — exactly the
                     // contract the existing periodic/one-shot paths already document.
                     val gateResult = gate.awaitReachable(networkRequired, capabilities.maxExecutionTime)

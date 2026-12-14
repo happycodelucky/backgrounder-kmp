@@ -32,7 +32,7 @@ import kotlin.time.Duration.Companion.seconds
  * (several minutes), the in-process foreground feed and the JVM scheduler (both
  * `Duration.INFINITE`). Callers must **not** pre-quarter the budget before
  * passing it: doing so quarters twice and collapses the real wait to a fraction
- * of what's documented (see LESSONS.md B-032).
+ * of what's documented.
  *
  * Concurrency: [awaitReachable] is `suspend`-safe and respects upstream
  * coroutine cancellation. `withTimeoutOrNull` propagates the test scheduler's
@@ -71,7 +71,7 @@ internal class ReachabilityGate(
      * [budget] is the **raw** per-invocation execution budget
      * (`PlatformCapabilities.maxExecutionTime`); the gate derives its own wait
      * window as `min(MAX_WAIT, budget / 4)`. Do not pre-quarter — see the class
-     * KDoc and LESSONS.md B-032.
+     * KDoc.
      *
      * `NetworkRequirement.None` returns [GateResult.NotRequired] without
      * touching the reachability flow — zero allocation on the hot path for

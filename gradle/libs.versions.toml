@@ -10,12 +10,8 @@
 [versions]
 
 # --- Toolchain --------------------------------------------------------------
-# Kotlin tracks the CLAUDE.md §2 floor (2.4.10). SKIE 0.10.14 added support for
-# Kotlin 2.4.10, which is what unblocks this pin. CLAUDE.md §8: "If SKIE doesn't
-# yet support a Kotlin version, we wait. Don't bump Kotlin past SKIE's supported
-# range." So Kotlin and SKIE move in lockstep — never bump Kotlin past SKIE.
-# HOLD at 2.4.10: Kotlin 2.4.20 is out, but no SKIE release supports it yet —
-# unblocked by https://github.com/touchlab/SKIE/pull/202 (tracking issue #205).
+# Upgrade Kotlin and SKIE together. The pinned SKIE supports Kotlin 2.4.10.
+# SKIE 0.10.16 supports 2.4.21. Verify native ABI and Swift error bridging before upgrading.
 # Before that bump: 2.4.20 rejects atomicfu operations inside public inline
 # functions on Kotlin/Native (whatsnew2420, "Breaking changes").
 kotlin = "2.4.10"
@@ -35,6 +31,8 @@ mavenPublish = "0.37.0"
 
 # --- Android SDK ------------------------------------------------------------
 android-compile-sdk = "36"
+# Consumer floor for both AARs. Kermit and Reachable currently require API 36.
+android-min-compile-sdk = "36"
 android-min-sdk = "30"         # arm64-v8a only (CLAUDE.md §1).
 jvm-target = "21"              # CLAUDE.md §2.
 

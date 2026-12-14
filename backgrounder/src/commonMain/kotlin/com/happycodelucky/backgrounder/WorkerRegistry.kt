@@ -142,14 +142,14 @@ public class WorkerRegistry internal constructor() {
     internal fun seal() {
         // Under the same lock as register(): a register racing start() either
         // lands before the seal or throws — it can never slip in after the
-        // platform has begun installing OS handlers (see B-024).
+        // platform has begun installing OS handlers.
         synchronized(lock) {
             sealed.value = true
         }
     }
 
     internal fun create(taskId: String): BackgroundWorker {
-        // Resolve under the lock, invoke OUTSIDE it (B-021). Factories are user
+        // Resolve under the lock, invoke OUTSIDE it. Factories are user
         // code — running them while holding the registry lock serializes every
         // concurrent dispatch behind the slowest factory, and deadlocks if a
         // factory blocks on another thread that needs this lock.

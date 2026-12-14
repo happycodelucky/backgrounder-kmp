@@ -24,14 +24,14 @@ import kotlin.test.assertIs
 import kotlin.test.assertTrue
 
 /**
- * Anchor for B-023: a failed `BGTaskScheduler.submit` must roll back *both*
+ * A failed `BGTaskScheduler.submit` must roll back *both*
  * halves of the speculative schedule — the [IOSStateStore] record AND the
  * [EphemeralRegistry] entry. Before the fix, the failure branch cleared state
  * but left the ephemeral marker, so `scheduled()` / `diagnostics()` reported a
  * ghost task until the next cold-launch sweep.
  *
  * Uses the injected `submitRequest` seam — the real submit needs a live app
- * host, which unit tests don't have (see B-004 / BGSubmitResult.kt).
+ * host, which unit tests don't have (see BGSubmitResult.kt).
  */
 class BGTaskBackedSchedulerSubmitFailureTest {
     private val taskId = "com.happycodelucky.backgrounder.test.submitfail"

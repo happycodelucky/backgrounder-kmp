@@ -61,7 +61,7 @@ internal class RegistryDispatchWorker(
         val originalThreadName = Thread.currentThread().name
         renameThread("Backgrounder/$taskId")
         try {
-            // Process-death contract (D-020/D-022): non-ephemeral work leans on
+            // Process-death contract: non-ephemeral work leans on
             // WorkManager's durability — a worker whose process died mid-run is
             // re-dispatched by the OS and may complete. That resilience is
             // Android's strength and is deliberately NOT suppressed here (the

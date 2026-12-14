@@ -103,7 +103,7 @@ def check_platforms_have_tabs(failures: list[str]) -> None:
 
 def check_api_reference_populated(failures: list[str]) -> None:
     """Dokka can "succeed" while aggregating nothing — an all-modules index
-    reading "All modules:" with an empty list (see LESSONS B-029). Assert the
+    reading "All modules:" with an empty list. Assert the
     output actually contains each module."""
     index = API_DIR / "index.html"
     if not index.is_file():

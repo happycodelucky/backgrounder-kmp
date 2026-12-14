@@ -33,7 +33,7 @@ allprojects {
 // The root is never published, but Gradle still identifies it by group:name:version
 // during dependency resolution. rootProject.name == "backgrounder" collides with
 // :backgrounder's coordinates, so `dokka(project(":backgrounder"))` below silently
-// resolved to the root itself and the API reference came out empty (LESSONS B-029).
+// resolved to the root itself and the API reference came out empty.
 group = "com.happycodelucky.backgrounder.build"
 
 subprojects {

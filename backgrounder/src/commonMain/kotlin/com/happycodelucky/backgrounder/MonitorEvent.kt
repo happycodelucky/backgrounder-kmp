@@ -33,7 +33,7 @@ import kotlin.time.Instant
  * usable with `onEnum(of:)` for exhaustive `switch`. The payload sealed types
  * ([CancelSource], [DeferralReason], [SkipReason], [AttemptFailureReason]) are
  * intentionally top-level — nested sealed types inside a sealed parent bridge
- * unreliably (LESSONS.md D-004).
+ * unreliably.
  */
 @OptIn(ExperimentalObjCName::class)
 @ObjCName(swiftName = "MonitorEvent")
@@ -172,7 +172,7 @@ public sealed interface MonitorEvent {
         /**
          * Raw cause for Kotlin consumers. Hidden from ObjC — `Throwable`
          * bridges to Swift as an opaque `KotlinThrowable` with no structure
-         * (CLAUDE.md §8, N-009 root cause). Swift reads [causeMessage] /
+         * (CLAUDE.md §8). Swift reads [causeMessage] /
          * [causeType] instead.
          *
          * `@OptIn(ExperimentalObjCRefinement::class)`: standard SKIE-recognised

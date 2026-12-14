@@ -50,10 +50,8 @@ import kotlin.time.Instant
  *
  * The JVM scheduler is the one platform where the *entire* dispatch pipeline —
  * initial delay, periodic interval, backoff window, reachability-gate wait —
- * runs on injected machinery ([StandardTestDispatcher] + injected `Clock`,
- * per LESSONS.md N-011), so every timing assertion here is exact, not
- * approximate. The B-001 regression guard (first retry waits `delayFor(0)`,
- * not `delayFor(1)`) is asserted to the millisecond.
+ * runs on injected machinery ([StandardTestDispatcher] + injected `Clock`).
+ * This lets us check the first retry delay to the millisecond.
  */
 class CoroutineBackedSchedulerTest {
     private val taskId = "com.happycodelucky.backgrounder.test.jvm"
@@ -154,7 +152,7 @@ class CoroutineBackedSchedulerTest {
             assertEquals(ScheduleOutcome.Scheduled, outcome)
             runCurrent()
 
-            // B-011 / B-022: the lost Keep race must be silent — one Scheduled,
+            // The lost Keep race must be silent — one Scheduled,
             // no ScheduleReplaced, and the original fire time wins.
             assertEquals(1, events.filterIsInstance<MonitorEvent.Scheduled>().size)
             assertTrue(events.filterIsInstance<MonitorEvent.ScheduleReplaced>().isEmpty())
@@ -222,7 +220,7 @@ class CoroutineBackedSchedulerTest {
             assertEquals(
                 Instant.fromEpochMilliseconds(epochBase + 45.minutes.inWholeMilliseconds),
                 snapshot.nextRunHint,
-                "nextRunHint must come from the injected clock (N-011)",
+                "nextRunHint must come from the injected clock",
             )
 
             rig.scheduler.shutdown()
@@ -282,7 +280,7 @@ class CoroutineBackedSchedulerTest {
             runCurrent()
             assertEquals(1, worker.runs, "attempt 0 fires immediately (zero initial delay)")
 
-            // B-001: the first retry waits delayFor(0) == initialDelay — not delayFor(1).
+            // The first retry waits delayFor(0) == initialDelay — not delayFor(1).
             advanceTimeBy(30.seconds - 1.milliseconds)
             runCurrent()
             assertEquals(1, worker.runs)
@@ -336,7 +334,7 @@ class CoroutineBackedSchedulerTest {
             assertEquals(
                 Instant.fromEpochMilliseconds(epochBase + 30.seconds.inWholeMilliseconds),
                 predicate.until,
-                "backoff release time must come from the injected clock (N-011)",
+                "backoff release time must come from the injected clock",
             )
 
             advanceUntilIdle()
@@ -429,7 +427,7 @@ class CoroutineBackedSchedulerTest {
             assertTrue(rig.scheduler.scheduled().isEmpty())
             assertTrue(
                 rig.ephemeral.snapshot().isEmpty(),
-                "a terminal one-shot must not leave a ghost ephemeral marker (B-023)",
+                "a terminal one-shot must not leave a ghost ephemeral marker",
             )
         }
 

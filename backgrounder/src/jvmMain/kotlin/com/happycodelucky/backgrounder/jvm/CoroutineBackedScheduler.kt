@@ -67,13 +67,13 @@ import kotlin.time.Instant
  *    — same caveat as macOS.
  *
  * Like macOS, nothing here survives the process: see [JVM_GUARANTEES] and the
- * process-death contract (LESSONS.md D-020 / D-022).
+ * process-death contract.
  *
  * @param dispatcher the dispatcher backing the scheduler's scope. Production
  *   uses [Dispatchers.Default]; tests inject a `TestDispatcher` so `delay`s
  *   run on virtual time.
  * @param clock injected wall-clock for event timestamps and run-time hints —
- *   never read `Clock.System` from dispatch math directly (LESSONS.md N-011).
+ *   never read `Clock.System` from dispatch math directly.
  */
 internal class CoroutineBackedScheduler(
     private val registry: WorkerRegistry,
@@ -104,7 +104,7 @@ internal class CoroutineBackedScheduler(
     /**
      * The next planned fire per task id, in epoch milliseconds. Source for
      * `WorkStarted.expectedAt`, `ScheduledTask.nextRunHint`, and the backoff
-     * predicate's `until`. Always computed from the injected [clock] (N-011).
+     * predicate's `until`. Always computed from the injected [clock].
      */
     private val nextRunEpochMs: MutableMap<String, Long> = mutableMapOf()
 
@@ -112,7 +112,7 @@ internal class CoroutineBackedScheduler(
         request: WorkRequest,
         policy: ConflictPolicy,
     ): ScheduleOutcome {
-        // H-3 (parallel to iOS / macOS, B-011): a Keep-policy no-op must NOT run
+        // H-3: a Keep-policy no-op must NOT run
         // side effects. Fast-path probe so the common Keep case returns before
         // building a job; the authoritative decision is re-made under the lock.
         val keepWonRace =
@@ -124,11 +124,10 @@ internal class CoroutineBackedScheduler(
             return ScheduleOutcome.Scheduled
         }
 
-        // Single authoritative critical section (B-022): decide, mutate the
+        // Single authoritative critical section: decide, mutate the
         // maps, and record what happened. Events are emitted *after* the lock,
         // derived from the decision — never speculatively before it. The job is
-        // created `LAZY` so nothing dispatches while the lock is held (N-013's
-        // spirit applied to coroutine machinery); `start()` happens after
+        // created `LAZY` so nothing dispatches while the lock is held. `start()` happens after
         // release. `ephemeral` mutation stays inside the lock, mirroring
         // cancel() / cancelAll() (consistent lock order: scheduler lock →
         // ephemeral lock).
@@ -234,7 +233,7 @@ internal class CoroutineBackedScheduler(
 
                     // delayFor(attempt) — the attempt that *just failed* — matches
                     // Android's WorkManager backoff curve and the iOS / macOS
-                    // resubmit math (B-001).
+                    // resubmit math.
                     val backoffDelay = backoff.delayFor(attempt)
                     val now = clock.now()
                     emitter.emit(
@@ -268,7 +267,7 @@ internal class CoroutineBackedScheduler(
      * `NSBackgroundActivityResultDeferred`. Success / Failure reset the counter
      * for the next cycle. Periodic requests carry no `BackoffPolicy`, so there
      * is no max-attempts give-up — again matching macOS. Missed cycles coalesce
-     * into one fire on resume (D-005): a single `delay` per cycle, no catch-up.
+     * into one fire on resume: a single `delay` per cycle, no catch-up.
      */
     private suspend fun runPeriodic(request: WorkRequest.Periodic) {
         while (true) {
@@ -363,11 +362,11 @@ internal class CoroutineBackedScheduler(
                 capabilities = JVM_CAPABILITIES,
             )
 
-        // ── Reachability gate (D-003). The JVM has no OS constraint concept,
+        // ── Reachability gate. The JVM has no OS constraint concept,
         // so without this gate `WorkConstraints.networkRequired` would be
         // silently ignored — exactly the macOS situation. Pass the RAW
         // per-invocation budget; the gate owns the single `min(5s, budget/4)`
-        // quartering and reports the effective wait it used (see B-032). With
+        // quartering and reports the effective wait it used. With
         // the JVM's INFINITE budget that resolves to MAX_WAIT (5s). On timeout,
         // treat as `Retry` so the one-shot backoff loop / periodic next-cycle
         // handles rescheduling.
@@ -462,7 +461,7 @@ internal class CoroutineBackedScheduler(
             }
         if (cancelled == null) return CancelOutcome.NoSuchTask
         // Cancel outside the lock — kotlinx-coroutines may run completion
-        // handlers inline from cancel() (N-013's spirit).
+        // handlers inline from cancel().
         cancelled.cancel(CancellationException("Backgrounder.cancel($taskId)"))
         emitter.emit(
             MonitorEvent.Cancelled(
@@ -551,9 +550,9 @@ private val JVM_GUARANTEES =
         // In-process coroutines: scheduled jobs die with the process — nothing
         // survives quit, force-quit (SIGKILL), or reboot, and nothing
         // relaunches the app. Same durability story as macOS's
-        // NSBackgroundActivityScheduler; never misadvertise durability (B-027).
+        // NSBackgroundActivityScheduler; never misadvertise durability.
         // Apps re-schedule from their own init path at next launch; the
-        // process-death contract (D-020 / D-022) means the library never
+        // process-death contract means the library never
         // replays a run that died with its process.
         survivesProcessDeath = false,
         survivesReboot = false,
