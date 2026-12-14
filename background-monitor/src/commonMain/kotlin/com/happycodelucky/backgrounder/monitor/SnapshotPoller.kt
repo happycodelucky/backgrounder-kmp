@@ -67,7 +67,7 @@ public class SnapshotPoller internal constructor(
 
     /**
      * Most recent `scheduled()` snapshot, or `null` until the first poll
-     * completes. SKIE bridges this as `AsyncSequence<[ScheduledTask]?>`.
+     * completes. Collect this flow from the consumer scope.
      */
     @ObjCName(swiftName = "scheduled")
     public val scheduled: StateFlow<List<ScheduledTask>?> = _scheduled.asStateFlow()

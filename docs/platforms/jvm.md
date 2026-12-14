@@ -13,7 +13,7 @@ fun main() {
         SyncWorker(repo = appGraph.repository)
     }
 
-    // 2. Start — sweeps ephemeral state and seals the registry.
+    // 2. Start to seal the registry.
     BackgroundTaskManager.shared.start()
 
     // 3. Tear down on exit (or from your UI framework's teardown hook).
@@ -23,10 +23,7 @@ fun main() {
 }
 ```
 
-`start()` does just two things on the JVM:
-
-1. Sweep ephemeral state.
-2. Seal the `WorkerRegistry` so further `register()` calls throw.
+`start()` seals the registry. Schedules live in memory and disappear with the process.
 
 ## What runs where
 
@@ -47,7 +44,7 @@ No emulation state machine, no OS coalescing. The scheduler fires once per `inte
 
 ## Nothing survives the process
 
-`survivesProcessDeath / survivesReboot / survivesForceQuit = false` — schedules live in your process and die with it, and nothing relaunches a JVM. Persistence is limited to the ephemeral-task mirror (stored via `java.util.prefs.Preferences` so the cold-start sweep works across launches). Re-schedule from your app's init path after `backgrounder.start()` at each launch — the same pattern as [macOS](macos.md).
+`survivesProcessDeath / survivesReboot / survivesForceQuit = false` — schedules live in your process and die with it, and nothing relaunches a JVM. Re-schedule from your app's init path after `backgrounder.start()` at each launch — the same pattern as [macOS](macos.md).
 
 ## Shutdown
 

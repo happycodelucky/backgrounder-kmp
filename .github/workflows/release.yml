@@ -3,7 +3,7 @@ name: Release
 # Two distribution channels ship from this workflow:
 #
 #   1. Maven Central (vanniktech plugin) — `:backgrounder`, `:background-monitor`,
-#      and `:backgrounder-gradle-plugin` (Android AARs, kotlinMultiplatform
+#      `:backgrounder-testing` and `:backgrounder-gradle-plugin` (Android AARs, kotlinMultiplatform
 #      metadata, per-target klibs, JVM JARs, Gradle plugin marker).
 #   2. GitHub Releases (KMMBridge) — the SKIE-enhanced Backgrounder.xcframework
 #      zip, attached to the vX.Y.Z release and referenced from the tagged

@@ -109,10 +109,7 @@ public sealed interface MonitorEvent {
     ) : MonitorEvent
 
     /**
-     * The platform fired the worker but the library deferred execution because
-     * a predicate was not met. Followed (after the library converts to retry)
-     * by a [WorkCompleted] with [WorkResult.Retry]. See [DeferralReason] for
-     * the discriminator.
+     * The reachability gate timed out. The completion reports retry, or failure if the budget is exhausted.
      */
     public data class AttemptDeferred(
         public override val taskId: String,
@@ -133,11 +130,9 @@ public sealed interface MonitorEvent {
     ) : MonitorEvent
 
     /**
-     * An attempt failed in a way that is not the worker returning
-     * [WorkResult.Failure]: the OS expired the task, the factory threw, the
-     * worker threw an uncaught exception. The library converts these to
-     * [WorkResult.Retry] (or [WorkResult.Failure] on max-attempts exhaustion)
-     * internally; this event surfaces the original cause.
+     * The original failure for an expired grant, a factory error or a thrown worker exception.
+     * Worker exceptions consume the retry budget. A factory error is terminal for the schedule.
+     * Expiration cancels the running attempt and releases the OS grant.
      */
     public data class AttemptFailed(
         public override val taskId: String,
@@ -148,7 +143,7 @@ public sealed interface MonitorEvent {
 
     /**
      * The library scheduled a retry for [nextAttempt] after a failed attempt.
-     * Emitted just before resubmitting to the platform.
+     * A zero delay means the OS controls retry timing.
      */
     public data class RetryScheduled(
         public override val taskId: String,
@@ -250,7 +245,7 @@ public sealed interface SkipReason {
 
     /**
      * A registered [BackgroundWorkerFactory] returned `null` from
-     * [BackgroundWorkerFactory.create] despite declaring [taskId] in its
+     * [BackgroundWorkerFactory.create] despite declaring `taskId` in its
      * [BackgroundWorkerFactory.taskIds]. Client bug — see
      * [WorkerRegistry.FactoryDeclinedException].
      */

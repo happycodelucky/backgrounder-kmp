@@ -2,7 +2,7 @@
  * Backgrounder — KMP background work scheduling library.
  *
  * /backgrounder is the headless KMP core module; /background-monitor is the
- * optional instrumentation layer over its public API. Directory names match
+ * optional instrumentation layer. /backgrounder-testing supplies isolated test fixtures. Directory names match
  * the Gradle module names and the published Maven artifact ids
  * (`com.happycodelucky.backgrounder:backgrounder` / `:background-monitor`),
  * mirroring the convention used by Ktor, kotlinx, and our sibling

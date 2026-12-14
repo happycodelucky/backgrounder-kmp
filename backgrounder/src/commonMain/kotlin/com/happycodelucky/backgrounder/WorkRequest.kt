@@ -67,7 +67,7 @@ public sealed interface WorkRequest {
             /**
              * Execution flex window at the end of each [interval]. If non-null, the platform may
              * fire the task anywhere in the final [flexWindow] of the period.
-             * Maps to [androidx.work.PeriodicWorkRequest] flex interval and macOS `tolerance`.
+             * Maps to `androidx.work.PeriodicWorkRequest` flex interval and macOS `tolerance`.
              * iOS does not use this value (BGProcessingTaskRequest has no flex window).
              */
             val flexWindow: Duration? = null,

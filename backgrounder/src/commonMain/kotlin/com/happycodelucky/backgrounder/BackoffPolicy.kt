@@ -80,7 +80,7 @@ public sealed interface BackoffPolicy {
 
     public companion object {
         /**
-         * Minimum allowed [initialDelay] — matches Android WorkManager's `MIN_BACKOFF_MILLIS`
+         * Minimum allowed `initialDelay` — matches Android WorkManager's `MIN_BACKOFF_MILLIS`
          * (10 seconds) to keep cross-platform behavior identical.
          */
         public val MIN_BACKOFF: Duration = 10.seconds

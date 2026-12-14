@@ -37,7 +37,9 @@ For **scheduled** work, the OS-imposed primitive decides whether an in-flight wo
 | iOS      | **No** — `BGTaskScheduler.cancel(taskRequestWithIdentifier:)` only kills *pending* requests. A worker mid-execution finishes whatever it was doing. |
 | macOS    | **Yes** — `NSBackgroundActivityScheduler.invalidate()` interrupts the running block. |
 
-For **in-flight `runNow`**, `BackgroundTaskManager.cancel(taskId)` always cancels the lambda on every platform — the deferred completes with `CancellationException` and the caller's `await` rethrows. (`runNow` runs on the calling coroutine context with a platform-specific runway, so the cancellation path is purely in-process; no platform-scheduler involvement.)
+For **in-flight `runNow`**, cancelling the task cancels the waiting caller and requests cooperative cancellation of the operation. Android targets its WorkManager UUID. In-process runners cancel their coroutine job.
+
+Android reports only pending submissions confirmed in this process. Calls still cancel matching Backgrounder tags from earlier processes, even when the immediate return value is `NoSuchTask`.
 
 The iOS gap on scheduled work is reflected in `BackgroundTaskManager.guarantees().cancelsInFlight = false`. If your UX shows a "Cancel" button for *scheduled* work, branch on this:
 

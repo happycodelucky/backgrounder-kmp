@@ -23,6 +23,7 @@ class MacOSActivityTest {
     private class FakeActivity : Activity {
         lateinit var deliver: ((Boolean) -> Unit) -> Unit
         val results = mutableListOf<Boolean>()
+        override var shouldDefer = false
         var invalid = false
 
         override fun schedule(handler: ((Boolean) -> Unit) -> Unit) {
@@ -63,6 +64,10 @@ class MacOSActivityTest {
             scheduler.schedule(request, ConflictPolicy.Replace)
             val old = activities.single()
             assertTrue(scheduler.scheduled().single().ephemeral)
+            old.shouldDefer = true
+            old.fire()
+            assertEquals(0, calls)
+            old.shouldDefer = false
             old.fire()
             testScheduler.runCurrent()
             assertTrue(old.invalid)
@@ -72,7 +77,7 @@ class MacOSActivityTest {
             testScheduler.runCurrent()
             assertEquals(1, calls)
             assertFalse(scheduler.scheduled().single().ephemeral)
-            assertEquals(listOf(false, false), old.results)
+            assertEquals(listOf(true, false, false), old.results)
             scheduler.shutdown()
         }
 

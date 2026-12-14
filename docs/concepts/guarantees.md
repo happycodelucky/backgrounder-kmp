@@ -10,7 +10,7 @@
 | `honoursWallClock`          | approximate           | **false** (hint only)    | approximate                              | approximate              |
 | `supportsRetryBackoff`      | true (native)         | true (library-emulated)  | true (library-emulated)                  | true (library-emulated)  |
 | `cancelsInFlight`           | **true**              | **false**                | true                                     | true                     |
-| `minimumPeriodicInterval`   | 15 min                | 15 min recommended       | 1 sec                                    | 1 sec                    |
+| `minimumPeriodicInterval`   | 15 min                | 15 min       | 15 min                                    | 15 min                    |
 | `maxConcurrentTasks`        | unbounded-ish         | ~1000                    | unbounded-ish                            | unbounded-ish            |
 
 Read carefully:
@@ -25,7 +25,7 @@ Read carefully:
 1. **In-flight work gets to try to complete** — the library never preemptively kills a running worker.
 2. **The platform's own resilience is honoured — and never imitated.** On Android, WorkManager may re-dispatch a worker whose process died mid-run; if Android can complete the work, it should — the library does not suppress that. iOS, macOS, and the JVM offer no such resilience, and the library adds none: a run that died with its process is never replayed. On iOS, a one-shot whose `BGTask` died mid-run is additionally cleared from the state store at the next `start()` so its ghost can't block future `ConflictPolicy.Keep` schedules.
 3. **Scheduled-but-never-started work is not "interrupted".** Where the platform persists it (Android WorkManager; iOS pending `BGTaskRequest`s), it may start later in a new process and complete normally. A periodic's *schedule* survives where the platform persists it; only the interrupted cycle is lost (see [missed cycles](../recipes/periodic.md)).
-4. **Ephemeral work is purged** at the next launch before anything can dispatch, on every platform — see [the `ephemeral` flag](ephemeral.md).
+4. **Ephemeral requests are prevented from running after process death** — see [the `ephemeral` flag](ephemeral.md).
 
 ## Branching UX on guarantees
 

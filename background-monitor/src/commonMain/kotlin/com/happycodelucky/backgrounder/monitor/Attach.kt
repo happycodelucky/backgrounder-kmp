@@ -29,11 +29,7 @@ private val log = Logger.withTag("Backgrounder/Monitor")
  * `MutableSharedFlow` is hot and non-replaying — late attachers see
  * events emitted after their attach point, never before.
  *
- * **Exceptions.** A [Monitor.onEvent] that throws does **not** cancel the
- * subscription, and never propagates into [scope] — a misbehaving monitor
- * must not take down the caller's sibling jobs. The event is dropped and
- * the error logged via Kermit. Cancellation (of [scope] or the returned
- * [AttachedMonitor]) still tears the collector down normally.
+ * **Exceptions.** Ordinary exceptions are logged. Cancellation ends the subscription.
  */
 @OptIn(ExperimentalObjCName::class)
 @ObjCName(swiftName = "attach")

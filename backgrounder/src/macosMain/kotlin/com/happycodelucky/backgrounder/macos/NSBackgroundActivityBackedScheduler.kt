@@ -46,6 +46,8 @@ import kotlin.time.Duration.Companion.minutes
 internal interface Activity {
     fun schedule(handler: ((Boolean) -> Unit) -> Unit)
 
+    val shouldDefer: Boolean get() = false
+
     fun invalidate()
 }
 
@@ -66,6 +68,8 @@ private class FoundationActivity(request: WorkRequest, delay: Duration) : Activi
             }
         }
     }
+
+    override val shouldDefer: Boolean get() = activity.shouldDefer
 
     override fun invalidate() = activity.invalidate()
 }
@@ -146,6 +150,10 @@ internal class NSBackgroundActivityBackedScheduler(
     ) {
         val request = slot.request
         val id = request.taskId
+        if (slot.activity.shouldDefer && synchronized(lock) { slots[id] === slot }) {
+            completion(true)
+            return
+        }
         val guard = CompletionGuard()
         val job =
             scope.launch(start = CoroutineStart.LAZY) {

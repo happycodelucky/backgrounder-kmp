@@ -18,7 +18,7 @@ import kotlin.time.Duration
  * | honoursWallClock             | approx  | **false** (hint only) | approx | approx |
  * | supportsRetryBackoff         | true    | true (emulated) | true (emulated) | true (emulated) |
  * | cancelsInFlight              | **true**| **false** | true  | true |
- * | minimumPeriodicInterval      | 15 min  | 15 min recommended | 1 sec | 1 sec |
+ * | minimumPeriodicInterval      | 15 min  | 15 min | 15 min | 15 min |
  * | maxConcurrentTasks           | null    | ~1000  | null     | null |
  */
 public data class SchedulerGuarantees(

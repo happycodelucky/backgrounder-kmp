@@ -391,4 +391,19 @@ class IOSPeriodicDispatcherTest {
 
         override fun onCancelled(taskId: String) = Unit
     }
+
+    @Test
+    fun missingFactoryAndCorruptIntervalCannotSpinTheFeed() =
+        runTest {
+            val rig = newRig(this)
+            schedulePeriodic(rig, periodicId, 15.minutes)
+            schedulePeriodic(rig, otherId, 15.minutes)
+            rig.store.save(otherId, requireNotNull(rig.store.read(otherId)).copy(intervalMs = null))
+            testScheduler.advanceTimeBy(20.minutes.inWholeMilliseconds)
+            rig.dispatcher.dispatchDueWork(makeOwnedScope(), capabilities)
+            assertNull(rig.dispatcher.soonestUpcomingNextRun())
+            assertTrue(rig.events.started.isEmpty())
+            assertTrue(rig.events.completed.isEmpty())
+            assertEquals(0, rig.mutexes.trackedCount())
+        }
 }

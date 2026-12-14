@@ -57,9 +57,7 @@ The factory closure you pass to `register(...)` is where DI happens — pass a c
                 SyncWorker(repo = appGraph.repository)
             }
 
-            // 3. Start. Sweeps ephemeral work left over from the previous process,
-            //    seals the registry, and flips the ready gate so workers enqueued
-            //    before this point may now dispatch.
+            // Seal the registry and begin asynchronous cleanup of expired work.
             BackgroundTaskManager.shared.start()
         }
 

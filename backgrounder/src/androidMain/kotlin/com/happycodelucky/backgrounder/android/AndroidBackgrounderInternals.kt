@@ -58,10 +58,6 @@ internal object AndroidBackgrounderInternals {
             current.factory
         }
 
-    /**
-     * `null` when [registry] belongs to no live instance (diagnostics can't
-     * tell), otherwise whether WorkManager can be resolved.
-     */
     fun application(): Application? = synchronized(lock) { attached?.application }
 
     fun isWorkManagerInitialized(registry: WorkerRegistry): Boolean? {

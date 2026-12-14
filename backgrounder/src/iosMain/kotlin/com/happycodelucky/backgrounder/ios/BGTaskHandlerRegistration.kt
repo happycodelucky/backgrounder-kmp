@@ -10,32 +10,7 @@ import platform.BackgroundTasks.BGTask
 import platform.BackgroundTasks.BGTaskScheduler
 import platform.Foundation.NSBundle
 
-/**
- * Backs `BackgroundTaskManager.start()` on iOS. Run from the iOS builder's `onStart`
- * lambda, which itself runs inside `application(_:didFinishLaunchingWithOptions:)`
- * after every worker factory is registered.
- *
- * Does, in order:
- *  1. Validates the tick identifier appears in `BGTaskSchedulerPermittedIdentifiers`
- *     (mandatory — Kermit error if missing). Soft-validates each registered
- *     factory id (warning — may not need its own entry if used only for
- *     periodics post-cut-over).
- *  2. Registers the tick identifier's launch handler via [IOSBackgroundFeed]
- *     for periodic dispatch.
- *  3. Calls `BGTaskScheduler.register(forTaskWithIdentifier:using:launchHandler:)`
- *     for each registered factory id, dispatching to [IOSCoroutineBridge.handle].
- *     This is conservative coverage: at registration time we don't know which
- *     factories will be used as one-shot vs periodic. Periodics post-cut-over
- *     never fire through this path (nothing submits per-id requests for them
- *     in [BGTaskBackedScheduler.schedulePeriodic] anymore — step 6); one-shots
- *     continue to use it.
- *  4. Resurrects active periodic schedules via [IOSBackgroundFeed.submitNextTick] —
- *     a single tick request is queued for the soonest upcoming `nextRunEpochMs`
- *     (force-quit + relaunch recovery; replaces the old per-id resubmission
- *     loop in step 6).
- *  5. Seals the [WorkerRegistry] so further [WorkerRegistry.register] calls
- *     throw — at this point launch has begun in earnest.
- */
+/** Registers the shared tick and permitted one-shot IDs during app launch, after the registry is sealed. */
 internal class BGTaskHandlerRegistration(
     private val registry: WorkerRegistry,
     private val state: IOSStateStore,
@@ -50,73 +25,19 @@ internal class BGTaskHandlerRegistration(
 
     fun run() {
         val ids = registry.registeredIds()
-        if (ids.isEmpty()) {
-            log.w { "registerHandlers() called with no factories registered; nothing to do" }
-            // Even with no factories, the tick still needs registration if any
-            // active periodic exists in persisted state — but with no factories
-            // we can't dispatch anyway, so skipping is correct.
-            return
-        }
-        validatePlistIdentifiers(ids)
-        // Step 4: register the tick identifier alongside per-id handlers.
-        // Both paths coexist transitionally — the per-id handlers still serve
-        // periodics that schedulePeriodic submits (one BGProcessingTaskRequest
-        // per task id, today's behaviour), and the tick handler stands ready
-        // for the cut-over in step 6 when schedulePeriodic stops doing that.
-        // One-shots will continue to use per-id handlers permanently.
-        backgroundFeed.register()
-        ids.forEach(::registerOne)
-        resurrectActivePeriodics()
-        registry.seal()
-    }
-
-    private fun validatePlistIdentifiers(ids: Set<String>) {
         val permitted =
-            NSBundle.mainBundle
-                .objectForInfoDictionaryKey(PLIST_KEY)
-                ?.let {
-                    // K/N erases element types — `as? List<String>` succeeds on any
-                    // List<*>. filterIsInstance drops non-String entries safely.
-                    (it as? List<*>)?.filterIsInstance<String>()
-                }?.toSet()
+            (NSBundle.mainBundle.objectForInfoDictionaryKey(PLIST_KEY) as? List<*>)
                 .orEmpty()
-        if (permitted.isEmpty()) {
-            log.e {
-                "Info.plist key '$PLIST_KEY' is missing or empty. " +
-                    "Add the Backgrounder tick identifier '$tickIdentifier' (and per-task id " +
-                    "entries for any one-shot tasks) under this key, or BGTaskScheduler will " +
-                    "refuse to dispatch them."
-            }
-            return
+                .filterIsInstance<String>()
+                .toSet()
+        if (tickIdentifier in permitted) {
+            backgroundFeed.register()
+            resurrectActivePeriodics()
+        } else if (ids.isNotEmpty()) {
+            log.w { "Missing $tickIdentifier in $PLIST_KEY. Only foreground periodic dispatch is available." }
         }
-        // Mandatory: the tick identifier MUST be present. Without it,
-        // background dispatch of periodics is dead in the water.
-        if (tickIdentifier !in permitted) {
-            log.e {
-                "tick identifier '$tickIdentifier' is not in '$PLIST_KEY'; iOS will refuse to " +
-                    "dispatch background refresh for any periodic task. Add it to Info.plist."
-            }
-        }
-        // Soft validation for registered factory ids: at registration time we
-        // don't know which factories will be used as `WorkRequest.OneTime` vs
-        // `WorkRequest.Periodic` — that's decided per `schedule()` call.
-        // Periodic-only ids never need a per-id plist entry post-cut-over;
-        // one-shot ids do. Warn so users with one-shots get the hint, but
-        // don't fail-loud — ids used only as periodics shouldn't be required.
-        // Future enhancement: the `schedule()` path could error loud at the
-        // *use site* if a OneTime is scheduled for an id whose plist entry is
-        // missing — would catch the misconfiguration earlier than iOS's
-        // silent dispatch refusal at runtime. For now, the warning above plus
-        // iOS's own logging are the diagnostic path.
-        ids
-            .filter { it !in permitted }
-            .forEach { missing ->
-                log.w {
-                    "task id '$missing' is not in '$PLIST_KEY'. If you schedule it as " +
-                        "WorkRequest.OneTime, iOS will refuse to dispatch it; periodic-only ids " +
-                        "do not need their own entry."
-                }
-            }
+        // Periodic-only workers do not need an individual entry.
+        ids.filter { it in permitted }.forEach(::registerOne)
     }
 
     private fun registerOne(taskId: String) {

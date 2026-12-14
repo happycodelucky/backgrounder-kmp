@@ -22,9 +22,7 @@ import kotlin.time.Instant
  * - `ENQUEUED` with `attempt > 0` → `Backoff`; `attempt == 0` → `Pending`.
  * - `RUNNING` → `Running`.
  * - `BLOCKED` → `Blocked` (Android chained work; v2 in this library).
- * - Terminal states (`SUCCEEDED`, `FAILED`, `CANCELLED`) should never arrive
- *   here — the query filters them out via `WorkQuery` — but if they do, we
- *   defensively map to `Pending` rather than throw.
+ * - Terminal states are omitted, including results that finish during the query.
  */
 internal object AndroidScheduledTaskMapper {
     /**
@@ -56,6 +54,7 @@ internal object AndroidScheduledTaskMapper {
     internal fun fromView(
         view: WorkInfoView,
         ephemeralIds: Set<String>,
+        now: Instant = Clock.System.now(),
     ): ScheduledTask? {
         if (view.state.isFinished) return null
         val taskIdString =
@@ -79,7 +78,7 @@ internal object AndroidScheduledTaskMapper {
             nextRunHint = nextRunHint,
             attempt = view.runAttemptCount,
             ephemeral = isEphemeral(view.tags, taskId in ephemeralIds),
-            pendingPredicates = derivePredicates(view, state, nextRunHint),
+            pendingPredicates = derivePredicates(view, state, nextRunHint, now),
         )
     }
 
@@ -91,6 +90,7 @@ internal object AndroidScheduledTaskMapper {
         view: WorkInfoView,
         state: ScheduledTask.State,
         nextRunHint: Instant?,
+        now: Instant,
     ): List<PendingPredicate> {
         val result = mutableListOf<PendingPredicate>()
         val c = view.constraintsView
@@ -120,7 +120,7 @@ internal object AndroidScheduledTaskMapper {
                 result.add(PendingPredicate.RequiresDeviceIdle)
             }
         }
-        if (nextRunHint != null && nextRunHint > Clock.System.now()) {
+        if (nextRunHint != null && nextRunHint > now) {
             when (state) {
                 ScheduledTask.State.Backoff -> {
                     result.add(PendingPredicate.WaitingForBackoff(until = nextRunHint))

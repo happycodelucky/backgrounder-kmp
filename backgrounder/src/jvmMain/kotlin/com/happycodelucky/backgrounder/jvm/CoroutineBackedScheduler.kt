@@ -129,9 +129,7 @@ internal class CoroutineBackedScheduler(
         // maps, and record what happened. Events are emitted *after* the lock,
         // derived from the decision — never speculatively before it. The job is
         // created `LAZY` so nothing dispatches while the lock is held. `start()` happens after
-        // release. `ephemeral` mutation stays inside the lock, mirroring
-        // cancel() / cancelAll() (consistent lock order: scheduler lock →
-        // ephemeral lock).
+        // release. Ephemeral markers share the scheduler lock.
         var replaced = false
         var displaced: Job? = null
         val job: Job? =
@@ -379,8 +377,6 @@ internal class CoroutineBackedScheduler(
     override suspend fun scheduled(): List<ScheduledTask> =
         synchronized(lock) {
             // EphemeralRegistry takes its own lock inside ours — consistent
-            // lock order (scheduler lock → ephemeral lock), same as schedule()
-            // and cancel(). Non-suspending, so safe in this block.
             val ephemeralIds = ephemeral.toSet()
             jobs.keys.map { id ->
                 val attempt = attempts[id] ?: 0

@@ -29,7 +29,7 @@ import kotlin.native.ObjCName
  *  - [attachMonitor] logs exceptions and continues with the next event.
  *    Cancellation exceptions end the subscription.
  *
- * SKIE bridges this as a Swift protocol with an `async` requirement.
+ * This module ships as Kotlin artifacts. The standalone Swift framework contains the core library only.
  */
 @OptIn(ExperimentalObjCName::class)
 @ObjCName(swiftName = "Monitor")
@@ -40,6 +40,6 @@ public fun interface Monitor {
      * (best-effort per task id; see [MonitorEvent]).
      */
     @ObjCName(swiftName = "onEvent")
-    @Throws(Exception::class)
+    @Throws(IllegalArgumentException::class, IllegalStateException::class)
     public suspend fun onEvent(event: MonitorEvent)
 }

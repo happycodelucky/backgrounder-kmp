@@ -5,6 +5,7 @@ import com.happycodelucky.backgrounder.WorkInput
 import com.russhwolf.settings.MapSettings
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 
 /**
  * Schema-bump tests for [IOSStateStore]'s `networkRequired` field (review-loop
@@ -43,6 +44,9 @@ class IOSStateStoreNetworkRequiredTest {
 
         val store = IOSStateStore(settings)
         assertEquals(NetworkRequirement.None, store.readNetworkRequired(taskId))
+        val migrated = requireNotNull(store.read(taskId))
+        assertEquals(migrated, IOSStateStore(settings).read(taskId))
+        assertFalse(settings.hasKey("${base}schema_version"))
     }
 
     @Test
