@@ -41,10 +41,10 @@ Backgrounder publishes to Maven Central. From a Kotlin Multiplatform project, de
 kotlin {
     sourceSets {
         commonMain.dependencies {
-            implementation("com.happycodelucky.backgrounder:backgrounder:0.13.0")
+            implementation("com.happycodelucky.backgrounder:backgrounder:0.14.0")
         }
         commonTest.dependencies {
-            implementation("com.happycodelucky.backgrounder:backgrounder-testing:0.13.0")
+            implementation("com.happycodelucky.backgrounder:backgrounder-testing:0.14.0")
         }
     }
 }
@@ -57,7 +57,7 @@ Android-only apps depend on the Android artifact directly:
 ```kotlin
 // app/build.gradle.kts
 dependencies {
-    implementation("com.happycodelucky.backgrounder:backgrounder-android:0.13.0")
+    implementation("com.happycodelucky.backgrounder:backgrounder-android:0.14.0")
 }
 ```
 <!-- x-release-version-end -->
@@ -73,7 +73,7 @@ iOS only fires a background task whose identifier is listed in the app's `Info.p
 // shared/build.gradle.kts
 plugins {
     kotlin("multiplatform")
-    id("com.happycodelucky.backgrounder") version "0.13.0"
+    id("com.happycodelucky.backgrounder") version "0.14.0"
 }
 
 backgrounder {
