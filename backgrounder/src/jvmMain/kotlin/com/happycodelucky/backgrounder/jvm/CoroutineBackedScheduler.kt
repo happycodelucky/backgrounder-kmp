@@ -6,7 +6,6 @@ import com.happycodelucky.backgrounder.CancelOutcome
 import com.happycodelucky.backgrounder.CancelSource
 import com.happycodelucky.backgrounder.ConflictPolicy
 import com.happycodelucky.backgrounder.DeferralReason
-import com.happycodelucky.backgrounder.EphemeralRegistry
 import com.happycodelucky.backgrounder.MonitorEvent
 import com.happycodelucky.backgrounder.MonitorEventEmitter
 import com.happycodelucky.backgrounder.PendingPredicate
@@ -78,7 +77,7 @@ import kotlin.time.Instant
  */
 internal class CoroutineBackedScheduler(
     private val registry: WorkerRegistry,
-    private val ephemeral: EphemeralRegistry,
+    private val ephemeral: MutableSet<String>,
     private val emitter: MonitorEventEmitter,
     private val gate: ReachabilityGate,
     dispatcher: CoroutineDispatcher = Dispatchers.Default,
@@ -382,7 +381,7 @@ internal class CoroutineBackedScheduler(
             // EphemeralRegistry takes its own lock inside ours — consistent
             // lock order (scheduler lock → ephemeral lock), same as schedule()
             // and cancel(). Non-suspending, so safe in this block.
-            val ephemeralIds = ephemeral.snapshot()
+            val ephemeralIds = ephemeral.toSet()
             jobs.keys.map { id ->
                 val attempt = attempts[id] ?: 0
                 val state = if (attempt > 0) ScheduledTask.State.Backoff else ScheduledTask.State.Pending
@@ -444,9 +443,6 @@ private val JVM_GUARANTEES =
         honoursWallClock = true, // approximately — delay() is monotonic; deep sleep may stretch alignment.
         supportsRetryBackoff = true,
         cancelsInFlight = true,
-        // The coroutine loop has no technical floor; 1 second is a sanity
-        // floor mirroring macOS. (WorkRequest.Periodic itself enforces the
-        // 15-minute cross-platform recommendation at construction.)
-        minimumPeriodicInterval = 1.seconds,
+        minimumPeriodicInterval = WorkRequest.MIN_RECOMMENDED_INTERVAL,
         maxConcurrentTasks = null,
     )

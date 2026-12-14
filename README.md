@@ -138,7 +138,7 @@ If your app removes the provider entirely, call `AppContext.install(this)` or `B
 
 Three kinds of background work, one `BackgroundTaskManager`:
 
-**Run now and survive backgrounding.** The user taps Save and switches apps. `runNow` runs your lambda immediately on the platform's real background primitive (`UIApplication.beginBackgroundTask` on iOS, `WorkManager` on Android, a library scope on macOS and the JVM), so it finishes even if the app is backgrounded mid-call, and suspends until the typed result is back. No constraints, no retries: the lambda *is* the work.
+**Run now and survive backgrounding.** The user taps Save and switches apps. `runNow` runs your lambda immediately on the platform's real background primitive (`UIApplication.beginBackgroundTask` on iOS, `WorkManager` on Android, a library scope on macOS and the JVM), and suspends until the typed result is back. The OS can expire background time before the work completes. No constraints, no retries: the lambda *is* the work.
 
 ```kotlin
 val saved: SavedDocument = BackgroundTaskManager.shared.runNow(SaveTask.ID) {
@@ -259,16 +259,16 @@ Full launch sequences, including the iOS force-quit caveat and how to simulate b
 
 Read at runtime via `BackgroundTaskManager.shared.guarantees()`:
 
-|                              | Android `WorkManager` | iOS 18 `BGTaskScheduler` | macOS 15 `NSBackgroundActivityScheduler` |
-| ---------------------------- | --------------------- | ------------------------ | ---------------------------------------- |
-| `survivesProcessDeath`       | true                  | true                     | true                                     |
-| `survivesReboot`             | true                  | true                     | true                                     |
-| `survivesForceQuit`          | **true**              | **false**                | true                                     |
-| `honoursWallClock`           | approx                | **false** (hint only)    | approx                                   |
-| `supportsRetryBackoff`       | true                  | true (emulated)          | true (emulated)                          |
-| `cancelsInFlight`            | **true**              | **false**                | true                                     |
-| `minimumPeriodicInterval`    | 15 min                | 15 min recommended       | 1 sec                                    |
-| `maxConcurrentTasks`         | unbounded-ish         | ~1000                    | unbounded-ish                            |
+| Guarantee | Android WorkManager | iOS BGTaskScheduler | macOS NSBackgroundActivityScheduler | JVM coroutines |
+| --- | --- | --- | --- | --- |
+| `survivesProcessDeath` | true | true | false | false |
+| `survivesReboot` | true | true | false | false |
+| `survivesForceQuit` | true | false | false | false |
+| `honoursWallClock` | approximate | false | approximate | approximate |
+| `supportsRetryBackoff` | true | true | true | true |
+| `cancelsInFlight` | true | false | true | true |
+| `minimumPeriodicInterval` | 15 min | 15 min | 15 min | 15 min |
+| `maxConcurrentTasks` | unspecified | 1000 | unspecified | unspecified |
 
 iOS-specific: when the user **force-quits the app from the App Switcher**, all background tasks stop firing until the user launches the app again. That's Apple's design. Surface it in your UX ("Open the app daily so we can sync."). See [Force-quit caveat](https://happycodelucky.github.io/backgrounder-kmp/platforms/force-quit/).
 
