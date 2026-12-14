@@ -56,7 +56,9 @@ Backgrounder pulls `kotlinx.coroutines`, `kotlinx.serialization`,
 `androidx.work-runtime` + `com.happycodelucky.appcontext:appcontext` transitively.
 **No DI container is required** — the library uses constructor injection
 internally and a factory-closure seam for user code, so any DI graph you
-already use plugs in cleanly.
+already use plugs in cleanly. For unit tests, add
+`com.happycodelucky.backgrounder:backgrounder-testing:{{ version }}` to
+`commonTest` (see [Test workers](recipes/test-workers.md)).
 
 ## Gradle plugin (iOS apps)
 
@@ -81,8 +83,9 @@ Mark every id you may schedule as a `WorkRequest.OneTime` with
 `@BGTaskSchedulerPermittedIdentifier` on its `const val`, then run
 `./gradlew updateBackgrounderInfoPlist` (an Xcode run-script phase or a
 pre-commit hook are the usual homes). Periodic and `runNow` ids need no entry.
-It resolves from Maven Central alongside the library. See
-[Generate the iOS permitted identifiers](recipes/ios-permitted-identifiers.md).
+It resolves from Maven Central alongside the library, so include
+`mavenCentral()` in `pluginManagement.repositories` in `settings.gradle.kts`.
+See [Generate the iOS permitted identifiers](recipes/ios-permitted-identifiers.md).
 
 ## Android-only consumer
 

@@ -43,6 +43,9 @@ kotlin {
         commonMain.dependencies {
             implementation("com.happycodelucky.backgrounder:backgrounder:0.13.0")
         }
+        commonTest.dependencies {
+            implementation("com.happycodelucky.backgrounder:backgrounder-testing:0.13.0")
+        }
     }
 }
 ```
@@ -63,7 +66,7 @@ Pure-Swift apps add this repository as a Swift Package Manager dependency pinned
 
 ### 2. The Gradle plugin (iOS apps)
 
-iOS only fires a background task whose identifier is listed in the app's `Info.plist` under `BGTaskSchedulerPermittedIdentifiers`. Keeping that list in sync with code by hand is the classic way to ship a task that silently never runs. The Backgrounder Gradle plugin writes the list from your code instead:
+iOS only fires a background task whose identifier is listed in the app's `Info.plist` under `BGTaskSchedulerPermittedIdentifiers`. Keeping that list in sync with code by hand is the classic way to ship a task that silently never runs. The Backgrounder Gradle plugin writes the list from your code instead (it publishes to Maven Central, so include `mavenCentral()` in `pluginManagement.repositories` in `settings.gradle.kts`):
 
 <!-- x-release-version-start -->
 ```kotlin
