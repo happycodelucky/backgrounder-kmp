@@ -3,28 +3,7 @@ package com.happycodelucky.backgrounder
 import kotlinx.atomicfu.atomic
 import kotlinx.coroutines.flow.SharedFlow
 
-/**
- * The internal engine held by [BackgroundTaskManager] — it owns the per-platform graph
- * (registry + scheduler + instant runner), the started-state flag, the
- * [MonitorEventEmitter] shared between every emit-site in the library, and
- * the platform-specific `start` / `shutdown` lambdas the public
- * `BackgroundTaskManager.start()` and `.shutdown()` calls dispatch to.
- *
- * Constructed by per-platform builders (`AndroidBackgrounderBuilder`,
- * `IOSBackgrounderBuilder`, `MacOSBackgrounderBuilder`) inside `androidMain` /
- * `iosMain` / `macosMain`. Plan §"DI-free initialization" §1.1.
- *
- * The forward-reference puzzle that DI used to solve (a closure capturing an
- * object that hasn't been built yet) is dissolved here by *constructor order* —
- * the platform builder constructs the scheduler first, then captures it inside
- * the `onStart` / `onShutdown` lambdas it passes here. No `lateinit`, no `Lazy`.
- *
- * Wave-1 footprint: the engine owns the emitter but does not yet drive it.
- * Platform schedulers continue to call their `BackgrounderEventListener`
- * directly. The emit-site swap to `emitter.emit(…)` lands in wave 2 — at
- * that point each platform builder will receive a `MonitorEventEmitter`
- * instead of (or alongside) the raw listener.
- */
+/** Coordinates platform setup and teardown without calling platform code under a lock. */
 internal class BackgrounderEngine(
     val registry: WorkerRegistry,
     val scheduler: Scheduler,
@@ -36,27 +15,47 @@ internal class BackgrounderEngine(
     /** Read-only event stream — surfaced as `BackgroundTaskManager.events()`. */
     val events: SharedFlow<MonitorEvent> get() = emitter.events
 
-    private val started = atomic(false)
+    private enum class State { Created, Starting, Ready, Failed, Closing, Closed }
 
-    /**
-     * Whether [start] has been called. Read by [BackgroundTaskManager.runNow] to gate
-     * dispatch — instant runs require the registry to be sealed before they
-     * can rely on stable platform handlers being installed.
-     */
-    val isStarted: Boolean get() = started.value
+    private val state = atomic(State.Created)
+    val isStarted: Boolean get() = state.value == State.Ready
+    val acceptsWork: Boolean get() =
+        when (state.value) {
+            State.Created, State.Starting, State.Ready -> true
+            else -> false
+        }
 
-    /** Idempotent — repeated calls return without invoking [onStart] again. */
-    fun start() {
-        if (!started.compareAndSet(expect = false, update = true)) return
-        registry.seal()
-        onStart()
+    fun start(owner: BackgroundTaskManager) {
+        if (!state.compareAndSet(State.Created, State.Starting)) return
+        var next = State.Failed
+        try {
+            registry.seal()
+            onStart()
+            next = State.Ready
+        } finally {
+            // A concurrent shutdown leaves cleanup to the thread finishing setup.
+            if (!state.compareAndSet(State.Starting, next)) close(owner)
+        }
     }
 
-    /** Idempotent — repeated calls invoke [onShutdown] each time, but the
-     *  per-platform shutdown logic is itself idempotent (cancels a scope, etc).
-     *  We don't gate this with the started flag because shutdown should always
-     *  succeed even if start() was never called. */
-    fun shutdown() {
-        onShutdown()
+    fun shutdown(owner: BackgroundTaskManager) {
+        while (true) {
+            val before = state.value
+            if (before == State.Closing || before == State.Closed) return
+            if (state.compareAndSet(before, State.Closing)) {
+                if (before != State.Starting) close(owner)
+                return
+            }
+        }
+    }
+
+    private fun close(owner: BackgroundTaskManager) {
+        registry.seal()
+        try {
+            onShutdown()
+        } finally {
+            state.value = State.Closed
+            SharedBackgroundTaskManager.release(owner)
+        }
     }
 }

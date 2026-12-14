@@ -5,6 +5,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineName
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
@@ -59,13 +60,8 @@ internal class LibraryScopeInstantRunner(
         // us, but defensively replace any leftover entry to be robust against
         // races. If a prior entry IS still here, cancel its deferred outside
         // the lock (CLAUDE.md §3).
-        pending.put(entry)?.let { prior ->
-            prior.job?.cancel(CancellationException("pre-empted by newer runNow($taskId)"))
-            prior.deferred.cancel(CancellationException("pre-empted by newer runNow($taskId)"))
-        }
-
-        entry.job =
-            scope.launch {
+        val job =
+            scope.launch(start = CoroutineStart.LAZY) {
                 try {
                     val result = task()
                     deferred.complete(result)
@@ -78,6 +74,17 @@ internal class LibraryScopeInstantRunner(
                 }
             }
 
+        // A cancelled parent can prevent the coroutine body from ever starting.
+        job.invokeOnCompletion { cause ->
+            if (cause != null) deferred.completeExceptionally(cause)
+        }
+        entry.job = job
+        pending.put(entry)?.let { prior ->
+            prior.job?.cancel(CancellationException("pre-empted by newer runNow($taskId)"))
+            prior.deferred.cancel(CancellationException("pre-empted by newer runNow($taskId)"))
+        }
+
+        job.start()
         return try {
             @Suppress("UNCHECKED_CAST")
             deferred.await() as R

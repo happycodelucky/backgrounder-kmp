@@ -109,6 +109,31 @@ class CoroutineBackedSchedulerTest {
     }
 
     @Test
+    fun durableReplacementAndShutdownCannotLeaveStaleTracking() =
+        runTest {
+            val rig = newRig()
+            val pending = WorkRequest.OneTime(taskId, ephemeral = true, initialDelay = 5.minutes)
+            rig.scheduler.schedule(pending)
+            rig.scheduler.schedule(pending.copy(ephemeral = false))
+            assertTrue(rig.ephemeral.snapshot().isEmpty())
+            rig.scheduler.shutdown()
+            assertIs<ScheduleOutcome.Rejected>(rig.scheduler.schedule(pending))
+            assertTrue(rig.scheduler.scheduled().isEmpty())
+        }
+
+    @Test
+    fun finalRetryEmitsFailure() =
+        runTest {
+            val rig = newRig()
+            val events = collectEvents(rig)
+            rig.registry.register(taskId) { CountingWorker { WorkResult.Retry } }
+            rig.scheduler.schedule(WorkRequest.OneTime(taskId, backoff = BackoffPolicy.linear(maxAttempts = 1)))
+            runCurrent()
+            assertIs<WorkResult.Failure>(events.filterIsInstance<MonitorEvent.WorkCompleted>().single().result)
+            assertTrue(events.none { it is MonitorEvent.RetryScheduled })
+        }
+
+    @Test
     fun oneTimeFiresAfterInitialDelayThenClearsTracking() =
         runTest {
             val rig = newRig()

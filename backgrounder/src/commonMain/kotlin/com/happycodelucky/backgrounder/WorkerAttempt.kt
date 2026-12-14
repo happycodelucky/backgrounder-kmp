@@ -1,0 +1,67 @@
+package com.happycodelucky.backgrounder
+
+import kotlinx.coroutines.CancellationException
+import kotlin.time.Clock
+import kotlin.time.Instant
+
+/** Shared execution policy. A missing or broken factory never consumes a retry. */
+internal class WorkerAttempt(
+    private val registry: WorkerRegistry,
+    private val emitter: MonitorEventEmitter,
+    private val gate: ReachabilityGate? = null,
+    private val clock: Clock = Clock.System,
+) {
+    /** A null result means no worker could be built. No attempt started. */
+    suspend fun run(
+        context: WorkerContext,
+        network: NetworkRequirement,
+        maxAttempts: Int,
+        expectedAt: Instant?,
+    ): WorkResult? {
+        val id = context.taskId
+        val index = context.attempt
+        val worker =
+            try {
+                registry.create(id)
+            } catch (e: WorkerRegistry.NoFactoryRegisteredException) {
+                emitter.emit(MonitorEvent.Skipped(id, clock.now(), SkipReason.NotRegistered))
+                return null
+            } catch (e: WorkerRegistry.FactoryDeclinedException) {
+                emitter.emit(MonitorEvent.Skipped(id, clock.now(), SkipReason.FactoryDeclined))
+                return null
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                emitter.emit(MonitorEvent.AttemptFailed(id, clock.now(), index, AttemptFailureReason.FactoryThrew(e)))
+                return null
+            }
+
+        val start = clock.now()
+        emitter.emit(MonitorEvent.WorkStarted(id, start, index, expectedAt))
+        val wait = gate?.awaitReachable(network, context.capabilities.maxExecutionTime)
+        val raw =
+            if (wait is ReachabilityGate.GateResult.TimedOut) {
+                val reason = DeferralReason.ReachabilityTimeout(network, wait.waited)
+                emitter.emit(MonitorEvent.AttemptDeferred(id, clock.now(), index, reason))
+                WorkResult.Retry
+            } else {
+                try {
+                    worker.execute(context)
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    emitter.emit(MonitorEvent.AttemptFailed(id, clock.now(), index, AttemptFailureReason.WorkerThrew(e)))
+                    WorkResult.Retry
+                }
+            }
+        val result =
+            if (raw == WorkResult.Retry && index >= maxAttempts - 1) {
+                WorkResult.Failure("Maximum attempts reached ($maxAttempts)")
+            } else {
+                raw
+            }
+        val end = clock.now()
+        emitter.emit(MonitorEvent.WorkCompleted(id, end, index, result, end - start))
+        return result
+    }
+}

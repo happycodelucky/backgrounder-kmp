@@ -34,7 +34,8 @@ public class WorkerRegistry internal constructor() {
     // MUST NOT call suspend functions inside this block — see CLAUDE.md §3.
     private val lock = SynchronizedObject()
     private val factories: MutableMap<String, () -> BackgroundWorker> = mutableMapOf()
-    private val factoryChain: MutableList<BackgroundWorkerFactory> = mutableListOf()
+    private val descriptors = mutableListOf<FactoryDescriptor.Bulk>()
+    private val owners = mutableMapOf<String, BackgroundWorkerFactory>()
     private val sealed = atomic(false)
 
     /**
@@ -58,7 +59,7 @@ public class WorkerRegistry internal constructor() {
             require(taskId !in factories) {
                 "WorkerRegistry: task id '$taskId' is already registered."
             }
-            val owningFactory = factoryChain.firstOrNull { taskId in it.taskIds }
+            val owningFactory = owners[taskId]
             require(owningFactory == null) {
                 "WorkerRegistry: task id '$taskId' is already claimed by a registered BackgroundWorkerFactory."
             }
@@ -78,24 +79,23 @@ public class WorkerRegistry internal constructor() {
      */
     @ObjCName(swiftName = "register")
     @Throws(IllegalStateException::class, IllegalArgumentException::class)
-    public fun register(factory: BackgroundWorkerFactory): Unit =
+    public fun register(factory: BackgroundWorkerFactory) {
+        // Getters are application code. Snapshot them once outside the registry lock.
+        val ids = factory.taskIds.toSet()
+        val descriptor = FactoryDescriptor.Bulk(factory.factoryId, ids)
         synchronized(lock) {
             checkNotSealed()
-            require(factory.taskIds.isNotEmpty()) {
-                "WorkerRegistry: BackgroundWorkerFactory declares no task ids."
-            }
-            factory.taskIds.forEach { taskId ->
+            require(ids.isNotEmpty()) { "WorkerRegistry: BackgroundWorkerFactory declares no task ids." }
+            ids.forEach { taskId ->
                 requireValidTaskId(taskId)
-                require(taskId !in factories) {
+                require(taskId !in factories && taskId !in owners) {
                     "WorkerRegistry: task id '$taskId' is already registered."
                 }
-                val owningFactory = factoryChain.firstOrNull { taskId in it.taskIds }
-                require(owningFactory == null) {
-                    "WorkerRegistry: task id '$taskId' is already claimed by a registered BackgroundWorkerFactory."
-                }
             }
-            factoryChain.add(factory)
+            ids.forEach { owners[it] = factory }
+            descriptors.add(descriptor)
         }
+    }
 
     /**
      * Returns the set of task ids currently registered — the union of per-id
@@ -107,7 +107,7 @@ public class WorkerRegistry internal constructor() {
         synchronized(lock) {
             buildSet {
                 addAll(factories.keys)
-                factoryChain.forEach { addAll(it.taskIds) }
+                addAll(owners.keys)
             }
         }
 
@@ -129,7 +129,7 @@ public class WorkerRegistry internal constructor() {
                 factories.keys.sorted().forEach { id ->
                     add(FactoryDescriptor.PerId(taskId = id))
                 }
-                factoryChain.forEach { factory ->
+                descriptors.forEach { factory ->
                     add(FactoryDescriptor.Bulk(factoryId = factory.factoryId, taskIds = factory.taskIds.toSet()))
                 }
             }
@@ -157,7 +157,7 @@ public class WorkerRegistry internal constructor() {
         if (perId != null) return perId()
         val owningFactory =
             synchronized(lock) {
-                factoryChain.firstOrNull { taskId in it.taskIds }
+                owners[taskId]
                     ?: throw NoFactoryRegisteredException(taskId)
             }
         return owningFactory.create(taskId)
