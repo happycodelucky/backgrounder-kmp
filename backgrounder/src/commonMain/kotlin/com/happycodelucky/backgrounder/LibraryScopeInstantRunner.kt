@@ -7,6 +7,7 @@ import kotlinx.coroutines.CoroutineName
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
@@ -22,8 +23,7 @@ import kotlinx.coroutines.launch
  *  - **JVM** (desktop / server) — there is no OS background scheduler at all;
  *    the process is fully ours.
  *
- * iOS (`UIBackgroundTaskInstantRunner`) and Android (`WorkManagerInstantRunner`)
- * route through their OS primitives instead, to earn background runtime if the
+ * iOS protects each job with a UIKit grant in case the
  * app is suspended mid-call.
  *
  * Owns its own `CoroutineScope("Backgrounder.<platformLabel>.runNow")` distinct
@@ -38,6 +38,7 @@ import kotlinx.coroutines.launch
 internal class LibraryScopeInstantRunner(
     private val pending: PendingInstantCalls,
     platformLabel: String,
+    private val protect: (String, Job, (CancellationException) -> Unit) -> Unit = { _, _, _ -> },
 ) : InstantRunner {
     private val log = Logger.withTag("Backgrounder/$platformLabel/InstantRunner")
 
@@ -84,8 +85,12 @@ internal class LibraryScopeInstantRunner(
             prior.deferred.cancel(CancellationException("pre-empted by newer runNow($taskId)"))
         }
 
-        job.start()
         return try {
+            protect(taskId, job) { cause ->
+                job.cancel(cause)
+                deferred.cancel(cause)
+            }
+            job.start()
             @Suppress("UNCHECKED_CAST")
             deferred.await() as R
         } finally {

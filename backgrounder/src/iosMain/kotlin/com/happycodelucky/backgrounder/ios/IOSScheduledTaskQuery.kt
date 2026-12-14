@@ -22,57 +22,42 @@ import kotlin.time.Instant
 internal class IOSScheduledTaskQuery(
     private val state: IOSStateStore,
 ) {
-    suspend fun snapshot(): List<ScheduledTask> {
-        val pending: Map<String, BGTaskRequest> = pendingByIdentifier()
-        return state.knownTaskIds().mapNotNull { id ->
-            val active = state.readActive(id)
-            if (!active) return@mapNotNull null
+    suspend fun snapshot(): List<ScheduledTask> = snapshot(pendingByIdentifier().keys)
+
+    internal fun snapshot(pending: Set<String>): List<ScheduledTask> =
+        state.knownTaskIds().mapNotNull { id ->
+            val record = state.read(id)?.takeIf { it.active } ?: return@mapNotNull null
             val kind =
-                when (state.readKind(id)) {
+                when (record.kind) {
                     IOSStateStore.Kind.OneShot -> ScheduledTask.Kind.OneTime
                     IOSStateStore.Kind.Periodic -> ScheduledTask.Kind.Periodic
-                    null -> return@mapNotNull null
                 }
-            val attempt = state.readAttempt(id)
-            val osPending = pending.containsKey(id)
+            val attempt = record.attempt
             val state0 =
                 when {
-                    osPending -> ScheduledTask.State.Pending
                     attempt > 0 -> ScheduledTask.State.Backoff
+                    kind == ScheduledTask.Kind.Periodic || id in pending -> ScheduledTask.State.Pending
                     else -> ScheduledTask.State.Blocked
                 }
-            val nextRunMs = state.readNextRunEpochMs(id)
-            val nextRunHint = nextRunMs?.let(Instant::fromEpochMilliseconds)
+            val nextRunHint = Instant.fromEpochMilliseconds(record.nextRunEpochMs)
             ScheduledTask(
                 taskId = id,
                 kind = kind,
                 state = state0,
                 nextRunHint = nextRunHint,
                 attempt = attempt,
-                ephemeral = state.readEphemeral(id),
-                pendingPredicates = derivePredicates(id, state0, nextRunHint, attempt),
+                ephemeral = record.ephemeral,
+                pendingPredicates = derivePredicates(record.constraints.networkRequired, state0, nextRunHint),
             )
         }
-    }
 
-    /**
-     * Derive the predicates currently blocking dispatch. iOS knows:
-     *  - the persisted `networkRequired` from [IOSStateStore];
-     *  - the persisted `nextRunEpochMs`, which is either the OS-side
-     *    `earliestBeginDate` (Pending state) or a backoff horizon
-     *    (Backoff state).
-     *
-     * `requiresCharging` is not currently persisted in [IOSStateStore];
-     * surfacing it is a v2 follow-up gated on a schema bump.
-     */
     private fun derivePredicates(
-        taskId: String,
+        req: NetworkRequirement,
         state0: ScheduledTask.State,
         nextRunHint: Instant?,
-        @Suppress("UNUSED_PARAMETER") attempt: Int,
     ): List<PendingPredicate> {
         val result = mutableListOf<PendingPredicate>()
-        val req = state.readNetworkRequired(taskId)
+
         if (req != NetworkRequirement.None) {
             result.add(PendingPredicate.NetworkRequired(requirement = req))
         }

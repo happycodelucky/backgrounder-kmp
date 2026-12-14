@@ -7,11 +7,13 @@ import com.happycodelucky.backgrounder.BackgroundTaskManager
 import com.happycodelucky.backgrounder.BackgrounderEngine
 import com.happycodelucky.backgrounder.BackgrounderEventListener
 import com.happycodelucky.backgrounder.EphemeralRegistry
+import com.happycodelucky.backgrounder.LibraryScopeInstantRunner
 import com.happycodelucky.backgrounder.MonitorEventEmitter
 import com.happycodelucky.backgrounder.PendingInstantCalls
 import com.happycodelucky.backgrounder.ReachabilityGate
 import com.happycodelucky.backgrounder.SharedBackgroundTaskManager
 import com.happycodelucky.backgrounder.WorkerRegistry
+import com.happycodelucky.backgrounder.inspectIdentifiers
 import com.happycodelucky.backgrounder.requireValidTaskId
 import com.happycodelucky.reachable.Reachability
 import com.russhwolf.settings.NSUserDefaultsSettings
@@ -128,13 +130,9 @@ internal object IOSBackgrounderBuilder {
                 backgroundFeed = backgroundFeed,
             )
 
-        // The instant-runNow path is fully independent of BGTaskScheduler — see
-        // UIBackgroundTaskInstantRunner KDoc for why. It is *not* a parallel
-        // branch of IOSCoroutineBridge: BGTaskScheduler is the wrong primitive
-        // for "do this now and let me await the result", so we use
-        // UIApplication.beginBackgroundTask instead.
+        // Immediate work uses a UIKit grant, independent of BGTaskScheduler.
         val pendingInstantCalls = PendingInstantCalls()
-        val instantRunner = UIBackgroundTaskInstantRunner(pendingInstantCalls)
+        val instantRunner = LibraryScopeInstantRunner(pendingInstantCalls, "iOS", BackgroundGrant()::protect)
 
         val backgrounder =
             BackgroundTaskManager(
@@ -143,6 +141,10 @@ internal object IOSBackgrounderBuilder {
                     scheduler = scheduler,
                     instantRunner = instantRunner,
                     emitter = emitter,
+                    diagnostics = { _, started ->
+                        val required = state.knownTaskIds().filter { state.readKind(it) == IOSStateStore.Kind.OneShot }
+                        inspectIdentifiers(started, required + tickIdentifier)
+                    },
                     onStart = {
                         // Sweep first (clears ephemeral state before any handler fires),
                         // then registration (registers OS handlers, validates plist,
