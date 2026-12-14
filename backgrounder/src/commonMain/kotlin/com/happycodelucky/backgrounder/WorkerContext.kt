@@ -4,8 +4,8 @@ package com.happycodelucky.backgrounder
  * Per-invocation state handed to a [BackgroundWorker]'s `execute()` call.
  *
  * Cancellation flows through coroutine cancellation — there is *no separate
- * scope field*. To launch sibling work inside a worker, use [coroutineScope] /
- * [supervisorScope] within `execute()`.
+ * scope field*. To launch sibling work inside a worker, use `coroutineScope` /
+ * `supervisorScope` within `execute()`.
  *
  * Workers receive this from the scheduler. Tests can construct one directly.
  */

@@ -7,12 +7,12 @@ import com.happycodelucky.backgrounder.WorkInput
 /**
  * Round-trip [WorkInput] ↔ [Data].
  *
- * We don't try to project each [WorkValue] subtype onto Android's [Data] schema
+ * We don't try to project each `WorkValue` subtype onto Android's [Data] schema
  * one-by-one. Instead the entire [WorkInput] is JSON-serialised and stored
  * under a single string key. Reasons:
  *
- * 1. [Data]'s primitive set is narrower than [WorkValue]'s and missing
- *    [WorkValue.BytesValue] coverage in some Android versions; JSON is
+ * 1. [Data]'s primitive set is narrower than `WorkValue`'s and missing
+ *    `WorkValue.BytesValue` coverage in some Android versions; JSON is
  *    uniform.
  * 2. The size cap is enforced at [WorkInput.of] time using the same
  *    serializer, so we don't risk "fits one shape, doesn't fit the other."

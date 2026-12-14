@@ -206,9 +206,7 @@ class MyApp : Application(), Configuration.Provider {
         // whatever DI graph you use (Koin, Hilt, hand-wired).
         BackgroundTaskManager.shared.register(SyncWorker.ID) { SyncWorker(repo = appGraph.repo) }
 
-        // Start: sweeps ephemeral work left over from the previous process,
-        // seals the registry (no more register calls), and lets any work
-        // WorkManager already has queued dispatch to your workers.
+        // Seal the registry and begin asynchronous cleanup of expired work.
         BackgroundTaskManager.shared.start()
     }
 

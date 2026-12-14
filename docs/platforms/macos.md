@@ -13,7 +13,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             SyncWorker(repo: AppGraph.shared.repository)
         }
 
-        // 2. Start — sweeps ephemeral state and seals the registry.
+        // 2. Start to seal the registry.
         BackgroundTaskManager.shared.start()
     }
 
@@ -24,10 +24,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 }
 ```
 
-`NSBackgroundActivityScheduler` owns scheduling lifetime entirely, so unlike iOS there's no per-cold-launch handler-registration ceremony. `start()` does just two things on macOS:
-
-1. Sweep ephemeral state.
-2. Seal the `WorkerRegistry` so further `register()` calls throw.
+`start()` seals the registry. Schedules live in memory and disappear with the process.
 
 ## What runs where
 

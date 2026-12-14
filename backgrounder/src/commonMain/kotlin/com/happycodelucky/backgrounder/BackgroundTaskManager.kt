@@ -8,24 +8,13 @@ import kotlin.native.ObjCName
  * Constructed-instance entry point — held by the user's app graph for
  * the app's lifetime.
  *
- * Three things hang off the instance:
- *  - scheduling verbs ([schedule], [cancel], [cancelAll], [scheduled],
- *    [guarantees]): the scheduling surface, promoted directly onto the
- *    instance. There is no separate `Scheduler` object to hold — pass the
- *    `BackgroundTaskManager` instance itself down the app graph.
- *  - [register]: associate a task id with a factory closure that builds a
- *    fresh `BackgroundWorker` per dispatch.
- *  - [start]: finalize init (seals the registry; iOS/macOS run the ephemeral
- *    sweep + register OS handlers + resurrect periodic schedules; Android
- *    flips the not-ready backstop). Idempotent.
- *  - [shutdown]: tear down library-owned coroutine scopes (iOS / macOS).
- *    Android is a no-op. Safe to call repeatedly.
+ * Register worker factories before calling [start]. Use [schedule] for scheduled work or [runNow] for
+ * an immediate operation. [shutdown] permanently closes the manager and releases its owned scopes.
+ * Android WorkManager retains ownership of accepted scheduled requests.
  *
- * Construct via the per-platform extension factory:
- *   - `androidMain`: [BackgroundTaskManager.Companion.create] taking an `Application`.
- *   - `iosMain`: [BackgroundTaskManager.Companion.create] (no required args).
- *   - `macosMain`:   [BackgroundTaskManager.Companion.create] (no required args).
- *   - `jvmMain`: [BackgroundTaskManager.Companion.create] (no required args).
+ * Use `BackgroundTaskManager.shared` for the default instance. For custom initialization, call
+ * `configure(application)` on Android, `create(tickIdentifier)` on iOS or `create()` on desktop.
+ * Kotlin tests can inject a scheduler with [isolated].
  *
  * `@OptIn(ExperimentalObjCName::class)`: standard SKIE annotation; stable in
  * practice and required for boundary refinement (CLAUDE.md §8).
@@ -75,11 +64,8 @@ public class BackgroundTaskManager internal constructor(
     }
 
     /**
-     * Finalize initialization. After this call:
-     *   - the registry is sealed; further [register] calls throw;
-     *   - iOS / macOS perform the ephemeral sweep and register OS handlers;
-     *   - Android clears the not-ready backstop so workers that fire from
-     *     this point onwards may dispatch.
+     * Seals the registry. iOS sweeps old ephemeral work and registers dispatch handlers.
+     * Android starts asynchronous cleanup of expired request UUIDs. Desktop work is process-local.
      *
      * Idempotent — repeated calls are no-ops. Call exactly once at app launch.
      */
@@ -235,15 +221,11 @@ public class BackgroundTaskManager internal constructor(
      *  - any in-flight [runNow] call (its `Deferred` completes with
      *    `CancellationException`, the caller's `await` rethrows).
      *
-     * Returns `Cancelled(pendingCleared)` where `pendingCleared` is the
-     * platform-reported count of pending scheduled requests removed
-     * (best-effort — Android reports an accurate count; iOS reports 0 or 1).
-     * `runNow` cancellations are **not** added to `pendingCleared` — that
-     * field's meaning is "platform-pending requests removed" and we keep it
-     * stable.
+     * The count in `Cancelled(pendingCleared)` excludes instant calls. Android reports only UUIDs
+     * confirmed in this process. Cancellation still targets the task tag if a previous process
+     * submitted it, so `NoSuchTask` can mean no locally confirmed request.
      *
-     * Returns `NoSuchTask` only when neither a scheduled request nor an
-     * in-flight `runNow` existed for [taskId].
+     * @throws IllegalArgumentException for an invalid task id.
      *
      * This is the broad cancel — it covers both scheduled work and [runNow].
      * [cancelAll] cancels every pending scheduled request but does not touch

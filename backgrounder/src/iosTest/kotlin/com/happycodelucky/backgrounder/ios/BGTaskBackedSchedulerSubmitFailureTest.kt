@@ -229,4 +229,19 @@ class BGTaskBackedSchedulerSubmitFailureTest {
                 assertFalse(rig.store.readActive(taskId))
             }
         }
+
+    @Test
+    fun retrySubmissionFailureRetiresOnlyTheFailedGeneration() =
+        runTest {
+            var submissions = 0
+            val rig = newRig { if (++submissions == 1) BGSubmitResult.Success else BGSubmitResult.Failure("full") }
+            rig.registry.register(taskId) { BackgroundWorker { WorkResult.Retry } }
+            rig.scheduler.schedule(WorkRequest.OneTime(taskId, ephemeral = true), ConflictPolicy.Replace)
+            val results = mutableListOf<Boolean>()
+            rig.bridge(this).dispatch(taskId, PlatformCapabilities(5.minutes, false), {}, { results.add(it) })
+            testScheduler.runCurrent()
+            assertEquals(listOf(false), results)
+            assertFalse(rig.store.readActive(taskId))
+            assertTrue(rig.ephemeral.snapshot().isEmpty())
+        }
 }

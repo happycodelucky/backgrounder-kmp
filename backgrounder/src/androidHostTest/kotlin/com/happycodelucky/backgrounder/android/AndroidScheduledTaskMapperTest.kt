@@ -1,6 +1,7 @@
 package com.happycodelucky.backgrounder.android
 
 import androidx.work.WorkInfo
+import com.happycodelucky.backgrounder.PendingPredicate
 import com.happycodelucky.backgrounder.ScheduledTask
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -146,5 +147,21 @@ class AndroidScheduledTaskMapperTest {
         val v = view(tags = setOf(AndroidScheduledTaskMapper.BACKGROUNDER_TAG, taskIdTag))
         val task = AndroidScheduledTaskMapper.fromView(v, ephemeralIds = setOf(taskId))!!
         assertTrue(task.ephemeral)
+    }
+
+    @Test
+    fun pendingPredicateUsesSnapshotTime() {
+        val v = view(setOf(taskIdTag), nextScheduleTimeMillis = 100L)
+
+        fun snapshot(time: Long) =
+            requireNotNull(
+                AndroidScheduledTaskMapper.fromView(
+                    v,
+                    emptySet(),
+                    kotlin.time.Instant.fromEpochMilliseconds(time),
+                ),
+            )
+        assertTrue(snapshot(99).pendingPredicates.single() is PendingPredicate.WaitingForEarliestBeginDate)
+        assertTrue(snapshot(100).pendingPredicates.isEmpty())
     }
 }

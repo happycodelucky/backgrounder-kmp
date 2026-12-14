@@ -1,6 +1,8 @@
 package com.happycodelucky.backgrounder
 
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlin.time.Clock
 import kotlin.time.Instant
 
@@ -37,6 +39,7 @@ internal class WorkerAttempt(
         maxAttempts: Int,
         expectedAt: Instant?,
     ): Outcome {
+        currentCoroutineContext().ensureActive()
         val id = context.taskId
         val index = context.attempt
         val worker =
@@ -65,6 +68,7 @@ internal class WorkerAttempt(
                 WorkResult.Retry
             } else {
                 try {
+                    currentCoroutineContext().ensureActive()
                     worker.execute(context)
                 } catch (e: CancellationException) {
                     throw e

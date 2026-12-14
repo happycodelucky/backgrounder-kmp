@@ -122,7 +122,7 @@ internal class IOSBackgroundFeed(
      * No-op when no active periodics exist (nothing to schedule a wake-up
      * for). Called from:
      *  - [handle] after each dispatch, to perpetuate the cycle.
-     *  - [BGTaskBackedScheduler.schedulePeriodic] (step 6) when a new
+     *  - `BGTaskBackedScheduler.schedule` (step 6) when a new
      *    periodic might shift the soonest.
      *  - [BGTaskBackedScheduler.cancel] / `cancelAll` (step 6) when removing
      *    a periodic might shift the soonest the other way.

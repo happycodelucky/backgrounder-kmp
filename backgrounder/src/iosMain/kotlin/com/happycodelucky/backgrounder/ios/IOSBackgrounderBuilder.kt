@@ -116,7 +116,7 @@ internal object IOSBackgrounderBuilder {
                 applyResult = scheduler::finishOneShot,
             )
 
-        val sweep = IOSEphemeralSweep(ephemeral, state)
+        val sweep = IOSEphemeralSweep(ephemeral, state, emitter)
         val reconciliation = IOSOneShotReconciliation(state)
         // Step 4: BGTaskHandlerRegistration now also takes the background feed, which
         // it uses to register the tick identifier with BGTaskScheduler (alongside

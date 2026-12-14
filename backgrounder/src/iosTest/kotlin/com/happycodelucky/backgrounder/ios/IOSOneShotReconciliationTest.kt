@@ -84,4 +84,16 @@ class IOSOneShotReconciliationTest {
 
         assertTrue(state.readActive(pendingId), "post-snapshot schedule must survive a late callback")
     }
+
+    @Test
+    fun launchReconciliationCannotRemoveAnAlreadyClaimedDelivery() {
+        val store = IOSStateStore(MapSettings())
+        store.writeOneShot(pendingId)
+        val reconciliation = IOSOneShotReconciliation(store)
+        val snapshot = reconciliation.snapshotCandidates()
+        val delivery = requireNotNull(store.claim(pendingId))
+        reconciliation.apply(snapshot, emptySet())
+        assertTrue(store.readActive(pendingId))
+        store.release(delivery)
+    }
 }

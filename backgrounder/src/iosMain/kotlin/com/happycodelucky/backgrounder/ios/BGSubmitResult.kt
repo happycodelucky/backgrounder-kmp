@@ -42,9 +42,8 @@ internal fun submitBGTaskRequest(request: BGTaskRequest): BGSubmitResult =
     memScoped {
         val errorPtr = alloc<ObjCObjectVar<NSError?>>()
         val accepted = BGTaskScheduler.sharedScheduler.submitTaskRequest(request, errorPtr.ptr)
-        val err = errorPtr.value
         if (!accepted) {
-            BGSubmitResult.Failure(err?.localizedDescription ?: "Request rejected")
+            BGSubmitResult.Failure(errorPtr.value?.localizedDescription ?: "Request rejected")
         } else {
             BGSubmitResult.Success
         }

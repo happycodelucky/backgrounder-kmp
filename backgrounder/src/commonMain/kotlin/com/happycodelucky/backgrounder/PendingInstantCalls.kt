@@ -103,7 +103,7 @@ internal class PendingInstantCalls {
         }
 
     /**
-     * Remove the entry for [taskId] iff it is the same instance as [entry].
+     * Remove the entry for [taskId] iff it is the same instance as `entry`.
      * Used by `runNow`'s `try/finally` cleanup so a late-arriving
      * pre-emption-already-replaced-us entry isn't wiped by accident.
      *
