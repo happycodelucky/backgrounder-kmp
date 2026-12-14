@@ -105,18 +105,18 @@ class AndroidScheduledTaskMapperTest {
     }
 
     @Test
-    fun terminalStatesDefendDefensivelyAsPending() {
-        // The query filters these out via WorkQuery — but if WorkManager returns
-        // them anyway (race during the snapshot window), we map defensively.
-        listOf(WorkInfo.State.SUCCEEDED, WorkInfo.State.FAILED, WorkInfo.State.CANCELLED).forEach { terminal ->
-            val v =
-                view(
-                    tags = setOf(AndroidScheduledTaskMapper.BACKGROUNDER_TAG, taskIdTag),
-                    state = terminal,
-                )
-            val task = AndroidScheduledTaskMapper.fromView(v, ephemeralIds = emptySet())!!
-            assertEquals(ScheduledTask.State.Pending, task.state, "$terminal should map to Pending")
+    fun terminalStatesAreExcluded() {
+        WorkInfo.State.entries.filter { it.isFinished }.forEach { terminal ->
+            assertNull(AndroidScheduledTaskMapper.fromView(view(setOf(taskIdTag), terminal), emptySet()))
         }
+    }
+
+    @Test
+    fun durableReplacementOverridesLegacyMarkerAndIgnoresSentinel() {
+        val v = view(setOf(taskIdTag, AndroidScheduledTaskMapper.DURABLE_TAG), nextScheduleTimeMillis = Long.MAX_VALUE)
+        val task = requireNotNull(AndroidScheduledTaskMapper.fromView(v, setOf(taskId)))
+        assertNull(task.nextRunHint)
+        assertEquals(false, task.ephemeral)
     }
 
     @Test

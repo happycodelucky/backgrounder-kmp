@@ -11,13 +11,32 @@ internal class WorkerAttempt(
     private val gate: ReachabilityGate? = null,
     private val clock: Clock = Clock.System,
 ) {
+    internal sealed interface Outcome {
+        data class Completed(
+            val result: WorkResult,
+        ) : Outcome
+
+        data object NotRegistered : Outcome
+
+        data object FactoryDeclined : Outcome
+
+        data object FactoryThrew : Outcome
+    }
+
     /** A null result means no worker could be built. No attempt started. */
     suspend fun run(
         context: WorkerContext,
         network: NetworkRequirement,
         maxAttempts: Int,
         expectedAt: Instant?,
-    ): WorkResult? {
+    ): WorkResult? = (runOutcome(context, network, maxAttempts, expectedAt) as? Outcome.Completed)?.result
+
+    suspend fun runOutcome(
+        context: WorkerContext,
+        network: NetworkRequirement,
+        maxAttempts: Int,
+        expectedAt: Instant?,
+    ): Outcome {
         val id = context.taskId
         val index = context.attempt
         val worker =
@@ -25,15 +44,15 @@ internal class WorkerAttempt(
                 registry.create(id)
             } catch (e: WorkerRegistry.NoFactoryRegisteredException) {
                 emitter.emit(MonitorEvent.Skipped(id, clock.now(), SkipReason.NotRegistered))
-                return null
+                return Outcome.NotRegistered
             } catch (e: WorkerRegistry.FactoryDeclinedException) {
                 emitter.emit(MonitorEvent.Skipped(id, clock.now(), SkipReason.FactoryDeclined))
-                return null
+                return Outcome.FactoryDeclined
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
                 emitter.emit(MonitorEvent.AttemptFailed(id, clock.now(), index, AttemptFailureReason.FactoryThrew(e)))
-                return null
+                return Outcome.FactoryThrew
             }
 
         val start = clock.now()
@@ -62,6 +81,6 @@ internal class WorkerAttempt(
             }
         val end = clock.now()
         emitter.emit(MonitorEvent.WorkCompleted(id, end, index, result, end - start))
-        return result
+        return Outcome.Completed(result)
     }
 }

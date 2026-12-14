@@ -5,7 +5,9 @@ import androidx.work.ExistingWorkPolicy
 import androidx.work.OneTimeWorkRequest
 import androidx.work.OutOfQuotaPolicy
 import androidx.work.PeriodicWorkRequest
+import androidx.work.WorkInfo
 import androidx.work.WorkManager
+import androidx.work.await
 import co.touchlab.kermit.Logger
 import com.happycodelucky.backgrounder.BackoffPolicy
 import com.happycodelucky.backgrounder.CancelOutcome
@@ -21,7 +23,11 @@ import com.happycodelucky.backgrounder.ScheduledTask
 import com.happycodelucky.backgrounder.Scheduler
 import com.happycodelucky.backgrounder.SchedulerGuarantees
 import com.happycodelucky.backgrounder.WorkRequest
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import java.util.concurrent.TimeUnit
+import kotlin.coroutines.cancellation.CancellationException
 import kotlin.time.Clock
 import kotlin.time.Duration
 import androidx.work.BackoffPolicy as AndroidBackoffPolicy
@@ -35,15 +41,9 @@ import androidx.work.WorkRequest as AndroidWorkRequest
  */
 internal class WorkManagerScheduler(
     private val workManagerProvider: () -> WorkManager,
-    private val ephemeral: EphemeralRegistry,
     private val emitter: MonitorEventEmitter,
     private val scheduledTaskQuery: AndroidScheduledTaskQuery,
-    /**
-     * Process-local in-memory tracker of task ids this scheduler has enqueued.
-     * Drives the [CancelOutcome] return value (review-loop round 1, finding
-     * H-CONSENSUS-1). Defaulted so production wiring stays a no-arg
-     * construction; tests can inject their own.
-     */
+    private val scope: CoroutineScope,
     private val scheduledIds: ScheduledIdsTracker = ScheduledIdsTracker(),
 ) : Scheduler {
     /**
@@ -62,39 +62,63 @@ internal class WorkManagerScheduler(
         // displaces an existing tracked id. The was-tracked decision and the
         // add are ONE guarded operation — a snapshot-then-add pair would let
         // two racing schedule() calls emit inconsistent ScheduleReplaced
-        // events. WorkManager's REPLACE / UPDATE semantics then take over
         // for the OS-side replacement.
-        val wasTracked = scheduledIds.addAndWasPresent(request.taskId)
-        if (policy == ConflictPolicy.Replace && wasTracked) {
-            emitter.emit(
-                MonitorEvent.ScheduleReplaced(
-                    taskId = request.taskId,
-                    at = Clock.System.now(),
-                    policy = policy,
-                    current = request,
-                ),
-            )
-        }
-
-        if (request.ephemeral) ephemeral.add(request.taskId)
-        emitter.emit(
-            MonitorEvent.Scheduled(
-                taskId = request.taskId,
-                at = Clock.System.now(),
-                request = request,
-            ),
-        )
-
-        return when (request) {
-            is WorkRequest.OneTime -> scheduleOneTime(request, policy)
-            is WorkRequest.Periodic -> schedulePeriodic(request, policy)
+        return try {
+            val work =
+                when (request) {
+                    is WorkRequest.OneTime -> oneTime(request)
+                    is WorkRequest.Periodic -> periodic(request)
+                }
+            val manager = workManager
+            val id = request.taskId
+            // Decide replacement synchronously before enqueue so the displaced request's
+            // CANCELLED observer cannot race ahead of this observer and clear `scheduledIds`.
+            val hadTracked = policy == ConflictPolicy.Replace && scheduledIds.contains(id)
+            val operation =
+                when (work) {
+                    is OneTimeWorkRequest -> manager.enqueueUniqueWork(id, policy.toAndroidOneTimePolicy(), work)
+                    is PeriodicWorkRequest -> manager.enqueueUniquePeriodicWork(id, policy.toAndroidPeriodicPolicy(), work)
+                    else -> error("Unknown request kind")
+                }
+            // KEEP may be a successful no-op. Confirm the exact UUID before publishing events.
+            scope.launch {
+                try {
+                    operation.await()
+                    val updates = manager.getWorkInfoByIdFlow(work.id)
+                    val first = updates.first() ?: return@launch
+                    if (first.state == WorkInfo.State.CANCELLED) return@launch
+                    val replaced = scheduledIds.accept(id, work.id) || hadTracked
+                    if (replaced && policy == ConflictPolicy.Replace) {
+                        emitter.emit(MonitorEvent.ScheduleReplaced(id, Clock.System.now(), policy, request))
+                    }
+                    emitter.emit(MonitorEvent.Scheduled(id, Clock.System.now(), request))
+                    if (!first.state.isFinished) updates.first { it == null || it.state.isFinished }
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    emitter.emit(MonitorEvent.LibraryError(id, Clock.System.now(), "WorkManager enqueue or observation failed", e))
+                } finally {
+                    scheduledIds.finish(id, work.id)
+                }
+            }
+            ScheduleOutcome.Scheduled
+        } catch (e: IllegalArgumentException) {
+            ScheduleOutcome.Rejected(e.message ?: "Invalid WorkManager request")
+        } catch (e: IllegalStateException) {
+            ScheduleOutcome.Rejected(e.message ?: "WorkManager unavailable")
         }
     }
 
-    private fun scheduleOneTime(
-        request: WorkRequest.OneTime,
-        policy: ConflictPolicy,
-    ): ScheduleOutcome {
+    private fun oneTime(request: WorkRequest.OneTime): OneTimeWorkRequest {
+        val idle = request.constraints.requiresDeviceIdle
+        if (request.executionHint is ExecutionHint.Expedited) {
+            require(!idle && !request.constraints.requiresCharging && request.initialDelay == Duration.ZERO) {
+                "Expedited work cannot require charging, device idle or an initial delay"
+            }
+        }
+        require(!idle || request.backoff == BackoffPolicy.exponential()) {
+            "WorkManager cannot combine device idle with a custom backoff"
+        }
         val builder =
             OneTimeWorkRequest
                 .Builder(RegistryDispatchWorker::class.java)
@@ -107,19 +131,13 @@ internal class WorkManagerScheduler(
                     ),
                 ).setConstraints(request.constraints.toWorkManagerConstraints())
                 .setInitialDelay(request.initialDelay.toMillis(), TimeUnit.MILLISECONDS)
-                .applyBackoff(request.backoff)
+                .apply { if (!idle) applyBackoff(request.backoff) }
                 .applyExecutionHint(request.executionHint)
-                .applyTags(request.taskId, periodic = false)
-
-        val workRequest: AndroidWorkRequest = builder.build()
-        workManager.enqueueUniqueWork(request.taskId, policy.toAndroidOneTimePolicy(), workRequest as OneTimeWorkRequest)
-        return ScheduleOutcome.Scheduled
+                .applyTags(request, periodic = false)
+        return builder.build()
     }
 
-    private fun schedulePeriodic(
-        request: WorkRequest.Periodic,
-        policy: ConflictPolicy,
-    ): ScheduleOutcome {
+    private fun periodic(request: WorkRequest.Periodic): PeriodicWorkRequest {
         val intervalMs = request.interval.toMillis()
         val flexMs = request.flexWindow?.toMillis()
 
@@ -151,25 +169,13 @@ internal class WorkManagerScheduler(
                     maxAttempts = BackoffPolicy.DEFAULT_MAX_ATTEMPTS,
                 ),
             ).setConstraints(request.constraints.toWorkManagerConstraints())
-            .applyTags(request.taskId, periodic = true)
-
-        workManager.enqueueUniquePeriodicWork(
-            request.taskId,
-            policy.toAndroidPeriodicPolicy(),
-            builder.build(),
-        )
-        return ScheduleOutcome.Scheduled
+            .applyTags(request, periodic = true)
+        return builder.build()
     }
 
     override fun cancel(taskId: String): CancelOutcome {
-        // Best-effort: if this process didn't schedule the id, return NoSuchTask
-        // honestly so callers branching on the outcome see the same shape they
-        // get on iOS / macOS (review-loop round 1, finding H-CONSENSUS-1).
-        // `cancelUniqueWork` is still called regardless so cross-process work
-        // gets cancelled on WorkManager's side.
+        workManager.cancelAllWorkByTag(AndroidScheduledTaskMapper.TASK_ID_TAG_PREFIX + taskId)
         val wasKnown = scheduledIds.removeIfPresent(taskId)
-        ephemeral.remove(taskId)
-        workManager.cancelUniqueWork(taskId)
         if (wasKnown) {
             emitter.emit(
                 MonitorEvent.Cancelled(
@@ -184,12 +190,9 @@ internal class WorkManagerScheduler(
     }
 
     override fun cancelAll(): CancelOutcome {
-        val priorIds = scheduledIds.snapshot()
-        val cleared = scheduledIds.clearAndCount()
-        // Cancel all Backgrounder-tagged work — even cross-process — so the OS
-        // side stays consistent regardless of whether we tracked the id locally.
         workManager.cancelAllWorkByTag(AndroidScheduledTaskMapper.BACKGROUNDER_TAG)
-        ephemeral.clear()
+        val priorIds = scheduledIds.drain()
+        val cleared = priorIds.size
         if (cleared == 0) {
             log.d { "cancelAll(): nothing scheduled in this process" }
             return CancelOutcome.NoSuchTask
@@ -229,16 +232,10 @@ private fun ConflictPolicy.toAndroidOneTimePolicy(): ExistingWorkPolicy =
         ConflictPolicy.Keep -> ExistingWorkPolicy.KEEP
     }
 
-// Replace → UPDATE is deliberate, and semantically different from one-shot
-// REPLACE: UPDATE patches the existing periodic request in place (interval,
-// constraints, input) while PRESERVING WorkManager's run history and next-run
-// anchor — the cadence does not reset. REPLACE would cancel-and-re-enqueue and
-// restart the cycle from "now". Documented in docs/recipes/one-shot.md; the
-// ScheduleReplaced event still fires, meaning "request contents replaced",
-// not "schedule reset".
+// New UUIDs prevent a late cancellation of the old periodic from cancelling its replacement.
 private fun ConflictPolicy.toAndroidPeriodicPolicy(): ExistingPeriodicWorkPolicy =
     when (this) {
-        ConflictPolicy.Replace -> ExistingPeriodicWorkPolicy.UPDATE
+        ConflictPolicy.Replace -> ExistingPeriodicWorkPolicy.CANCEL_AND_REENQUEUE
         ConflictPolicy.Keep -> ExistingPeriodicWorkPolicy.KEEP
     }
 
@@ -249,11 +246,12 @@ private fun QuotaPolicy.toAndroid(): OutOfQuotaPolicy =
     }
 
 private fun <B : AndroidWorkRequest.Builder<B, *>> B.applyTags(
-    taskId: String,
+    request: WorkRequest,
     periodic: Boolean,
 ): B {
     addTag(AndroidScheduledTaskMapper.BACKGROUNDER_TAG)
-    addTag("${AndroidScheduledTaskMapper.TASK_ID_TAG_PREFIX}$taskId")
+    addTag("${AndroidScheduledTaskMapper.TASK_ID_TAG_PREFIX}${request.taskId}")
+    addTag(if (request.ephemeral) AndroidScheduledTaskMapper.sessionTag else AndroidScheduledTaskMapper.DURABLE_TAG)
     if (periodic) addTag(AndroidScheduledTaskMapper.KIND_PERIODIC_TAG)
     return this
 }
