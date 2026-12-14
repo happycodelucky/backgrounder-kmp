@@ -30,7 +30,7 @@ The `backgrounder { }` block and the plugin line matter only if you ship iOS. iO
 
 ## 2. Configure the launch sequence
 
-There is one `BackgroundTaskManager` per process, reachable anywhere as `BackgroundTaskManager.shared`. On Android the library builds it before `Application.onCreate` through an `androidx.startup` initializer; on iOS, macOS, and the JVM it builds itself on first access. The launch sequence is two steps: **`register`** every worker factory, then **`start`** to finalize.
+There is one `BackgroundTaskManager` per process, reachable anywhere as `BackgroundTaskManager.shared`. On every platform — including Android (via `AppContext.application` from `com.happycodelucky.appcontext:appcontext`) — it builds itself lazily on first access. The launch sequence is two steps: **`register`** every worker factory, then **`start`** to finalize.
 
 The factory closure you pass to `register(...)` is where DI happens — pass a closure that resolves dependencies from whatever DI graph your app already uses (Koin, Hilt, kotlin-inject, hand-wired). Backgrounder doesn't require or ship a DI container.
 
@@ -46,10 +46,10 @@ The factory closure you pass to `register(...)` is where DI happens — pass a c
         override fun onCreate() {
             super.onCreate()
 
-            // 1. BackgroundTaskManager.shared already exists: the library's androidx.startup
-            //    initializer built it before onCreate ran. If your manifest removes
-            //    the InitializationProvider entirely, call
-            //    BackgroundTaskManager.configure(application = this) here first.
+            // 1. BackgroundTaskManager.shared builds lazily on first access from
+            //    AppContext.application (captured before onCreate by appcontext).
+            //    If your manifest removes InitializationProvider entirely, call
+            //    AppContext.install(this) or BackgroundTaskManager.configure(application = this) here first.
 
             // 2. Register every worker factory. The closure is yours — resolve
             //    dependencies however you like (Koin, Hilt, hand-wired).
@@ -71,7 +71,7 @@ The factory closure you pass to `register(...)` is where DI happens — pass a c
     }
     ```
 
-    Add to `AndroidManifest.xml` to disable WorkManager's default auto-init (required because we install our `WorkerFactory` via `Configuration.Provider`). Keep the provider itself: BackgroundTaskManager's own initializer rides on it.
+    Add to `AndroidManifest.xml` to disable WorkManager's default auto-init (required because we install our `WorkerFactory` via `Configuration.Provider`). Keep the provider itself: `appcontext`'s `AppContextInitializer` rides on it.
 
     ```xml
     <provider

@@ -49,9 +49,9 @@ kotlinx-atomicfu = "0.33.0"
 
 # --- AndroidX ---------------------------------------------------------------
 androidx-work = "2.12.0"
-androidx-startup = "1.2.0"
 
 # --- Other libraries --------------------------------------------------------
+appcontext = "0.1.0"
 multiplatform-settings = "1.3.0"
 kermit = "2.2.0"
 # Network-reachability predicate for the WorkConstraints.networkRequired gate.
@@ -92,9 +92,10 @@ kotlinx-atomicfu = { module = "org.jetbrains.kotlinx:atomicfu", version.ref = "k
 # --- AndroidX ---------------------------------------------------------------
 androidx-work-runtime = { module = "androidx.work:work-runtime", version.ref = "androidx-work" }
 androidx-work-testing = { module = "androidx.work:work-testing", version.ref = "androidx-work" }
-androidx-startup-runtime = { module = "androidx.startup:startup-runtime", version.ref = "androidx-startup" }
 
 # --- Other ------------------------------------------------------------------
+appcontext = { module = "com.happycodelucky.appcontext:appcontext", version.ref = "appcontext" }
+appcontext-testing = { module = "com.happycodelucky.appcontext:appcontext-testing", version.ref = "appcontext" }
 multiplatform-settings = { module = "com.russhwolf:multiplatform-settings", version.ref = "multiplatform-settings" }
 multiplatform-settings-no-arg = { module = "com.russhwolf:multiplatform-settings-no-arg", version.ref = "multiplatform-settings" }
 multiplatform-settings-coroutines = { module = "com.russhwolf:multiplatform-settings-coroutines", version.ref = "multiplatform-settings" }

@@ -13,10 +13,12 @@ import kotlinx.atomicfu.locks.synchronized
  * against them. Making the rule explicit lets every platform bridge find
  * "the instance" without instance-keyed lookups.
  *
- * Population differs per platform:
- *  - **Android** — the `androidx.startup` [BackgrounderInitializer] calls
- *    `BackgroundTaskManager.configure(application)` before `Application.onCreate`;
- *    apps that removed the startup provider call `configure` themselves.
+ * Population is lazy on every platform:
+ *  - **Android** — created lazily on first access via [createDefaultBackgrounder]
+ *    using `AppContext.application` (`com.happycodelucky.appcontext:appcontext`);
+ *    explicit `BackgroundTaskManager.configure(...)` beforehand wins if the app
+ *    needs a custom `Application`, listener, or `WorkManager`, or removed the
+ *    startup provider without calling `AppContext.install(application)`.
  *  - **iOS / macOS / JVM** — created lazily on first access via
  *    [createDefaultBackgrounder]; explicit `BackgroundTaskManager.create(...)`
  *    beforehand wins if the app needs a listener or a custom tick identifier.
@@ -75,7 +77,7 @@ internal object SharedBackgroundTaskManager {
 
 /**
  * Build the platform's zero-configuration instance and install it as shared.
- * Android has no zero-configuration path (it needs an `Application`) and
- * throws with instructions instead.
+ * On Android this reads `AppContext.application` and throws with instructions
+ * if `AppContext` has not been initialized.
  */
 internal expect fun createDefaultBackgrounder(): BackgroundTaskManager

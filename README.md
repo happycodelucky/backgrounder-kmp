@@ -106,18 +106,18 @@ class MyApp : Application(), Configuration.Provider {
     // WorkManager can't construct your BackgroundWorkers.
     override val workManagerConfiguration: Configuration get() =
         Configuration.Builder()
-            // BackgroundTaskManager.shared already exists here: the library's
-            // androidx.startup initializer built it before onCreate ran.
+            // BackgroundTaskManager.shared builds lazily on first access using
+            // AppContext.application (captured before onCreate by appcontext).
             .setWorkerFactory(BackgroundTaskManager.shared.androidWorkerFactory())
             .build()
 }
 ```
 
-Implementing `Configuration.Provider` also requires disabling WorkManager's automatic initialisation in `AndroidManifest.xml`, otherwise it initialises with defaults before `onCreate` and never asks you. Remove only WorkManager's entry: Backgrounder's own startup initializer, the thing that creates `BackgroundTaskManager.shared`, rides on the same provider:
+Implementing `Configuration.Provider` also requires disabling WorkManager's automatic initialisation in `AndroidManifest.xml`, otherwise it initialises with defaults before `onCreate` and never asks you. Remove only WorkManager's entry: `appcontext`'s `AppContextInitializer`, which supplies `AppContext.application` to `BackgroundTaskManager.shared`, rides on the same provider:
 
 ```xml
 <!-- Merge into androidx.startup's provider rather than replacing it, so
-     initializers registered by libraries (including Backgrounder's) survive. -->
+     initializers registered by libraries (including appcontext) survive. -->
 <provider
     android:name="androidx.startup.InitializationProvider"
     android:authorities="${applicationId}.androidx-startup"
@@ -130,7 +130,7 @@ Implementing `Configuration.Provider` also requires disabling WorkManager's auto
 </provider>
 ```
 
-If your app removes the provider entirely, call `BackgroundTaskManager.configure(application = this)` at the top of `onCreate` instead.
+If your app removes the provider entirely, call `AppContext.install(this)` or `BackgroundTaskManager.configure(application = this)` at the top of `onCreate` instead.
 
 ---
 
