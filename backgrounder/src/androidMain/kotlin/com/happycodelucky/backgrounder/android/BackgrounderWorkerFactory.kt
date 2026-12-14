@@ -25,7 +25,7 @@ import com.happycodelucky.backgrounder.WorkerRegistry
 internal class BackgrounderWorkerFactory(
     private val registry: WorkerRegistry,
     private val emitter: MonitorEventEmitter,
-    private val readyGate: kotlinx.atomicfu.AtomicBoolean,
+    private val workManagerProvider: () -> androidx.work.WorkManager,
     private val pendingInstantCalls: PendingInstantCalls,
 ) : WorkerFactory() {
     override fun createWorker(
@@ -40,7 +40,7 @@ internal class BackgrounderWorkerFactory(
         // load the class on every dispatch which we don't need.
         return when (workerClassName) {
             RegistryDispatchWorker::class.java.name -> {
-                RegistryDispatchWorker(appContext, workerParameters, registry, emitter, readyGate)
+                RegistryDispatchWorker(appContext, workerParameters, registry, emitter, workManagerProvider)
             }
 
             InstantDispatchWorker::class.java.name -> {

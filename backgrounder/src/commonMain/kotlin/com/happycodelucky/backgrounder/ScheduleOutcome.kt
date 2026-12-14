@@ -7,7 +7,7 @@ package com.happycodelucky.backgrounder
  * `enum` (CLAUDE.md §8 rule 2).
  */
 public sealed interface ScheduleOutcome {
-    /** The request was accepted and submitted to the platform scheduler. */
+    /** The platform accepted submission. Android confirms enqueue asynchronously through monitor events. */
     public data object Scheduled : ScheduleOutcome
 
     /**

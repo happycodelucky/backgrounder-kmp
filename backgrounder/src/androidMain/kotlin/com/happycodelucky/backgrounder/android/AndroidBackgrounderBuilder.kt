@@ -12,7 +12,11 @@ import com.happycodelucky.backgrounder.PendingInstantCalls
 import com.happycodelucky.backgrounder.SharedBackgroundTaskManager
 import com.happycodelucky.backgrounder.WorkerRegistry
 import com.russhwolf.settings.SharedPreferencesSettings
-import kotlinx.atomicfu.atomic
+import kotlinx.coroutines.CoroutineName
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 
 /**
  * Constructor-injection wiring for the Android [BackgroundTaskManager] graph.
@@ -54,19 +58,7 @@ internal object AndroidBackgrounderBuilder {
         // (Construction may run before Configuration.Provider has had a chance
         // to install our WorkerFactory — touching WorkManager here would lock
         // in the default Configuration.)
-        val sweep = AndroidEphemeralSweep(application, ephemeral)
-
-        // Per-instance ready gate. Replaces the old top-level
-        // `AndroidEphemeralReady` singleton: each Backgrounder holds its own,
-        // shared with its WorkerFactory + the dispatch worker via constructor
-        // injection. `start()` flips it true.
-        val readyGate = atomic(false)
-
-        // Lazy: do NOT call WorkManager.getInstance(application) here. If we
-        // did, it would lock the WorkManager configuration to whatever's
-        // currently registered — but the user installs our factory via
-        // `Configuration.Provider`, which only runs the FIRST time anyone
-        // calls `getInstance`. Resolve at use-time instead.
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default + CoroutineName("Backgrounder.WorkManager"))
         val workManagerProvider: () -> WorkManager = { suppliedWorkManager ?: WorkManager.getInstance(application) }
 
         // Single emitter — shared between the WorkManager-side scheduler and
@@ -76,11 +68,12 @@ internal object AndroidBackgrounderBuilder {
         // MonitorEvent cases land only on the SharedFlow.
         val emitter = MonitorEventEmitter(eventListener)
 
+        val sweep = AndroidEphemeralSweep(workManagerProvider, ephemeral, emitter, scope)
         val scheduledTaskQuery = AndroidScheduledTaskQuery(workManagerProvider, ephemeral)
         val scheduler =
             WorkManagerScheduler(
                 workManagerProvider = workManagerProvider,
-                ephemeral = ephemeral,
+                scope = scope,
                 emitter = emitter,
                 scheduledTaskQuery = scheduledTaskQuery,
             )
@@ -92,7 +85,7 @@ internal object AndroidBackgrounderBuilder {
         val pendingInstantCalls = PendingInstantCalls()
         val instantRunner = WorkManagerInstantRunner(workManagerProvider, pendingInstantCalls)
 
-        val factory = BackgrounderWorkerFactory(registry, emitter, readyGate, pendingInstantCalls)
+        val factory = BackgrounderWorkerFactory(registry, emitter, workManagerProvider, pendingInstantCalls)
 
         val backgrounder =
             BackgroundTaskManager(
@@ -103,16 +96,9 @@ internal object AndroidBackgrounderBuilder {
                     emitter = emitter,
                     onStart = {
                         sweep.run()
-                        // Plan §1.1: `start()` flips the ready gate so workers
-                        // that were enqueued (but blocked by the
-                        // ephemeral-not-ready backstop) can now run.
-                        readyGate.value = true
                     },
                     onShutdown = {
-                        // WorkManager owns its own dispatch scope (Plan §1.1 /
-                        // SchedulerGuarantees); only the process-wide bridge
-                        // to it needs releasing.
-                        readyGate.value = false
+                        scope.cancel()
                         instantRunner.shutdown()
                         AndroidBackgrounderInternals.detach(registry)
                     },

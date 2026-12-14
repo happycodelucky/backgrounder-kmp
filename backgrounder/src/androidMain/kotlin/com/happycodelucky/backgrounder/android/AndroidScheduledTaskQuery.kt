@@ -27,7 +27,16 @@ internal class AndroidScheduledTaskQuery(
     private val workManager: WorkManager get() = workManagerProvider()
 
     suspend fun snapshot(): List<ScheduledTask> {
-        val query = WorkQuery.Builder.fromTags(listOf(AndroidScheduledTaskMapper.BACKGROUNDER_TAG)).build()
+        val query =
+            WorkQuery.Builder
+                .fromTags(listOf(AndroidScheduledTaskMapper.BACKGROUNDER_TAG))
+                .addStates(
+                    listOf(
+                        androidx.work.WorkInfo.State.ENQUEUED,
+                        androidx.work.WorkInfo.State.BLOCKED,
+                        androidx.work.WorkInfo.State.RUNNING,
+                    ),
+                ).build()
         // getWorkInfosFlow emits a current snapshot immediately — we want exactly that.
         val current = workManager.getWorkInfosFlow(query).firstOrNull() ?: return emptyList()
         val ephemeralIds = ephemeral.snapshot()

@@ -194,6 +194,7 @@ kotlin {
             implementation(kotlin("test"))
             implementation(libs.kotlinx.coroutines.test)
             implementation(libs.androidx.work.testing)
+            implementation(libs.robolectric)
             implementation(libs.appcontext.testing)
             implementation(libs.turbine)
         }

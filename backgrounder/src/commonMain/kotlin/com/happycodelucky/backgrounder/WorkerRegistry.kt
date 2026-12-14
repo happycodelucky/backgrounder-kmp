@@ -135,6 +135,8 @@ public class WorkerRegistry internal constructor() {
             }
         }
 
+    internal fun isSealed(): Boolean = sealed.value
+
     /**
      * Mark the registry sealed. After this, [register] throws — protects against
      * late registration after the platform has started dispatching work.

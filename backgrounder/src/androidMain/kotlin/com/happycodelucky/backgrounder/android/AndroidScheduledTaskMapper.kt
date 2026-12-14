@@ -57,6 +57,7 @@ internal object AndroidScheduledTaskMapper {
         view: WorkInfoView,
         ephemeralIds: Set<String>,
     ): ScheduledTask? {
+        if (view.state.isFinished) return null
         val taskIdString =
             view.tags
                 .firstOrNull { it.startsWith(TASK_ID_TAG_PREFIX) }
@@ -65,7 +66,7 @@ internal object AndroidScheduledTaskMapper {
         val taskId = taskIdString
         val isPeriodic = view.tags.contains(KIND_PERIODIC_TAG)
         val nextRunHint =
-            if (view.nextScheduleTimeMillis > 0L) {
+            if (view.state == WorkInfo.State.ENQUEUED && view.nextScheduleTimeMillis in 1 until Long.MAX_VALUE) {
                 Instant.fromEpochMilliseconds(view.nextScheduleTimeMillis)
             } else {
                 null
@@ -77,7 +78,7 @@ internal object AndroidScheduledTaskMapper {
             state = state,
             nextRunHint = nextRunHint,
             attempt = view.runAttemptCount,
-            ephemeral = taskId in ephemeralIds,
+            ephemeral = isEphemeral(view.tags, taskId in ephemeralIds),
             pendingPredicates = derivePredicates(view, state, nextRunHint),
         )
     }
@@ -195,10 +196,24 @@ internal object AndroidScheduledTaskMapper {
             WorkInfo.State.SUCCEEDED,
             WorkInfo.State.FAILED,
             WorkInfo.State.CANCELLED,
-            -> ScheduledTask.State.Pending
+            -> error("Terminal work is filtered before mapping")
         }
 
-    /** The canonical tag every Backgrounder request carries. */
+    // Old requests only have an id. New ones describe durability on the request itself.
+    internal const val SESSION_PREFIX = "_backgrounder.session="
+    internal const val DURABLE_TAG = "_backgrounder.durable"
+    internal val sessionTag = SESSION_PREFIX + java.util.UUID.randomUUID()
+
+    fun isEphemeral(
+        tags: Set<String>,
+        legacy: Boolean,
+    ): Boolean =
+        when {
+            DURABLE_TAG in tags -> false
+            tags.any { it.startsWith(SESSION_PREFIX) } -> true
+            else -> legacy
+        }
+
     internal const val BACKGROUNDER_TAG: String = "_backgrounder"
 
     /** Tag prefix carrying the encoded task id. */
