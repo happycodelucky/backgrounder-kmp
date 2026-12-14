@@ -2,6 +2,82 @@
 
 <!-- changesets: new releases are inserted below this line -->
 
+## 0.14.0 — 2026-12-14
+
+### Breaking changes
+
+#### Adopt appcontext for Android BackgroundTaskManager.shared ([#56](https://github.com/happycodelucky/backgrounder-kmp/pull/56))
+
+Replace BackgrounderInitializer with com.happycodelucky.appcontext:appcontext and lazily build BackgroundTaskManager.shared
+
+`BackgroundTaskManager.shared` on Android now builds lazily on first access from `AppContext.application` (`com.happycodelucky.appcontext:appcontext`) instead of shipping an eager `androidx.startup` `BackgrounderInitializer`.
+
+- **Removed `BackgrounderInitializer`:** Downstream apps share `appcontext`'s single `AppContextInitializer` across libraries. Apps that disable `InitializationProvider` can call `AppContext.install(application)` or `BackgroundTaskManager.configure(application)` in `Application.onCreate()`.
+- **Lazy initialization unlocks custom `configure(...)` in `Application.onCreate()`:** Because `BackgroundTaskManager.shared` is no longer built eagerly before `Application.onCreate()`, calling `BackgroundTaskManager.configure(eventListener = ..., workManager = ...)` at the top of `onCreate()` works without colliding with a pre-created default instance.
+- **Explicit `application` parameter preserved (now defaulted):** `BackgroundTaskManager.configure(application = AppContext.application, ...)` keeps the explicit `application: Application` parameter for callers that want to pass a specific `Application`.
+
+### Features
+
+#### Subscribe to monitor events immediately ([#65](https://github.com/happycodelucky/backgrounder-kmp/pull/65))
+
+Monitor accepts Kotlin lambdas, subscriptions are closeable and restarted polls reject stale responses.
+
+#### Publish a Kotlin testing artifact and expose API dependencies ([#66](https://github.com/happycodelucky/backgrounder-kmp/pull/66))
+
+Use backgrounder-testing for isolated scheduling tests or construct WorkerContext directly. WorkInput snapshots mutable data and rejects nonfinite doubles.
+
+#### Preserve host identifiers and support validation-only plist checks ([#67](https://github.com/happycodelucky/backgrounder-kmp/pull/67))
+
+Gradle can scan additional directories and JARs and handle XML property lists with comments or compact formatting.
+
+#### Support typed Swift operations and throwing validation ([#68](https://github.com/happycodelucky/backgrounder-kmp/pull/68))
+
+Swift callers can pass async closures and convert durations in seconds. Add try to validation constructors, backoff factories, cancel and macOS create.
+
+### Fixes
+
+#### Propagate runNow task exceptions to Swift ([#58](https://github.com/happycodelucky/backgrounder-kmp/pull/58))
+
+Swift callers can catch exceptions from supplied tasks instead of terminating the app.
+
+The generated Swift method reports a bridged exception. It may wrap the original Swift error. Android consumers continue to need compile SDK 36 or higher and minSdk 30 or higher.
+
+#### Make manager shutdown terminal ([#59](https://github.com/happycodelucky/backgrounder-kmp/pull/59))
+
+Prevent stale managers and displaced JVM workers from changing live schedules and cancel instant calls even before launch.
+
+#### Protect iOS task ownership and finish one-shots once ([#60](https://github.com/happycodelucky/backgrounder-kmp/pull/60))
+
+Existing records migrate on read. Retries preserve constraints and backoff, and cancellation only targets owned requests.
+
+#### End UIKit grants on expiration ([#61](https://github.com/happycodelucky/backgrounder-kmp/pull/61))
+
+Preserve running foreground work when polling stops and report failed background ticks and periodic schedules accurately.
+
+#### Bind Android instant work to its request UUID ([#62](https://github.com/happycodelucky/backgrounder-kmp/pull/62))
+
+Cancellation and shutdown now reach running lambdas and resolve waiting callers. Manager publication includes its worker factory.
+
+#### Validate WorkManager requests and track accepted UUIDs ([#63](https://github.com/happycodelucky/backgrounder-kmp/pull/63))
+
+Android inspection excludes terminal work. Ephemeral work belongs to the submitting process and cleanup targets only expired UUIDs. Replacing periodic work starts a new cadence to isolate it from prior cancellation.
+
+#### Tie macOS activities to their running jobs ([#64](https://github.com/happycodelucky/backgrounder-kmp/pull/64))
+
+Desktop scheduling stays in memory, completed one-shots leave inspection and late results cannot replace newer work.
+
+#### Align Gradle and Kotlin with stable SKIE support ([#69](https://github.com/happycodelucky/backgrounder-kmp/pull/69))
+
+Upgrade Kotlin with SKIE, Gradle, Android tooling, Dokka, serialization, Kermit, Reachable and ASM. Keep Kotlin language and API level 2.4 and Android compile floor 36.
+
+#### Align runtime diagnostics and scheduling contracts ([#70](https://github.com/happycodelucky/backgrounder-kmp/pull/70))
+
+macOS honors Foundation deferral, iOS reports expired ephemeral work and Android predicates use snapshot time.
+
+#### Upgrade the Kotlin linter and Gradle plugin ([#71](https://github.com/happycodelucky/backgrounder-kmp/pull/71))
+
+Use stable ktlint 2 and its matching plugin for all four modules.
+
 ## Unreleased
 
 ### Built with Kotlin 2.4
