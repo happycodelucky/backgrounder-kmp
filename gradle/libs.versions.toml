@@ -72,8 +72,8 @@ turbine = "1.2.1"
 asm = "9.11.1"
 
 # --- Lint ------------------------------------------------------------------
-ktlint = "1.8.0"               # The ktlint tool itself.
-ktlintGradle = "14.2.0"        # The org.jlleitschuh.gradle.ktlint Gradle plugin.
+ktlint = "2.0.0"               # The ktlint tool itself.
+ktlintGradle = "15.0.1"        # The org.jlleitschuh.gradle.ktlint Gradle plugin.
 
 
 [libraries]

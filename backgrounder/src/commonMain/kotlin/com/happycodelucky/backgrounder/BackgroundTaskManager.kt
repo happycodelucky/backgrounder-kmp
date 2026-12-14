@@ -197,7 +197,6 @@ public class BackgroundTaskManager internal constructor(
      * @throws Exception if the caller-supplied [task] throws an exception.
      */
     @ObjCName(swiftName = "run")
-    // The caller defines the task's exception types. Undeclared exceptions abort Swift callers.
     @Throws(Exception::class)
     public suspend fun <R> runNow(
         taskId: String,
