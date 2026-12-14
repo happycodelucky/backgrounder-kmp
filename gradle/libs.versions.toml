@@ -77,7 +77,7 @@ asm = "9.10.1"
 
 # --- Lint ------------------------------------------------------------------
 ktlint = "1.8.0"               # The ktlint tool itself.
-ktlintGradle = "14.2.0"        # The org.jlleitschuh.gradle.ktlint Gradle plugin.
+ktlintGradle = "15.0.1"        # The org.jlleitschuh.gradle.ktlint Gradle plugin.
 
 
 [libraries]
