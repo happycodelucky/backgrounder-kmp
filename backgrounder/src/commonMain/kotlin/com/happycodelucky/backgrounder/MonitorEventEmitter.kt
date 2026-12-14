@@ -1,5 +1,6 @@
 package com.happycodelucky.backgrounder
 
+import co.touchlab.kermit.Logger
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -50,16 +51,18 @@ internal class MonitorEventEmitter(
      *
      * Order of effects:
      *  1. Fan out to the legacy listener for the four v1-shape events.
-     *     Wrapped in `runCatching` so a buggy listener cannot crash the
-     *     scheduler — the listener contract says it must not throw, but
-     *     defence-in-depth here is cheap.
+     *     Report listener exceptions without interrupting stream delivery.
      *  2. `tryEmit` to the shared flow. Returns `true` on success; on
      *     overflow the oldest event is dropped (per buffer policy) and
      *     this returns `true` as well — `false` only when the flow has
      *     no buffer at all (not the case here).
      */
     fun emit(event: MonitorEvent) {
-        runCatching { dispatchToLegacy(event) }
+        try {
+            dispatchToLegacy(event)
+        } catch (e: Exception) {
+            Logger.e(e) { "Backgrounder listener failed for ${event.taskId}" }
+        }
         sharedFlow.tryEmit(event)
     }
 

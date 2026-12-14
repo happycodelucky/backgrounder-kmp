@@ -21,7 +21,7 @@ import kotlin.native.ObjCName
 @ObjCName(swiftName = "AttachedMonitor")
 public class AttachedMonitor internal constructor(
     private val job: Job,
-) {
+) : AutoCloseable {
     /** `true` while the monitor is still receiving events. */
     @ObjCName(swiftName = "isActive")
     public val isActive: Boolean get() = job.isActive
@@ -35,4 +35,7 @@ public class AttachedMonitor internal constructor(
     public fun detach() {
         job.cancel()
     }
+
+    /** Detaches this subscription. Safe to call repeatedly. */
+    public override fun close(): Unit = detach()
 }

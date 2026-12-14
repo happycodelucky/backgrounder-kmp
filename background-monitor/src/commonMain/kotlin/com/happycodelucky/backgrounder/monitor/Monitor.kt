@@ -26,20 +26,20 @@ import kotlin.native.ObjCName
  *  - **may suspend** inside [onEvent] — the signature is `suspend` so
  *    forwarding to a `Channel.send`, a Ktor request, or any other
  *    suspending sink is straightforward.
- *  - **must not throw** uncaught — exceptions propagate through the
- *    collector coroutine and may terminate the subscription. Catch and
- *    log inside [onEvent] if your work can fail.
+ *  - [attachMonitor] logs exceptions and continues with the next event.
+ *    Cancellation exceptions end the subscription.
  *
  * SKIE bridges this as a Swift protocol with an `async` requirement.
  */
 @OptIn(ExperimentalObjCName::class)
 @ObjCName(swiftName = "Monitor")
-public interface Monitor {
+public fun interface Monitor {
     /**
      * Called for every event emitted by the attached `BackgroundTaskManager` while the
      * monitor is attached. Ordering matches the producer's emission order
      * (best-effort per task id; see [MonitorEvent]).
      */
     @ObjCName(swiftName = "onEvent")
+    @Throws(Exception::class)
     public suspend fun onEvent(event: MonitorEvent)
 }

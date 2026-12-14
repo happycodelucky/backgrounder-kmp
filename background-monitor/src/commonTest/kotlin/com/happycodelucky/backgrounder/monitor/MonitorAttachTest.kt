@@ -2,14 +2,9 @@ package com.happycodelucky.backgrounder.monitor
 
 import com.happycodelucky.backgrounder.MonitorEvent
 import com.happycodelucky.backgrounder.WorkRequest
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.MutableSharedFlow
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
@@ -18,21 +13,7 @@ import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
-/**
- * Unit coverage for [AttachedMonitor] (and the collector shape
- * `attachMonitor` uses). The real `attachMonitor(...)` operates on a
- * [com.happycodelucky.backgrounder.BackgroundTaskManager] instance, which we can't
- * cheaply construct without a real platform engine — but its body is
- * trivial: `scope.launch { events().collect { monitor.onEvent(it) } }`,
- * wrapped in `AttachedMonitor(job)`. We exercise the same shape here
- * against a directly-driven `MutableSharedFlow`. That covers:
- *
- *  - delivery of every emitted event;
- *  - `detach()` stopping further delivery;
- *  - `detach()` idempotency;
- *  - multiple subscribers running independently;
- *  - `isActive` mirroring the underlying job.
- */
+// Virtual time drives the actual production collector without waiting for a test-only subscription.
 @OptIn(ExperimentalCoroutinesApi::class)
 class MonitorAttachTest {
     private val taskId = "com.example.task"
@@ -119,27 +100,27 @@ class MonitorAttachTest {
             assertTrue(!attached.isActive)
         }
 
-    /**
-     * Mirrors the shape of the real `attachMonitor` extension's body, *and*
-     * waits for the collector to register as a subscriber before returning.
-     * Without the await, `tryEmit` on a `replay=0` flow would silently drop
-     * events emitted before the launched collect coroutine actually
-     * subscribes.
-     */
-    private suspend fun subscribe(
-        scope: CoroutineScope,
-        source: MutableSharedFlow<MonitorEvent>,
-        monitor: Monitor,
-    ): AttachedMonitor {
-        val priorCount = source.subscriptionCount.value
-        val job: Job =
-            scope.launch {
-                source.collect { event -> monitor.onEvent(event) }
-            }
-        // Wait until the new collector has registered itself.
-        source.subscriptionCount.first { it > priorCount }
-        return AttachedMonitor(job)
-    }
+    @Test
+    fun listenerFailureDoesNotLoseTheNextEvent() =
+        runTest {
+            val source = newSource()
+            var calls = 0
+            val handle =
+                subscribe(
+                    this,
+                    source,
+                    Monitor {
+                        calls++
+                        if (calls == 1) error("listener failed")
+                    },
+                )
+            source.tryEmit(event())
+            source.tryEmit(event())
+            testScheduler.runCurrent()
+            assertEquals(2, calls)
+            handle.close()
+            assertTrue(!handle.isActive)
+        }
 
     private fun newSource(): MutableSharedFlow<MonitorEvent> =
         MutableSharedFlow(
