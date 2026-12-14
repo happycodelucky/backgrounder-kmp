@@ -92,6 +92,9 @@ jobs:
       - name: Test Swift error propagation against the macOS release slice
         timeout-minutes: 2
         run: |
+          xcrun swiftc -parse-as-library -typecheck -target arm64-apple-ios18.0 \
+            -sdk "$(xcrun --sdk iphoneos --show-sdk-path)" \
+            -F backgrounder/build/XCFrameworks/release/Backgrounder.xcframework/ios-arm64 scripts/RunNowSmoke.swift
           xcrun swiftc -parse-as-library -target arm64-apple-macosx15.0 \
             -F backgrounder/build/XCFrameworks/release/Backgrounder.xcframework/macos-arm64 \
             -framework Backgrounder scripts/RunNowSmoke.swift -o "$RUNNER_TEMP/RunNowSmoke"

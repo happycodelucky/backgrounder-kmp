@@ -17,7 +17,7 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
         //    default tick identifier "<bundle id>.backgrounder-tick" for the
         //    BGAppRefreshTaskRequest that wakes periodic dispatch. To supply an
         //    event listener or your own tick identifier, call
-        //    BackgroundTaskManager.companion.create(tickIdentifier:) before this line.
+        //    try BackgroundTaskManager.create(tickIdentifier:) before this line.
         let backgrounder = BackgroundTaskManager.shared
 
         // 2. Register every worker factory. Resolve dependencies from
@@ -42,7 +42,7 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
 
 You need **at least the tick identifier** plus one entry per `WorkRequest.OneTime` task id you schedule. Periodic task ids do **not** need their own entries — they're driven by the dispatcher through the tick.
 
-The tick identifier defaults to `<bundle id>.backgrounder-tick` (`BackgroundTaskManager.companion.defaultTickIdentifier()` returns the exact string). Apps that call `BackgroundTaskManager.companion.create(tickIdentifier:)` use whatever they passed instead.
+The tick identifier defaults to `<bundle id>.backgrounder-tick` (`BackgroundTaskManager.companion.defaultTickIdentifier()` returns the exact string). Apps that call `try BackgroundTaskManager.create(tickIdentifier:)` use whatever they passed instead.
 
 ```xml
 <key>BGTaskSchedulerPermittedIdentifiers</key>
@@ -108,3 +108,15 @@ Use the **tick identifier** (not the per-task id) to simulate background dispatc
 
 Background tasks **do not fire automatically in the Simulator**. The LLDB simulate-launch hook is private (leading underscore) and only available on Simulator builds. On device, you wait for the system to dispatch — the foreground dispatch loop runs normally regardless.
 
+
+## Swift validation and durations
+
+Use the throwing constructors for `WorkRequestOneTime`, `WorkRequestPeriodic`, `BackoffPolicyLinear` and `BackoffPolicyExponential`. When changing an existing request, pass its unchanged properties to the constructor. The compiler-generated `doCopy` methods have no Swift error channel. Invalid arguments there can terminate the process.
+
+```swift
+let delay = try BackgrounderTime.shared.duration(seconds: 30)
+let policy = try BackoffPolicyLinear(initialDelay: delay, maxAttempts: 3)
+let seconds = BackgrounderTime.shared.seconds(duration: policy.initialDelay)
+```
+
+The same conversion helpers and validation rules apply on macOS. Use `try` for `cancel(taskId:)`, `WorkInput.companion.ofMap(map:)` and custom manager creation.

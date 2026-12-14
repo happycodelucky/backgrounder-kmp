@@ -1250,6 +1250,11 @@ final class com.happycodelucky.backgrounder/WorkerRegistry { // com.happycodeluc
     }
 }
 
+final object com.happycodelucky.backgrounder/BackgrounderTime { // com.happycodelucky.backgrounder/BackgrounderTime|null[0]
+    final fun duration(kotlin/Double): kotlin.time/Duration // com.happycodelucky.backgrounder/BackgrounderTime.duration|duration(kotlin.Double){}[0]
+    final fun seconds(kotlin.time/Duration): kotlin/Double // com.happycodelucky.backgrounder/BackgrounderTime.seconds|seconds(kotlin.time.Duration){}[0]
+}
+
 final val com.happycodelucky.backgrounder/shared // com.happycodelucky.backgrounder/shared|@com.happycodelucky.backgrounder.BackgroundTaskManager.Companion{}shared[0]
     final fun (com.happycodelucky.backgrounder/BackgroundTaskManager.Companion).<get-shared>(): com.happycodelucky.backgrounder/BackgroundTaskManager // com.happycodelucky.backgrounder/shared.<get-shared>|<get-shared>@com.happycodelucky.backgrounder.BackgroundTaskManager.Companion(){}[0]
 

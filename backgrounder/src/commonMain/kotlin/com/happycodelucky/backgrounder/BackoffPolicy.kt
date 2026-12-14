@@ -36,17 +36,19 @@ public sealed interface BackoffPolicy {
      * (the count of *prior* failed runs).
      */
     @Serializable
-    public data class Linear(
-        val initialDelay: Duration = 30.seconds,
-        override val maxAttempts: Int = DEFAULT_MAX_ATTEMPTS,
-    ) : BackoffPolicy {
-        init {
-            require(initialDelay >= MIN_BACKOFF) { "initialDelay must be >= $MIN_BACKOFF" }
-            require(maxAttempts in 1..MAX_MAX_ATTEMPTS) { "maxAttempts must be 1..$MAX_MAX_ATTEMPTS" }
-        }
+    public data class Linear
+        @Throws(IllegalArgumentException::class)
+        constructor(
+            val initialDelay: Duration = 30.seconds,
+            override val maxAttempts: Int = DEFAULT_MAX_ATTEMPTS,
+        ) : BackoffPolicy {
+            init {
+                require(initialDelay >= MIN_BACKOFF) { "initialDelay must be >= $MIN_BACKOFF" }
+                require(maxAttempts in 1..MAX_MAX_ATTEMPTS) { "maxAttempts must be 1..$MAX_MAX_ATTEMPTS" }
+            }
 
-        override fun delayFor(attempt: Int): Duration = initialDelay * (attempt + 1)
-    }
+            override fun delayFor(attempt: Int): Duration = initialDelay * (attempt + 1)
+        }
 
     /**
      * Exponential: `delay = initialDelay × 2^attempt`, capped at [MAX_BACKOFF].
@@ -56,23 +58,25 @@ public sealed interface BackoffPolicy {
      * `attempt` is 0-indexed (see [Linear]).
      */
     @Serializable
-    public data class Exponential(
-        val initialDelay: Duration = 30.seconds,
-        override val maxAttempts: Int = DEFAULT_MAX_ATTEMPTS,
-    ) : BackoffPolicy {
-        init {
-            require(initialDelay >= MIN_BACKOFF) { "initialDelay must be >= $MIN_BACKOFF" }
-            require(maxAttempts in 1..MAX_MAX_ATTEMPTS) { "maxAttempts must be 1..$MAX_MAX_ATTEMPTS" }
-        }
+    public data class Exponential
+        @Throws(IllegalArgumentException::class)
+        constructor(
+            val initialDelay: Duration = 30.seconds,
+            override val maxAttempts: Int = DEFAULT_MAX_ATTEMPTS,
+        ) : BackoffPolicy {
+            init {
+                require(initialDelay >= MIN_BACKOFF) { "initialDelay must be >= $MIN_BACKOFF" }
+                require(maxAttempts in 1..MAX_MAX_ATTEMPTS) { "maxAttempts must be 1..$MAX_MAX_ATTEMPTS" }
+            }
 
-        override fun delayFor(attempt: Int): Duration {
-            // Cap the shift: 1 shl 30 = ~1 billion, multiplied by 30s is well within
-            // Duration's representable range. The MAX_BACKOFF clamp engages much earlier.
-            val multiplier = 1 shl attempt.coerceIn(0, MAX_SHIFT_BITS)
-            val raw = initialDelay * multiplier
-            return if (raw < MAX_BACKOFF) raw else MAX_BACKOFF
+            override fun delayFor(attempt: Int): Duration {
+                // Cap the shift: 1 shl 30 = ~1 billion, multiplied by 30s is well within
+                // Duration's representable range. The MAX_BACKOFF clamp engages much earlier.
+                val multiplier = 1 shl attempt.coerceIn(0, MAX_SHIFT_BITS)
+                val raw = initialDelay * multiplier
+                return if (raw < MAX_BACKOFF) raw else MAX_BACKOFF
+            }
         }
-    }
 
     public companion object {
         /**
@@ -96,6 +100,7 @@ public sealed interface BackoffPolicy {
 
         /** Convenience factory for [Linear] with the given parameters. */
         @ObjCName(swiftName = "linear")
+        @Throws(IllegalArgumentException::class)
         public fun linear(
             initialDelay: Duration = 30.seconds,
             maxAttempts: Int = DEFAULT_MAX_ATTEMPTS,
@@ -103,6 +108,7 @@ public sealed interface BackoffPolicy {
 
         /** Convenience factory for [Exponential] with the given parameters. */
         @ObjCName(swiftName = "exponential")
+        @Throws(IllegalArgumentException::class)
         public fun exponential(
             initialDelay: Duration = 30.seconds,
             maxAttempts: Int = DEFAULT_MAX_ATTEMPTS,

@@ -49,6 +49,14 @@ run = "./gradlew :backgrounder:assemble :background-monitor:assemble"
 description = "Link the iOS arm64 debug framework with SKIE — fast iOS smoke test"
 run = "./gradlew :backgrounder:linkDebugFrameworkIosArm64"
 
+[tasks."test:swift"]
+description = "Build and exercise the Swift client against the debug macOS framework"
+run = """
+./gradlew :backgrounder:linkDebugFrameworkMacosArm64
+xcrun swiftc -parse-as-library -target arm64-apple-macosx15.0 -F backgrounder/build/bin/macosArm64/debugFramework -framework Backgrounder scripts/RunNowSmoke.swift -o backgrounder/build/RunNowSmoke
+backgrounder/build/RunNowSmoke
+"""
+
 [tasks.xcframework]
 description = "Build the release XCFramework (all slices — iosArm64, iosSimulatorArm64, macosArm64)"
 run = "./gradlew :backgrounder:assembleBackgrounderXCFramework"

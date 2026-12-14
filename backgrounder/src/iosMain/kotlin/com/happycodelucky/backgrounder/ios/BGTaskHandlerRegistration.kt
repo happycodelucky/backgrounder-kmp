@@ -57,7 +57,6 @@ internal class BGTaskHandlerRegistration(
             // we can't dispatch anyway, so skipping is correct.
             return
         }
-        require(tickIdentifier !in ids) { "The tick identifier is reserved for periodic dispatch" }
         validatePlistIdentifiers(ids)
         // Step 4: register the tick identifier alongside per-id handlers.
         // Both paths coexist transitionally — the per-id handlers still serve

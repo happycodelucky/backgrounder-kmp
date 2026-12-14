@@ -17,16 +17,17 @@ class DocumentVM(private val backgrounder: BackgroundTaskManager, private val re
 }
 ```
 
-The generated Swift API takes a Kotlin suspend function and returns `Any?`.
-If your shared Kotlin code already exposes a task, you can pass it directly.
+Swift callers can supply a throwing async closure. Return a `Sendable` value and handle errors with Swift's usual `do` and `catch`.
 
 ```swift
 import Backgrounder
 
-func runSave(_ task: any KotlinSuspendFunction0) async throws -> Any? {
-    try await BackgroundTaskManager.shared.run(taskId: "dev.example.app.save-document", task: task)
+func save(_ operation: @escaping @Sendable () async throws -> Int) async throws -> Int {
+    try await BackgroundTaskManager.shared.run(taskId: "dev.example.app.save-document", operation: operation)
 }
 ```
+
+The lower-level `run(taskId:task:)` overload accepts a Kotlin suspend function and returns `Any?`.
 
 ## What it does, what it doesn't
 
@@ -91,7 +92,7 @@ try {
 }
 ```
 
-Kotlin callers receive the original exception. Swift callers can catch the bridged exception, which may wrap the original error. Cancellation surfaces in Swift as `CancellationError`.
+Kotlin callers receive the original exception. The Swift closure overload preserves the original Swift error. The lower-level Kotlin overload can wrap errors. Cancellation surfaces in Swift as `CancellationError`.
 
 ## Platform notes
 

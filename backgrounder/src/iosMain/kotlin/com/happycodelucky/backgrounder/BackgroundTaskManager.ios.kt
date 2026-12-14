@@ -14,10 +14,10 @@ import kotlin.native.ObjCName
  * The Swift call site reads:
  *
  * ```swift
- * let backgrounder = BackgroundTaskManager.companion.create(
+ * let backgrounder = try BackgroundTaskManager.create(
  *     tickIdentifier: "com.example.app.background-tick"
  * )
- * backgrounder.register(taskId: SyncWorker.companion.ID) { /* SyncWorker(…) */ }
+ * try backgrounder.register(taskId: SyncWorker.companion.ID) { /* SyncWorker(…) */ }
  * backgrounder.start()
  * ```
  *

@@ -44,7 +44,7 @@ internal object IOSBackgrounderBuilder {
         val ephemeral = EphemeralRegistry(settings)
         val state = IOSStateStore(settings)
         val mutexes = IOSTaskMutexes()
-        val registry = WorkerRegistry()
+        val registry = WorkerRegistry(tickIdentifier)
 
         // Pre-execution network gate. Driven by `Reachability.shared` —
         // process-lifetime singleton. Tests override the singleton via
