@@ -112,14 +112,17 @@ internal object AndroidBackgrounderBuilder {
                         // WorkManager owns its own dispatch scope (Plan §1.1 /
                         // SchedulerGuarantees); only the process-wide bridge
                         // to it needs releasing.
-                        AndroidBackgrounderInternals.detach()
+                        readyGate.value = false
+                        instantRunner.shutdown()
+                        AndroidBackgrounderInternals.detach(registry)
                     },
                 ),
             )
         // Claim the process-wide slot first: if another instance is live this
         // throws before WorkManager is handed a second factory.
-        SharedBackgroundTaskManager.install(backgrounder)
-        AndroidBackgrounderInternals.attach(backgrounder, factory, application, registry)
+        SharedBackgroundTaskManager.install(backgrounder) {
+            AndroidBackgrounderInternals.attach(backgrounder, factory, application, registry)
+        }
         return backgrounder
     }
 }

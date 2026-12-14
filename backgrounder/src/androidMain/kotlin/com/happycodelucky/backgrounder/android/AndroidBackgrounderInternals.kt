@@ -41,9 +41,9 @@ internal object AndroidBackgrounderInternals {
         }
 
     /** Called from `shutdown()`; the next `configure` re-attaches. */
-    fun detach(): Unit =
+    fun detach(registry: WorkerRegistry): Unit =
         synchronized(lock) {
-            attached = null
+            if (attached?.registry === registry) attached = null
         }
 
     fun workerFactory(backgrounder: BackgroundTaskManager): WorkerFactory =
@@ -62,12 +62,10 @@ internal object AndroidBackgrounderInternals {
      * `null` when [registry] belongs to no live instance (diagnostics can't
      * tell), otherwise whether WorkManager can be resolved.
      */
-    fun isWorkManagerInitialized(registry: WorkerRegistry): Boolean? =
-        synchronized(lock) {
-            val current = attached
-            if (current == null || current.registry !== registry) return@synchronized null
-            @Suppress("DEPRECATION")
-            WorkManager.isInitialized() ||
-                runCatching { WorkManager.getInstance(current.application) }.isSuccess
-        }
+    fun application(): Application? = synchronized(lock) { attached?.application }
+
+    fun isWorkManagerInitialized(registry: WorkerRegistry): Boolean? {
+        if (!synchronized(lock) { attached?.registry === registry }) return null
+        return WorkManager.isInitialized()
+    }
 }
