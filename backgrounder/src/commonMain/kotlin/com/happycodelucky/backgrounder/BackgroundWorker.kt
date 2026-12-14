@@ -29,5 +29,6 @@ import kotlin.native.ObjCName
 @OptIn(ExperimentalObjCName::class)
 public fun interface BackgroundWorker {
     @ObjCName(swiftName = "execute")
+    @Throws(IllegalStateException::class, IllegalArgumentException::class)
     public suspend fun execute(context: WorkerContext): WorkResult
 }

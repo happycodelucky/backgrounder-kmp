@@ -11,8 +11,8 @@ import kotlin.native.ObjCName
  * stored property on `AppDelegate`. The Swift call site reads:
  *
  * ```swift
- * let backgrounder = BackgroundTaskManager.companion.create()
- * backgrounder.register(taskId: SyncWorker.companion.ID) { /* SyncWorker(…) */ }
+ * let backgrounder = try BackgroundTaskManager.create()
+ * try backgrounder.register(taskId: SyncWorker.companion.ID) { /* SyncWorker(…) */ }
  * backgrounder.start()
  * ```
  *
@@ -36,6 +36,7 @@ import kotlin.native.ObjCName
  */
 @OptIn(ExperimentalObjCName::class)
 @ObjCName(swiftName = "create")
+@Throws(IllegalStateException::class)
 public fun BackgroundTaskManager.Companion.create(
     eventListener: BackgrounderEventListener = BackgrounderEventListener.Noop,
 ): BackgroundTaskManager = MacOSBackgrounderBuilder.build(eventListener)

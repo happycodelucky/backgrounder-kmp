@@ -30,7 +30,7 @@ import kotlin.native.ObjCName
  * code calls `registry.register(taskId:factory:)` (CLAUDE.md §8).
  */
 @OptIn(ExperimentalObjCName::class)
-public class WorkerRegistry internal constructor() {
+public class WorkerRegistry internal constructor(private val reservedId: String? = null) {
     // MUST NOT call suspend functions inside this block — see CLAUDE.md §3.
     private val lock = SynchronizedObject()
     private val factories: MutableMap<String, () -> BackgroundWorker> = mutableMapOf()
@@ -56,6 +56,7 @@ public class WorkerRegistry internal constructor() {
         synchronized(lock) {
             checkNotSealed()
             requireValidTaskId(taskId)
+            require(taskId != reservedId) { "Task id is reserved for periodic dispatch" }
             require(taskId !in factories) {
                 "WorkerRegistry: task id '$taskId' is already registered."
             }
@@ -88,6 +89,7 @@ public class WorkerRegistry internal constructor() {
             require(ids.isNotEmpty()) { "WorkerRegistry: BackgroundWorkerFactory declares no task ids." }
             ids.forEach { taskId ->
                 requireValidTaskId(taskId)
+                require(taskId != reservedId) { "Task id is reserved for periodic dispatch" }
                 require(taskId !in factories && taskId !in owners) {
                     "WorkerRegistry: task id '$taskId' is already registered."
                 }

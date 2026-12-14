@@ -116,9 +116,7 @@ public class BackgroundTaskManager internal constructor(
      * Snapshot of currently-scheduled (pending or running) tasks the library
      * knows about. Best-effort per platform.
      *
-     * No `@Throws` — SKIE bridges `suspend fun` as Swift `async throws` and
-     * routes coroutine cancellation through Swift's native `Task.cancel` /
-     * `CancellationError` machinery (CLAUDE.md §8).
+     * @throws IllegalStateException when the platform cannot query its scheduler.
      */
     @Throws(IllegalStateException::class)
     @ObjCName(swiftName = "scheduled")
@@ -252,7 +250,9 @@ public class BackgroundTaskManager internal constructor(
      * in-flight [runNow] calls.
      */
     @ObjCName(swiftName = "cancel")
+    @Throws(IllegalArgumentException::class)
     public fun cancel(taskId: String): CancelOutcome {
+        requireValidTaskId(taskId)
         if (!engine.acceptsWork) return CancelOutcome.NoSuchTask
         val schedulerOutcome = engine.scheduler.cancel(taskId)
         val cancelledRunNow = engine.instantRunner.cancelInFlight(taskId)
