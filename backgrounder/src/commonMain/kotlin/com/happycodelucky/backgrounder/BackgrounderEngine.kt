@@ -11,6 +11,7 @@ internal class BackgrounderEngine(
     val emitter: MonitorEventEmitter,
     private val onStart: () -> Unit,
     private val onShutdown: () -> Unit,
+    val diagnostics: (WorkerRegistry, Boolean) -> PlatformDiagnostics = ::platformDiagnostics,
 ) {
     /** Read-only event stream — surfaced as `BackgroundTaskManager.events()`. */
     val events: SharedFlow<MonitorEvent> get() = emitter.events

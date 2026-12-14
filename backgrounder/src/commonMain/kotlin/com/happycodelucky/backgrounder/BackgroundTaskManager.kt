@@ -156,7 +156,7 @@ public class BackgroundTaskManager internal constructor(
      * each platform can produce.
      */
     @ObjCName(swiftName = "diagnostics")
-    public fun diagnostics(): PlatformDiagnostics = platformDiagnostics(engine.registry, engine.isStarted)
+    public fun diagnostics(): PlatformDiagnostics = engine.diagnostics(engine.registry, engine.isStarted)
 
     /**
      * Hot stream of [MonitorEvent]s — every schedule, dispatch, deferral,

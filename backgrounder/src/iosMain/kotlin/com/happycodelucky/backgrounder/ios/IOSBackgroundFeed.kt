@@ -10,11 +10,11 @@ import com.happycodelucky.backgrounder.PlatformCapabilities
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.coroutines.CoroutineName
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
 import kotlinx.coroutines.cancel
-import kotlinx.coroutines.launch
 import platform.BackgroundTasks.BGAppRefreshTaskRequest
 import platform.BackgroundTasks.BGTask
 import platform.BackgroundTasks.BGTaskScheduler
@@ -166,55 +166,36 @@ internal class IOSBackgroundFeed(
     }
 
     private fun handle(task: BGTask) {
-        val guard = CompletionGuard()
-
-        // ── M-1: register the expiration handler BEFORE launching dispatch.
-        // Apple's BGTaskScheduler can fire expiration any time after this
-        // launch closure returns; if `setExpirationHandler` is unset at that
-        // moment, the system kills the process. Capture the job via a lateinit
-        // slot — the handler reads it only when the system invokes the
-        // handler, which is necessarily after `scope.launch` has assigned the
-        // field.
-        var job: Job? = null
-        task.setExpirationHandler {
-            log.w { "tick BGTask expired; cancelling in-flight dispatch" }
-            job?.cancel(CancellationException("BGTask expired"))
+        runTick(scope, { task.setExpirationHandler(it) }, { task.setTaskCompletedWithSuccess(it) }, ::submitNextTick) {
+            dispatcher.dispatchDueWork(this, capabilities)
         }
+    }
+}
 
-        job =
-            scope.launch {
-                try {
-                    dispatcher.dispatchDueWork(scope = this, capabilities = capabilities)
-                } catch (e: CancellationException) {
-                    log.i { "dispatch cancelled (likely BGTask expiration): ${e.message}" }
-                    throw e
-                } catch (t: Throwable) {
-                    log.e(t) { "dispatchDueWork threw" }
-                    // Don't re-throw — let invokeOnCompletion treat this as a
-                    // failed task completion (cause != null).
-                }
-                // Successful path: complete the BGTask with success, queue the
-                // next tick, and we're done. The guard ensures the
-                // invokeOnCompletion fallback below won't double-complete on
-                // races.
-                guard.runOnce { task.setTaskCompletedWithSuccess(true) }
-                submitNextTick()
-            }
+/** Publish one outcome even if the parent scope was already cancelled at launch. */
+internal fun runTick(
+    scope: CoroutineScope,
+    onExpiration: (() -> Unit) -> Unit,
+    complete: (Boolean) -> Unit,
+    rearm: () -> Unit,
+    dispatch: suspend CoroutineScope.() -> Unit,
+) {
+    val guard = CompletionGuard()
 
-        // C-1 mirror: cancellation/expiration fallback also goes through the
-        // guard. If a successful dispatch above already called
-        // setTaskCompletedWithSuccess(true), this is a no-op. If the OS
-        // expired us mid-dispatch, this is the only completion call.
-        job.invokeOnCompletion { cause ->
-            if (cause != null) {
-                guard.runOnce { task.setTaskCompletedWithSuccess(false) }
-                // Even on expiration, queue the next tick — the dispatcher
-                // already advanced nextRunEpochMs for any worker that started,
-                // so we know the next due time. Unstarted workers retain their
-                // old nextRunEpochMs (still in the past), so they'll fire on
-                // the next tick.
-                submitNextTick()
+    fun finish(success: Boolean) {
+        guard.runOnce {
+            try {
+                rearm()
+            } finally {
+                complete(success)
             }
         }
     }
+    val job = scope.async(start = CoroutineStart.LAZY) { dispatch() }
+    job.invokeOnCompletion { cause -> finish(cause == null) }
+    onExpiration {
+        job.cancel(CancellationException("BGTask expired"))
+        finish(false)
+    }
+    job.start()
 }
