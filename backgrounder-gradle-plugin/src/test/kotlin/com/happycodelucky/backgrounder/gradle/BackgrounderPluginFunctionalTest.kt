@@ -100,13 +100,32 @@ class BackgrounderPluginFunctionalTest {
         val plist = dir.resolve("ios/Info.plist").readText()
         assertTrue(plist.contains("<string>dev.example.app.background-tick</string>"), plist)
         assertTrue(plist.contains("<string>dev.example.app.upload</string>"), plist)
-        assertTrue(!plist.contains("stale.id"), plist)
+        assertTrue(plist.contains("stale.id"), "preserve unknown host identifiers by default")
         assertTrue(plist.contains("<key>CFBundleName</key>"), "unrelated keys survive")
 
         // Second run: collect is up to date, plist untouched.
         val again = runner(dir, "updateBackgrounderInfoPlist").build()
         assertEquals(TaskOutcome.UP_TO_DATE, again.task(":collectBackgroundTaskIds")?.outcome)
         assertTrue(again.output.contains("no change"), again.output)
+    }
+
+    @Test
+    fun validatesWithoutWritingAndCanManageTheWholeList() {
+        val dir =
+            project(
+                "",
+                extra = """extraIdentifiers.add("host.swift")
+                validateOnly.set(true)""",
+            )
+        val file = dir.resolve("ios/Info.plist")
+        val before = file.readText()
+        val failed = runner(dir, "updateBackgrounderInfoPlist").buildAndFail()
+        assertTrue("host.swift" in failed.output)
+        assertEquals(before, file.readText())
+        val script = dir.resolve("build.gradle.kts")
+        script.writeText(script.readText().replace("validateOnly.set(true)", "preserveExisting.set(false)"))
+        runner(dir, "updateBackgrounderInfoPlist").build()
+        assertEquals(setOf("host.swift"), InfoPlistRewriter.identifiers(file.readText()))
     }
 
     @Test

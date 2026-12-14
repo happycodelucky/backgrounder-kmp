@@ -2,6 +2,7 @@ package com.happycodelucky.backgrounder.gradle
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 
 class InfoPlistRewriterTest {
@@ -76,5 +77,30 @@ class InfoPlistRewriterTest {
         val before = header + "\t<key>Foo</key>\n\t<string>bar</string>\n</dict>\n</plist>\n"
         val once = InfoPlistRewriter.rewrite(before, listOf("a.b", "c.d"))
         assertEquals(once, InfoPlistRewriter.rewrite(once, listOf("c.d", "a.b")))
+    }
+
+    @Test
+    fun compactRootNestedKeysCommentsAndWindowsLineEndings() {
+        val key = InfoPlistRewriter.KEY
+        val inner = "<dict><key>$key</key><array><string>nested</string></array></dict>"
+        val compact = "<plist><dict><key>x</key>$inner<key>$key</key><!-- <array/> -->\r\n\r\n<array/></dict></plist>"
+        val updated = InfoPlistRewriter.rewrite(compact, listOf("sync"))
+        assertTrue(inner in updated)
+        assertTrue("<!-- <array/> -->\r\n\r\n" in updated)
+        assertTrue('\n' !in updated.replace("\r\n", ""))
+        assertEquals(setOf("sync"), InfoPlistRewriter.identifiers(updated))
+        for (dict in listOf("<dict/>", "<dict></dict>")) {
+            val empty = "<plist>$dict</plist>"
+            val once = InfoPlistRewriter.rewrite(empty, listOf("sync"))
+            assertEquals(once, InfoPlistRewriter.rewrite(once, listOf("sync")))
+        }
+    }
+
+    @Test
+    fun rejectsBinaryAndMistypedValues() {
+        assertFailsWith<IllegalArgumentException> { InfoPlistRewriter.rewrite("bplist00", listOf("sync")) }
+        assertFailsWith<IllegalArgumentException> {
+            InfoPlistRewriter.rewrite("<plist><dict><key>${InfoPlistRewriter.KEY}</key><true/></dict></plist>", listOf("sync"))
+        }
     }
 }

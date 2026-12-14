@@ -20,6 +20,9 @@ public class BackgrounderPlugin : Plugin<Project> {
         ext.scanCompileTask.convention(project.provider { defaultScanTask(project) })
         ext.manifest.convention(project.layout.buildDirectory.file("backgrounder/task-ids.txt"))
         ext.warnOnNonReverseDns.convention(true)
+        ext.extraIdentifiers.convention(emptySet())
+        ext.preserveExisting.convention(true)
+        ext.validateOnly.convention(false)
 
         val compileTask = ext.scanCompileTask.map { name -> project.tasks.named(name) }
 
@@ -29,6 +32,7 @@ public class BackgrounderPlugin : Plugin<Project> {
                 task.description = "Collects @BGTaskSchedulerPermittedIdentifier constants from compiled classes into a manifest."
                 task.dependsOn(compileTask)
                 task.classDirs.from(compileTask.flatMap { provider -> provider.map { it.outputs.files } })
+                task.classDirs.from(ext.additionalClasses)
                 task.manifest.set(ext.manifest)
                 task.warnOnNonReverseDns.set(ext.warnOnNonReverseDns)
             }
@@ -38,8 +42,14 @@ public class BackgrounderPlugin : Plugin<Project> {
             task.description = "Rewrites BGTaskSchedulerPermittedIdentifiers in the iOS Info.plist from the manifest."
             task.manifest.set(collect.flatMap { it.manifest })
             task.infoPlist.set(ext.iosInfoPlist)
+            task.extraIdentifiers.set(ext.extraIdentifiers)
+            task.preserveExisting.set(ext.preserveExisting)
+            task.validateOnly.set(ext.validateOnly)
             task.defaultTickIdentifier.set(
-                ext.iosBundleIdentifier.map { it + UpdateInfoPlistTask.DEFAULT_TICK_SUFFIX },
+                ext.iosBundleIdentifier.map { bundle ->
+                    require(TaskIdRules.problem(bundle) == null && TaskIdRules.looksReverseDns(bundle)) { "Invalid iosBundleIdentifier" }
+                    bundle + UpdateInfoPlistTask.DEFAULT_TICK_SUFFIX
+                },
             )
             task.onlyIf("backgrounder.iosInfoPlist is not configured") { t ->
                 (t as UpdateInfoPlistTask).infoPlist.isPresent
@@ -60,6 +70,6 @@ public class BackgrounderPlugin : Plugin<Project> {
         const val GROUP = "backgrounder"
 
         /** Order matters: KMP jvm target first, then the KMP Android target, then plain JVM. */
-        val CANDIDATE_COMPILE_TASKS = listOf("compileKotlinJvm", "compileAndroidMain", "compileKotlin")
+        val CANDIDATE_COMPILE_TASKS = listOf("compileKotlinJvm", "compileAndroidMain", "compileDebugKotlinAndroid", "compileKotlin")
     }
 }
