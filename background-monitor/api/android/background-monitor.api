@@ -1,0 +1,22 @@
+public final class com/happycodelucky/backgrounder/monitor/AttachKt {
+	public static final fun attachMonitor (Lcom/happycodelucky/backgrounder/BackgroundTaskManager;Lkotlinx/coroutines/CoroutineScope;Lcom/happycodelucky/backgrounder/monitor/Monitor;)Lcom/happycodelucky/backgrounder/monitor/AttachedMonitor;
+}
+
+public final class com/happycodelucky/backgrounder/monitor/AttachedMonitor : java/lang/AutoCloseable {
+	public fun close ()V
+	public final fun detach ()V
+	public final fun isActive ()Z
+}
+
+public abstract interface class com/happycodelucky/backgrounder/monitor/Monitor {
+	public abstract fun onEvent (Lcom/happycodelucky/backgrounder/MonitorEvent;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/happycodelucky/backgrounder/monitor/SnapshotPoller {
+	public synthetic fun <init> (Lcom/happycodelucky/backgrounder/BackgroundTaskManager;JLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getDiagnostics ()Lkotlinx/coroutines/flow/StateFlow;
+	public final fun getScheduled ()Lkotlinx/coroutines/flow/StateFlow;
+	public final fun start (Lkotlinx/coroutines/CoroutineScope;)Lkotlinx/coroutines/Job;
+	public final fun stop ()V
+}
+
