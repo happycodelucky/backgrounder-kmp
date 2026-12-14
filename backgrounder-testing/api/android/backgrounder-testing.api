@@ -1,0 +1,13 @@
+public final class com/happycodelucky/backgrounder/testing/FakeBackgroundTaskManager : java/lang/AutoCloseable {
+	public fun <init> ()V
+	public fun close ()V
+	public final fun getManager ()Lcom/happycodelucky/backgrounder/BackgroundTaskManager;
+	public final fun getRequests ()Ljava/util/List;
+}
+
+public final class com/happycodelucky/backgrounder/testing/FakeBackgroundTaskManagerKt {
+	public static final fun testWorkerContext (Ljava/lang/String;ILcom/happycodelucky/backgrounder/WorkInput;Lcom/happycodelucky/backgrounder/PlatformCapabilities;)Lcom/happycodelucky/backgrounder/WorkerContext;
+	public static synthetic fun testWorkerContext$default (Ljava/lang/String;ILcom/happycodelucky/backgrounder/WorkInput;Lcom/happycodelucky/backgrounder/PlatformCapabilities;ILjava/lang/Object;)Lcom/happycodelucky/backgrounder/WorkerContext;
+	public static final fun withFakeBackgroundTaskManager (Lkotlin/jvm/functions/Function2;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+

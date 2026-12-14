@@ -16,7 +16,9 @@ updates:
       - dependencies
     ignore:
       # Kotlin + kotlin-serialization move in lockstep with SKIE (CLAUDE.md §2, §8).
-      - dependency-name: "org.jetbrains.kotlin*"
+      - dependency-name: "org.jetbrains.kotlin:*"
+      - dependency-name: "org.jetbrains.kotlin.*"
+      - dependency-name: "co.touchlab.skie"
 
   - package-ecosystem: github-actions
     directory: /

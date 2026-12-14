@@ -28,7 +28,7 @@ Use the **latest stable**. Never EAP, RC, or beta on `main`. All versions live i
 
 Floors as of last edit:
 
-- Kotlin 2.4.10 (upgrade Kotlin and SKIE together — see the `kotlin` pin in `gradle/libs.versions.toml`)
+- Kotlin 2.4.21 (upgrade Kotlin and SKIE together — see the `kotlin` pin in `gradle/libs.versions.toml`)
 - Gradle 9.x
 - AGP 9.x with `com.android.kotlin.multiplatform.library` (use the new `android` block, not `androidTarget`)
 - JVM target 21

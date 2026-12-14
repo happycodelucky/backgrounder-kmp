@@ -10,15 +10,12 @@
 [versions]
 
 # --- Toolchain --------------------------------------------------------------
-# Upgrade Kotlin and SKIE together. The pinned SKIE supports Kotlin 2.4.10.
-# SKIE 0.10.16 supports 2.4.21. Verify native ABI and Swift error bridging before upgrading.
-# Before that bump: 2.4.20 rejects atomicfu operations inside public inline
-# functions on Kotlin/Native (whatsnew2420, "Breaking changes").
-kotlin = "2.4.10"
-agp = "9.4.1"                  # com.android.kotlin.multiplatform.library variant (CLAUDE.md §2).
-skie = "0.10.14"               # Supports Kotlin 2.4.0 and 2.4.10 (not 2.4.20).
+# SKIE 0.10.16 supports Kotlin 2.4.21. Upgrade the pair only after the Swift framework smoke test passes.
+kotlin = "2.4.21"
+agp = "9.5.3"                  # com.android.kotlin.multiplatform.library variant (CLAUDE.md §2).
+skie = "0.10.16"
 kmmbridge = "1.2.1"            # XCFramework → GitHub Release asset → SPM (CLAUDE.md §9).
-dokka = "2.2.0"                # Kotlin API doc generator; Dokka v2 plugin mode (the default since 2.1.0).
+dokka = "2.3.1"                # Kotlin API doc generator; Dokka v2 plugin mode (the default since 2.1.0).
 # vanniktech's gradle-maven-publish-plugin — publishes signed artifacts to the
 # Sonatype Central Portal (central.sonatype.com). 0.36.0 is the first release
 # that pins the JDK17 / Gradle 9 / AGP 9 floor we're already on, and the first
@@ -31,7 +28,7 @@ mavenPublish = "0.37.0"
 
 # --- Android SDK ------------------------------------------------------------
 android-compile-sdk = "36"
-# Consumer floor for both AARs. Kermit and Reachable currently require API 36.
+# Consumer floor for all AARs, independent of the SDK used to build them.
 android-min-compile-sdk = "36"
 android-min-sdk = "30"         # arm64-v8a only (CLAUDE.md §1).
 jvm-target = "21"              # CLAUDE.md §2.
@@ -42,7 +39,7 @@ macos-deployment-target = "15.0"
 
 # --- kotlinx ----------------------------------------------------------------
 kotlinx-coroutines = "1.11.0"
-kotlinx-serialization = "1.11.0"
+kotlinx-serialization = "1.13.0"
 kotlinx-atomicfu = "0.33.0"
 
 # --- AndroidX ---------------------------------------------------------------
@@ -52,7 +49,7 @@ robolectric = "4.18.1"
 # --- Other libraries --------------------------------------------------------
 appcontext = "0.1.0"
 multiplatform-settings = "1.3.0"
-kermit = "2.2.0"
+kermit = "2.2.1"
 # Network-reachability predicate for the WorkConstraints.networkRequired gate.
 # `:reachable` is the production artifact (commonMain). `:reachable-testing`
 # (commonTest) ships the upstream-blessed FakeReachability + withFakeReachability
@@ -63,7 +60,7 @@ kermit = "2.2.0"
 # the first release to publish a `jvm` slice for both `:reachable` and
 # `:reachable-testing`, which is what lets this repo's `jvm()` target resolve its
 # transitive reachable dependency — API-compatible with 0.13.0, no source changes.
-reachable = "0.14.0"
+reachable = "0.16.0"
 
 # --- Testing ----------------------------------------------------------------
 turbine = "1.2.1"
@@ -71,8 +68,8 @@ turbine = "1.2.1"
 # --- Gradle plugin (:backgrounder-gradle-plugin) -------------------------
 # ASM reads the compiled class files for `@BackgroundTaskId` constants. Gradle
 # bundles its own ASM internally but does not expose it to plugins, so we
-# declare it. 9.10.1 is the latest stable as of 2026-09.
-asm = "9.10.1"
+# declare it explicitly.
+asm = "9.11.1"
 
 # --- Lint ------------------------------------------------------------------
 ktlint = "1.8.0"               # The ktlint tool itself.
