@@ -1,7 +1,7 @@
 package com.happycodelucky.backgrounder.jvm
 
 import co.touchlab.kermit.Logger
-import com.happycodelucky.backgrounder.AttemptFailureReason
+import com.happycodelucky.backgrounder.BackoffPolicy
 import com.happycodelucky.backgrounder.CancelOutcome
 import com.happycodelucky.backgrounder.CancelSource
 import com.happycodelucky.backgrounder.ConflictPolicy
@@ -19,6 +19,7 @@ import com.happycodelucky.backgrounder.SchedulerGuarantees
 import com.happycodelucky.backgrounder.SkipReason
 import com.happycodelucky.backgrounder.WorkRequest
 import com.happycodelucky.backgrounder.WorkResult
+import com.happycodelucky.backgrounder.WorkerAttempt
 import com.happycodelucky.backgrounder.WorkerContext
 import com.happycodelucky.backgrounder.WorkerRegistry
 import kotlinx.atomicfu.locks.SynchronizedObject
@@ -97,6 +98,7 @@ internal class CoroutineBackedScheduler(
      * CLAUDE.md §3 and Scheduler KDoc).
      */
     private val lock = SynchronizedObject()
+    private var closed = false
     private val jobs: MutableMap<String, Job> = mutableMapOf()
     private val attempts: MutableMap<String, Int> = mutableMapOf()
     private val kinds: MutableMap<String, ScheduledTask.Kind> = mutableMapOf()
@@ -135,6 +137,7 @@ internal class CoroutineBackedScheduler(
         var displaced: Job? = null
         val job: Job? =
             synchronized(lock) {
+                if (closed) return ScheduleOutcome.Rejected("Scheduler shut down")
                 val existing = jobs[request.taskId]
                 if (existing != null && policy == ConflictPolicy.Keep) {
                     log.d { "schedule(${request.taskId}) Keep: existing job; not replacing (lock-recheck)" }
@@ -164,7 +167,7 @@ internal class CoroutineBackedScheduler(
                     }
                 nextRunEpochMs[request.taskId] =
                     clock.now().toEpochMilliseconds() + firstDelay.inWholeMilliseconds
-                if (request.ephemeral) ephemeral.add(request.taskId)
+                if (request.ephemeral) ephemeral.add(request.taskId) else ephemeral.remove(request.taskId)
                 fresh
             }
         if (job == null) return ScheduleOutcome.Scheduled
@@ -222,15 +225,6 @@ internal class CoroutineBackedScheduler(
                 WorkResult.Retry -> {
                     val backoff = request.backoff
                     val nextAttempt = attempt + 1
-                    if (nextAttempt >= backoff.maxAttempts) {
-                        log.w {
-                            "[${request.taskId}] one-shot reached maxAttempts(${backoff.maxAttempts}); " +
-                                "converting Retry to Failure and dropping schedule"
-                        }
-                        clearTracking(request.taskId, self)
-                        return
-                    }
-
                     // delayFor(attempt) — the attempt that *just failed* — matches
                     // Android's WorkManager backoff curve and the iOS / macOS
                     // resubmit math.
@@ -246,6 +240,7 @@ internal class CoroutineBackedScheduler(
                         ),
                     )
                     synchronized(lock) {
+                        if (jobs[request.taskId] !== self) return
                         attempts[request.taskId] = nextAttempt
                         nextRunEpochMs[request.taskId] =
                             now.toEpochMilliseconds() + backoffDelay.inWholeMilliseconds
@@ -265,164 +260,50 @@ internal class CoroutineBackedScheduler(
      * A cycle returning [WorkResult.Retry] increments the attempt counter and
      * waits for the next interval fire — the JVM translation of macOS's
      * `NSBackgroundActivityResultDeferred`. Success / Failure reset the counter
-     * for the next cycle. Periodic requests carry no `BackoffPolicy`, so there
-     * is no max-attempts give-up — again matching macOS. Missed cycles coalesce
+     * for the next cycle. Periodic requests carry no `BackoffPolicy`, so they
+     * use the default attempt cap. Missed cycles coalesce
      * into one fire on resume: a single `delay` per cycle, no catch-up.
      */
     private suspend fun runPeriodic(request: WorkRequest.Periodic) {
+        val self = coroutineContext.job
         while (true) {
             val plannedAtMs = clock.now().toEpochMilliseconds() + request.interval.inWholeMilliseconds
-            synchronized(lock) { nextRunEpochMs[request.taskId] = plannedAtMs }
+            synchronized(lock) {
+                if (jobs[request.taskId] !== self) return
+                nextRunEpochMs[request.taskId] = plannedAtMs
+            }
             delay(request.interval)
 
             val attempt = synchronized(lock) { attempts[request.taskId] ?: 0 }
             val result = runAttempt(request, attempt, plannedAtMs)
+            if (result == null) {
+                clearTracking(request.taskId, self)
+                return
+            }
             synchronized(lock) {
+                if (jobs[request.taskId] !== self) return
                 attempts[request.taskId] =
                     when (result) {
-                        // Structural skip — the worker never ran; counter unchanged.
-                        null -> attempt
-
                         WorkResult.Success, is WorkResult.Failure -> 0
-
                         WorkResult.Retry -> attempt + 1
                     }
             }
         }
     }
 
-    /**
-     * One dispatch: emit [MonitorEvent.WorkStarted], resolve the worker, gate
-     * on reachability, execute, emit [MonitorEvent.WorkCompleted].
-     *
-     * @return the worker's [WorkResult] (the reachability-gate timeout maps to
-     *   [WorkResult.Retry]), or `null` when no worker ran for a structural
-     *   reason (no factory, factory declined, factory threw) — callers treat
-     *   `null` as "this fire is over, no retry", mirroring macOS's
-     *   `NSBackgroundActivityResultFinished` on those paths.
-     */
+    /** Null means a structural failure. Retrying cannot repair the registry. */
     private suspend fun runAttempt(
         request: WorkRequest,
         attempt: Int,
         expectedAtMs: Long?,
     ): WorkResult? {
-        val startedAt = clock.now()
-        emitter.emit(
-            MonitorEvent.WorkStarted(
-                taskId = request.taskId,
-                at = startedAt,
-                attempt = attempt,
-                expectedAt = expectedAtMs?.let { Instant.fromEpochMilliseconds(it) },
-            ),
+        val limit = (request as? WorkRequest.OneTime)?.backoff?.maxAttempts ?: BackoffPolicy.DEFAULT_MAX_ATTEMPTS
+        return WorkerAttempt(registry, emitter, gate, clock).run(
+            WorkerContext(request.taskId, attempt, request.input, JVM_CAPABILITIES),
+            request.constraints.networkRequired,
+            limit,
+            expectedAtMs?.let(Instant::fromEpochMilliseconds),
         )
-
-        val worker =
-            try {
-                registry.create(request.taskId)
-            } catch (e: WorkerRegistry.NoFactoryRegisteredException) {
-                log.e(e) { "[${request.taskId}] no factory registered" }
-                emitter.emit(
-                    MonitorEvent.Skipped(
-                        taskId = request.taskId,
-                        at = clock.now(),
-                        reason = SkipReason.NotRegistered,
-                    ),
-                )
-                return null
-            } catch (e: WorkerRegistry.FactoryDeclinedException) {
-                log.e(e) { "[${request.taskId}] factory declined its declared id" }
-                emitter.emit(
-                    MonitorEvent.Skipped(
-                        taskId = request.taskId,
-                        at = clock.now(),
-                        reason = SkipReason.FactoryDeclined,
-                    ),
-                )
-                return null
-            } catch (e: CancellationException) {
-                throw e
-            } catch (t: Throwable) {
-                log.e(t) { "[${request.taskId}] factory threw" }
-                emitter.emit(
-                    MonitorEvent.AttemptFailed(
-                        taskId = request.taskId,
-                        at = clock.now(),
-                        attempt = attempt,
-                        reason = AttemptFailureReason.FactoryThrew(t),
-                    ),
-                )
-                return null
-            }
-
-        val ctx =
-            WorkerContext(
-                taskId = request.taskId,
-                attempt = attempt,
-                input = request.input,
-                capabilities = JVM_CAPABILITIES,
-            )
-
-        // ── Reachability gate. The JVM has no OS constraint concept,
-        // so without this gate `WorkConstraints.networkRequired` would be
-        // silently ignored — exactly the macOS situation. Pass the RAW
-        // per-invocation budget; the gate owns the single `min(5s, budget/4)`
-        // quartering and reports the effective wait it used. With
-        // the JVM's INFINITE budget that resolves to MAX_WAIT (5s). On timeout,
-        // treat as `Retry` so the one-shot backoff loop / periodic next-cycle
-        // handles rescheduling.
-        val gateResult =
-            gate.awaitReachable(request.constraints.networkRequired, ctx.capabilities.maxExecutionTime)
-        val result =
-            if (gateResult is ReachabilityGate.GateResult.TimedOut) {
-                log.i {
-                    "[${request.taskId}] reachability gate timed out " +
-                        "(requirement=${request.constraints.networkRequired}, waited=${gateResult.waited}); " +
-                        "skipping worker, deferring as Retry"
-                }
-                emitter.emit(
-                    MonitorEvent.AttemptDeferred(
-                        taskId = request.taskId,
-                        at = clock.now(),
-                        attempt = attempt,
-                        reason =
-                            DeferralReason.ReachabilityTimeout(
-                                requirement = request.constraints.networkRequired,
-                                waited = gateResult.waited,
-                            ),
-                    ),
-                )
-                WorkResult.Retry
-            } else {
-                try {
-                    worker.execute(ctx)
-                } catch (e: CancellationException) {
-                    log.i { "[${request.taskId}] cancelled" }
-                    throw e
-                } catch (t: Throwable) {
-                    log.e(t) { "[${request.taskId}] threw; treating as Retry" }
-                    emitter.emit(
-                        MonitorEvent.AttemptFailed(
-                            taskId = request.taskId,
-                            at = clock.now(),
-                            attempt = attempt,
-                            reason = AttemptFailureReason.WorkerThrew(t),
-                        ),
-                    )
-                    WorkResult.Retry
-                }
-            }
-
-        val completedAt = clock.now()
-        emitter.emit(
-            MonitorEvent.WorkCompleted(
-                taskId = request.taskId,
-                at = completedAt,
-                attempt = attempt,
-                result = result,
-                runtime = completedAt - startedAt,
-            ),
-        )
-        return result
     }
 
     /**
@@ -473,7 +354,9 @@ internal class CoroutineBackedScheduler(
         return CancelOutcome.Cancelled(pendingCleared = 1)
     }
 
-    override fun cancelAll(): CancelOutcome {
+    override fun cancelAll(): CancelOutcome = cancelAll(CancelSource.User)
+
+    private fun cancelAll(source: CancelSource): CancelOutcome {
         val snapshot: List<Pair<String, Job>> =
             synchronized(lock) {
                 if (jobs.isEmpty()) return@synchronized emptyList()
@@ -489,7 +372,7 @@ internal class CoroutineBackedScheduler(
         snapshot.forEach { (_, job) -> job.cancel(CancellationException("Backgrounder.cancelAll()")) }
         val now = clock.now()
         snapshot.forEach { (id, _) ->
-            emitter.emit(MonitorEvent.Cancelled(taskId = id, at = now, source = CancelSource.User))
+            emitter.emit(MonitorEvent.Cancelled(taskId = id, at = now, source = source))
         }
         return CancelOutcome.Cancelled(pendingCleared = snapshot.size)
     }
@@ -525,7 +408,8 @@ internal class CoroutineBackedScheduler(
 
     /** Cancel everything and stop the scope. Called by BackgroundTaskManager.shutdown via the JVM builder. */
     fun shutdown() {
-        cancelAll()
+        synchronized(lock) { closed = true }
+        cancelAll(CancelSource.Shutdown)
         scope.cancel()
     }
 

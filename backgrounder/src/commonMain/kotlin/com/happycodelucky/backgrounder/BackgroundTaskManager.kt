@@ -85,7 +85,7 @@ public class BackgroundTaskManager internal constructor(
      */
     @ObjCName(swiftName = "start")
     public fun start() {
-        engine.start()
+        engine.start(this)
     }
 
     /**
@@ -99,7 +99,8 @@ public class BackgroundTaskManager internal constructor(
     public fun schedule(
         request: WorkRequest,
         policy: ConflictPolicy = ConflictPolicy.Replace,
-    ): ScheduleOutcome = engine.scheduler.schedule(request, policy)
+    ): ScheduleOutcome =
+        if (engine.acceptsWork) engine.scheduler.schedule(request, policy) else ScheduleOutcome.Rejected("Manager is closed or failed")
 
     /**
      * Cancel every pending scheduled request the library knows about.
@@ -109,7 +110,7 @@ public class BackgroundTaskManager internal constructor(
      * [runNow] calls for a single id, use [cancel].
      */
     @ObjCName(swiftName = "cancelAll")
-    public fun cancelAll(): CancelOutcome = engine.scheduler.cancelAll()
+    public fun cancelAll(): CancelOutcome = if (engine.acceptsWork) engine.scheduler.cancelAll() else CancelOutcome.NoSuchTask
 
     /**
      * Snapshot of currently-scheduled (pending or running) tasks the library
@@ -120,7 +121,7 @@ public class BackgroundTaskManager internal constructor(
      * `CancellationError` machinery (CLAUDE.md §8).
      */
     @ObjCName(swiftName = "scheduled")
-    public suspend fun scheduled(): List<ScheduledTask> = engine.scheduler.scheduled()
+    public suspend fun scheduled(): List<ScheduledTask> = if (engine.acceptsWork) engine.scheduler.scheduled() else emptyList()
 
     /** What this platform's scheduler actually guarantees. */
     @ObjCName(swiftName = "guarantees")
@@ -219,7 +220,7 @@ public class BackgroundTaskManager internal constructor(
     ): R {
         requireValidTaskId(taskId)
         check(engine.isStarted) {
-            "BackgroundTaskManager.runNow($taskId): start() has not been called yet."
+            "BackgroundTaskManager.runNow($taskId): the manager is not ready."
         }
         // Pre-empt anything else for this id (in-flight runNow, pending schedule,
         // in-flight scheduled worker). The prior runNow caller — if any — sees
@@ -251,6 +252,7 @@ public class BackgroundTaskManager internal constructor(
      */
     @ObjCName(swiftName = "cancel")
     public fun cancel(taskId: String): CancelOutcome {
+        if (!engine.acceptsWork) return CancelOutcome.NoSuchTask
         val schedulerOutcome = engine.scheduler.cancel(taskId)
         val cancelledRunNow = engine.instantRunner.cancelInFlight(taskId)
         return when (schedulerOutcome) {
@@ -273,16 +275,14 @@ public class BackgroundTaskManager internal constructor(
      * the per-task completion guard reports the iOS-level task as
      * `setTaskCompletedWithSuccess(false)` exactly once.
      *
-     * **Android:** no-op. WorkManager owns its own dispatcher.
+     * **Android:** releases the manager registration. WorkManager owns scheduled dispatch.
      *
-     * Safe to call multiple times. Typically called from app teardown — e.g.
+     * Shutdown is terminal and safe to call multiple times. Typically called from app teardown — e.g.
      * an iOS test's `tearDown`, or from `applicationWillTerminate` on macOS.
      */
     @ObjCName(swiftName = "shutdown")
     public fun shutdown() {
-        engine.shutdown()
-        // Free the process-wide slot so a fresh instance can be created.
-        SharedBackgroundTaskManager.release(this)
+        engine.shutdown(this)
     }
 
     /**
