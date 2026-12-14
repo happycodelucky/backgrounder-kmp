@@ -7,9 +7,9 @@ package com.happycodelucky.backgrounder
  * scope field*. To launch sibling work inside a worker, use [coroutineScope] /
  * [supervisorScope] within `execute()`.
  *
- * Constructed by the library; not user-instantiable.
+ * Workers receive this from the scheduler. Tests can construct one directly.
  */
-public class WorkerContext internal constructor(
+public class WorkerContext(
     /** The stable task id this invocation was dispatched for. */
     public val taskId: String,
     /** 0-based attempt counter. Increments on each [WorkResult.Retry] cycle. */

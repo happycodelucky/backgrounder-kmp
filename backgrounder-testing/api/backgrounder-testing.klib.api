@@ -1,0 +1,21 @@
+// Klib ABI Dump
+// Targets: [iosArm64, iosSimulatorArm64, macosArm64]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <com.happycodelucky.backgrounder:backgrounder-testing>
+final class com.happycodelucky.backgrounder.testing/FakeBackgroundTaskManager : kotlin/AutoCloseable { // com.happycodelucky.backgrounder.testing/FakeBackgroundTaskManager|null[0]
+    constructor <init>() // com.happycodelucky.backgrounder.testing/FakeBackgroundTaskManager.<init>|<init>(){}[0]
+
+    final val manager // com.happycodelucky.backgrounder.testing/FakeBackgroundTaskManager.manager|{}manager[0]
+        final fun <get-manager>(): com.happycodelucky.backgrounder/BackgroundTaskManager // com.happycodelucky.backgrounder.testing/FakeBackgroundTaskManager.manager.<get-manager>|<get-manager>(){}[0]
+    final val requests // com.happycodelucky.backgrounder.testing/FakeBackgroundTaskManager.requests|{}requests[0]
+        final fun <get-requests>(): kotlin.collections/List<com.happycodelucky.backgrounder/WorkRequest> // com.happycodelucky.backgrounder.testing/FakeBackgroundTaskManager.requests.<get-requests>|<get-requests>(){}[0]
+
+    final fun close() // com.happycodelucky.backgrounder.testing/FakeBackgroundTaskManager.close|close(){}[0]
+}
+
+final fun com.happycodelucky.backgrounder.testing/testWorkerContext(kotlin/String, kotlin/Int = ..., com.happycodelucky.backgrounder/WorkInput = ..., com.happycodelucky.backgrounder/PlatformCapabilities = ...): com.happycodelucky.backgrounder/WorkerContext // com.happycodelucky.backgrounder.testing/testWorkerContext|testWorkerContext(kotlin.String;kotlin.Int;com.happycodelucky.backgrounder.WorkInput;com.happycodelucky.backgrounder.PlatformCapabilities){}[0]
+final suspend fun <#A: kotlin/Any?> com.happycodelucky.backgrounder.testing/withFakeBackgroundTaskManager(kotlin.coroutines/SuspendFunction1<com.happycodelucky.backgrounder.testing/FakeBackgroundTaskManager, #A>): #A // com.happycodelucky.backgrounder.testing/withFakeBackgroundTaskManager|withFakeBackgroundTaskManager(kotlin.coroutines.SuspendFunction1<com.happycodelucky.backgrounder.testing.FakeBackgroundTaskManager,0:0>){0§<kotlin.Any?>}[0]

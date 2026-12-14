@@ -94,7 +94,7 @@ mavenPublishing {
             "Gradle plugin for the Backgrounder KMP library. Collects @BGTaskSchedulerPermittedIdentifier constants and " +
                 "rewrites BGTaskSchedulerPermittedIdentifiers in the iOS Info.plist.",
         )
-        url.set("https://github.com/happycodelucky/backgrounder")
+        url.set("https://github.com/happycodelucky/backgrounder-kmp")
         inceptionYear.set("2026")
 
         licenses {
@@ -112,7 +112,7 @@ mavenPublishing {
             }
         }
         scm {
-            url.set("https://github.com/happycodelucky/backgrounder")
+            url.set("https://github.com/happycodelucky/backgrounder-kmp")
             connection.set("scm:git:https://github.com/happycodelucky/backgrounder-kmp.git")
             developerConnection.set("scm:git:ssh://git@github.com/happycodelucky/backgrounder-kmp.git")
         }

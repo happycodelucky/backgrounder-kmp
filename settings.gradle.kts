@@ -49,4 +49,5 @@ rootProject.name = "backgrounder"
 
 include(":backgrounder")
 include(":background-monitor")
+include(":backgrounder-testing")
 include(":backgrounder-gradle-plugin")
