@@ -6,6 +6,7 @@ import org.objectweb.asm.ClassVisitor
 import org.objectweb.asm.FieldVisitor
 import org.objectweb.asm.Opcodes
 import java.io.File
+import java.util.jar.JarFile
 
 /** One `@BGTaskSchedulerPermittedIdentifier` field found in a class file. */
 internal data class ScannedTaskId(
@@ -49,21 +50,34 @@ internal object TaskIdScanner {
     fun scan(roots: Iterable<File>): ScanResult {
         val ids = mutableListOf<ScannedTaskId>()
         val nonConstant = mutableListOf<NonConstantTaskId>()
-        roots
-            .asSequence()
-            .filter { it.exists() }
-            .flatMap { root -> root.walkTopDown().filter { it.isFile && it.extension == "class" } }
-            .sorted()
-            .forEach { scanClass(it, ids, nonConstant) }
+        roots.filter { it.exists() }.sorted().forEach { root ->
+            if (root.isFile && root.extension == "jar") {
+                JarFile(root).use { jar ->
+                    jar
+                        .entries()
+                        .asSequence()
+                        .filter { it.name.endsWith(".class") && !it.name.startsWith("META-INF/") }
+                        .sortedBy { it.name }
+                        .forEach { entry ->
+                            jar.getInputStream(entry).use { scanClass(ClassReader(it), ids, nonConstant) }
+                        }
+                }
+            } else {
+                root
+                    .walkTopDown()
+                    .filter { it.isFile && it.extension == "class" }
+                    .sorted()
+                    .forEach { scanClass(ClassReader(it.readBytes()), ids, nonConstant) }
+            }
+        }
         return ScanResult(ids = ids, nonConstant = nonConstant)
     }
 
     private fun scanClass(
-        file: File,
+        reader: ClassReader,
         ids: MutableList<ScannedTaskId>,
         nonConstant: MutableList<NonConstantTaskId>,
     ) {
-        val reader = ClassReader(file.readBytes())
         reader.accept(
             object : ClassVisitor(Opcodes.ASM9) {
                 private var owner = ""

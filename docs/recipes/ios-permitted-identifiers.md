@@ -57,8 +57,8 @@ Two tasks run:
 
 | Task | What it does |
 | --- | --- |
-| `collectBackgroundTaskIds` | Compiles the module's JVM slice, scans the class files for `@BGTaskSchedulerPermittedIdentifier` constants, validates them, and writes `build/backgrounder/task-ids.txt`. Cacheable and incremental. |
-| `updateBackgrounderInfoPlist` | Rewrites the `BGTaskSchedulerPermittedIdentifiers` array in the configured plist from that manifest. Replaces only that one key and array; every other byte of the file, including its indentation style, is preserved. Inserts the key if it's missing. |
+| `collectBackgroundTaskIds` | Compiles the module's JVM slice, scans the class files for `@BGTaskSchedulerPermittedIdentifier` constants, validates them, and writes `build/backgrounder/task-ids.txt`. Gradle caches the result and rescans the inputs on a cache miss. |
+| `updateBackgrounderInfoPlist` | Rewrites the `BGTaskSchedulerPermittedIdentifiers` array in the configured plist from that manifest. Keeps existing identifiers by default and preserves unrelated keys. Inserts the key if it's missing. |
 
 Wire it into your iOS build however suits you. A common choice is an Xcode run-script phase before **Compile Sources** that calls the Gradle task, so the plist is current on every build. Another is a pre-commit hook. The rewrite is idempotent, so running it more often than needed costs nothing.
 
@@ -68,11 +68,18 @@ Wire it into your iOS build however suits you. A common choice is an Xcode run-s
 backgrounder {
     iosInfoPlist = file("../iOSApp/App/Info.plist")   // unset → plist task is skipped
     iosBundleIdentifier = "dev.example.app"           // adds the default tick "<bundle id>.backgrounder-tick"
-    scanCompileTask = "compileKotlinJvm"               // default: first of compileKotlinJvm, compileAndroidMain, compileKotlin
+    scanCompileTask = "compileKotlinJvm"               // default: first of compileKotlinJvm, compileAndroidMain, compileDebugKotlinAndroid, compileKotlin
+    extraIdentifiers.add("dev.example.app.swift-sync")
+    preserveExisting = true
+    validateOnly = false
+    // Optional additional module output
+    // additionalClasses.from(project(":workers").tasks.named("jvmJar"))
     manifest = layout.buildDirectory.file("backgrounder/task-ids.txt")
     warnOnNonReverseDns = true                         // warning only, never an error
 }
 ```
+
+Use `validateOnly = true` in CI to check the list without writing it. If the plugin owns the complete list, declare every Swift and SDK identifier in `extraIdentifiers` and set `preserveExisting = false` to remove stale entries. The default keeps unknown entries, including retired IDs, to avoid deleting another handler. Use an XML plist. Convert binary plists with `plutil -convert xml1` first.
 
 ## What can go wrong
 
@@ -80,5 +87,5 @@ backgrounder {
 - **`id '…' is declared more than once`.** Two constants carry the same string. Task ids are keys; the build fails so you pick one.
 - **`is blank` / `has leading or trailing whitespace` / `contains control characters`.** The same rules `BackgroundTaskManager` enforces at runtime, caught earlier. See [Task ids](../concepts/task-ids.md).
 - **`does not follow the reverse-DNS convention`.** A warning, not a failure. Set `warnOnNonReverseDns = false` if your ids intentionally use another shape.
-- **`none of compileKotlinJvm, compileAndroidMain, compileKotlin exist`.** The module has no JVM-family target for the scanner to read. Add `jvm()` or an Android target, or point `scanCompileTask` at a task whose output contains the class files.
-- **Ids registered from Swift are invisible.** The scanner only sees Kotlin constants. Workers registered directly from Swift code still need their plist entry by hand, and the runtime check at `start()` remains the backstop for them.
+- **`none of compileKotlinJvm, compileAndroidMain, compileDebugKotlinAndroid, compileKotlin exist`.** The module has no JVM-family target for the scanner to read. Add `jvm()` or an Android target, or point `scanCompileTask` at a task whose output contains the class files.
+- **Ids registered from Swift are invisible.** The scanner only sees Kotlin constants. Workers registered directly from Swift code should be declared in `extraIdentifiers`, and the runtime check at `start()` remains the backstop for them.

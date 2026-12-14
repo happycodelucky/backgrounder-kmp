@@ -1,7 +1,9 @@
 package com.happycodelucky.backgrounder.gradle
 
+import org.gradle.api.file.ConfigurableFileCollection
 import org.gradle.api.file.RegularFileProperty
 import org.gradle.api.provider.Property
+import org.gradle.api.provider.SetProperty
 
 /**
  * `backgrounder { }` block.
@@ -48,4 +50,16 @@ public abstract class BackgrounderExtension {
      * not a rule. Defaults to `true`.
      */
     public abstract val warnOnNonReverseDns: Property<Boolean>
+
+    /** Identifiers registered outside Kotlin, including Swift and third-party handlers. */
+    public abstract val extraIdentifiers: SetProperty<String>
+
+    /** Keep existing identifiers by default. Disable only when the full list is managed by Gradle. */
+    public abstract val preserveExisting: Property<Boolean>
+
+    /** Fail if the expected identifiers are missing without modifying the file. */
+    public abstract val validateOnly: Property<Boolean>
+
+    /** Additional JVM class directories or JARs supplied by other modules. */
+    public abstract val additionalClasses: ConfigurableFileCollection
 }

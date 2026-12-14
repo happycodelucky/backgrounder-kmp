@@ -1,6 +1,9 @@
 package com.happycodelucky.backgrounder.gradle
 
 import java.io.File
+import java.nio.file.Files
+import java.util.jar.JarEntry
+import java.util.jar.JarOutputStream
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -51,5 +54,22 @@ class TaskIdScannerTest {
     @Test
     fun missingRootsAreIgnored() {
         assertEquals(ScanResult(emptyList(), emptyList()), TaskIdScanner.scan(listOf(File("/does/not/exist"))))
+    }
+
+    @Test
+    fun jarMatchesDirectory() {
+        val file = Files.createTempFile("backgrounder", ".jar").toFile()
+        try {
+            JarOutputStream(file.outputStream()).use { jar ->
+                testClassesDir.walkTopDown().filter { it.extension == "class" }.forEach { item ->
+                    jar.putNextEntry(JarEntry(item.relativeTo(testClassesDir).invariantSeparatorsPath))
+                    item.inputStream().use { it.copyTo(jar) }
+                    jar.closeEntry()
+                }
+            }
+            assertEquals(TaskIdScanner.scan(listOf(testClassesDir)), TaskIdScanner.scan(listOf(file)))
+        } finally {
+            file.delete()
+        }
     }
 }

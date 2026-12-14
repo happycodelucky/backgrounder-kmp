@@ -1,9 +1,13 @@
 public abstract class com/happycodelucky/backgrounder/gradle/BackgrounderExtension {
 	public fun <init> ()V
+	public abstract fun getAdditionalClasses ()Lorg/gradle/api/file/ConfigurableFileCollection;
+	public abstract fun getExtraIdentifiers ()Lorg/gradle/api/provider/SetProperty;
 	public abstract fun getIosBundleIdentifier ()Lorg/gradle/api/provider/Property;
 	public abstract fun getIosInfoPlist ()Lorg/gradle/api/file/RegularFileProperty;
 	public abstract fun getManifest ()Lorg/gradle/api/file/RegularFileProperty;
+	public abstract fun getPreserveExisting ()Lorg/gradle/api/provider/Property;
 	public abstract fun getScanCompileTask ()Lorg/gradle/api/provider/Property;
+	public abstract fun getValidateOnly ()Lorg/gradle/api/provider/Property;
 	public abstract fun getWarnOnNonReverseDns ()Lorg/gradle/api/provider/Property;
 }
 
@@ -26,8 +30,11 @@ public abstract class com/happycodelucky/backgrounder/gradle/UpdateInfoPlistTask
 	public static final field DEFAULT_TICK_SUFFIX Ljava/lang/String;
 	public fun <init> ()V
 	public abstract fun getDefaultTickIdentifier ()Lorg/gradle/api/provider/Property;
+	public abstract fun getExtraIdentifiers ()Lorg/gradle/api/provider/SetProperty;
 	public abstract fun getInfoPlist ()Lorg/gradle/api/file/RegularFileProperty;
 	public abstract fun getManifest ()Lorg/gradle/api/file/RegularFileProperty;
+	public abstract fun getPreserveExisting ()Lorg/gradle/api/provider/Property;
+	public abstract fun getValidateOnly ()Lorg/gradle/api/provider/Property;
 	public final fun update ()V
 }
 
