@@ -28,7 +28,7 @@ Use the **latest stable**. Never EAP, RC, or beta on `main`. All versions live i
 
 Floors as of last edit:
 
-- Kotlin 2.4.10 (2.4.20 is held until SKIE supports it — see the `kotlin` pin in `gradle/libs.versions.toml`)
+- Kotlin 2.4.10 (upgrade Kotlin and SKIE together — see the `kotlin` pin in `gradle/libs.versions.toml`)
 - Gradle 9.x
 - AGP 9.x with `com.android.kotlin.multiplatform.library` (use the new `android` block, not `androidTarget`)
 - JVM target 21
@@ -200,7 +200,7 @@ Default Kotlin → ObjC → Swift bridge is bad. We fix it with SKIE + annotatio
 - Sealed class/interface exhaustivity via `onEnum(of:)`.
 - `suspend` → `async`/`await` with cancellation.
 - `Flow` → `AsyncSequence` with element types preserved.
-- Default arguments preserved as Swift overloads.
+- Default argument overloads require explicit SKIE configuration. Check the generated Swift API before documenting an overload.
 - Function-name overloads preserved (no ObjC mangling).
 
 Rules:
@@ -353,7 +353,7 @@ We use **Touchlab's KMMBridge** to publish the Apple framework to pure-Swift SPM
 
 1. Gradle builds an `XCFramework` with `iosArm64` + `iosSimulatorArm64` + `macosArm64` slices. No x86. SKIE-enhanced (`produceDistributableFramework()` emits `.swiftinterface` files — Xcode 26 requires them in every slice).
 2. KMMBridge zips the `XCFramework` and **uploads it as a GitHub Release asset** on the `vX.Y.Z` release it creates. GitHub *Releases*, not GitHub *Packages* — Packages requires a PAT even to download from public repos; Release assets are public and unauthenticated.
-3. KMMBridge regenerates the root `Package.swift` referencing the asset by URL + sha256 checksum. The workflow rewrites KMMBridge's API asset URL to the public `releases/download/…` form (same bytes, no anonymous-API quota), commits `Package.swift` to `main`, and force-moves the version tag onto that commit so the tagged manifest matches the uploaded binary.
+3. KMMBridge regenerates the root `Package.swift` referencing the asset by URL + sha256 checksum. The workflow rewrites KMMBridge's API asset URL to the public `releases/download/…` form (same bytes, no anonymous-API quota), commits the manifest on a detached HEAD, and moves the version tag to that commit. Only the tag is pushed. Releases leave the manifest on `main` unchanged.
 4. Swift consumers add this repo's URL as an SPM dependency pinned to a version tag; the tagged `Package.swift` hands them the prebuilt binary.
 
 **Rules:**
@@ -366,7 +366,7 @@ We use **Touchlab's KMMBridge** to publish the Apple framework to pure-Swift SPM
 - Don't vendor `XCFramework` zips into the repo. Everything flows through GitHub Release assets + the committed `Package.swift`.
 - `Package.swift` is generated (`kmmBridgePublish` writes the released form, `spmDevBuild` the local-dev form). Don't hand-edit it, and never commit the local-dev form.
 
-**Local development override:** the sample apps under `/iOSApp` and `/macOSApp` consume the root `Package.swift` as a local package. Run `mise run spm:dev` (`./gradlew :backgrounder:spmDevBuild`) to rebuild the debug `XCFramework` and flip `Package.swift` to a local `.binaryTarget(path:)`; `mise run spm:restore` restores the committed version. Until the first `dryRun=false` release runs, the committed `Package.swift` still points at the local build path — the first release flips it to the remote-binary form, and SPM consumption starts at that tag.
+**Local development override:** Run `mise run spm:dev` to rebuild the debug XCFramework and point the local `Package.swift` at it. Run `mise run spm:restore` to restore the manifest from the current checkout. The manifest on `main` may reference an older release. Use a version tag for a matching published binary.
 
 **Rebuilding the release XCFramework:** `mise run xcframework` (`./gradlew :backgrounder:assembleBackgrounderXCFramework`).
 
@@ -395,7 +395,7 @@ The KMP-specific agents (`kmp-pro`, `kmp-doc-writer`, `kmp-docs-sync`) and skill
 
 When starting any task:
 
-1. Read this file. Read `gradle/libs.versions.toml`. Skim [`.claude/lessons/LESSONS.md`](.claude/lessons/LESSONS.md) for prior bugs, decisions, never-dos, and troubleshooting notes relevant to the task.
+1. Read this file and `gradle/libs.versions.toml`.
 2. Adding a dependency? Web-search the latest stable version first. Don't invent versions.
 3. Need platform-specific behavior? Walk Section 5 in order. Don't skip to `expect`/`actual`.
 4. Considering a hand-written replacement? Section 6 process. Default answer is "use the library."
@@ -404,8 +404,6 @@ When starting any task:
 7. Opening a PR or issue via `gh`: build the body from `.github/PULL_REQUEST_TEMPLATE.md` or `.github/ISSUE_TEMPLATE/` and pass `--body-file`; open agent-authored PRs as `--draft`.
 8. Opting into experimental APIs? One-line comment explaining what's experimental and the rollback path.
 9. Wasm gap? `// TODO(wasm)` and ship Tier 1.
-10. **Stuck for more than a few minutes?** Grep [`.claude/lessons/LESSONS.md`](.claude/lessons/LESSONS.md) — we may have hit it before.
-11. **Learned something worth remembering?** Add an entry to [`.claude/lessons/LESSONS.md`](.claude/lessons/LESSONS.md) the moment you learn it — bugs hit, design decisions made, "never do this again" rules, or how you got unstuck. Terse: 1–3 lines. The file's own "How to add an entry" section has the format.
 
 ---
 

@@ -53,7 +53,7 @@ internal class BGTaskBackedScheduler(
     // Injectable so tests can simulate BGTaskScheduler.submit failures —
     // the real scheduler needs a live app host. Production uses the default.
     private val submitRequest: (BGTaskRequest) -> BGSubmitResult = ::submitBGTaskRequest,
-    // Injectable so tests can drive virtual time (N-011 / B-020). All schedule
+    // Injectable so tests can drive virtual time. All schedule
     // and retry timestamp math goes through this; production reads wall-clock.
     // Event `at` timestamps and the NSDate FFI conversion stay wall-clock.
     private val clock: () -> Long = { Clock.System.now().toEpochMilliseconds() },
@@ -334,7 +334,7 @@ internal class BGTaskBackedScheduler(
                 )
                 // Wipe state AND the ephemeral marker so we don't leave a
                 // phantom record — schedule() added the ephemeral entry before
-                // submission, and a failed submit must roll both back (B-023).
+                // submission, and a failed submit must roll both back.
                 state.clear(taskId)
                 ephemeral.remove(taskId)
                 ScheduleOutcome.Rejected("BGTaskScheduler.submit failed: ${outcome.message}")
@@ -485,7 +485,7 @@ internal class BGTaskBackedScheduler(
 }
 
 /**
- * Convert epoch millis to an NSDate. Deliberately wall-clock (N-011 exemption):
+ * Convert epoch millis to an NSDate. Deliberately wall-clock:
  * this is the FFI boundary to an absolute-time OS API — `earliestBeginDate` is
  * only meaningful against the device's real clock. All *decision* math happens
  * upstream against the injected clock; this is presentation only.

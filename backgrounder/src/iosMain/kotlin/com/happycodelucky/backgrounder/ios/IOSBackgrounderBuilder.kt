@@ -160,7 +160,7 @@ internal object IOSBackgrounderBuilder {
                         sweep.run()
                         registration.run()
                         // After registration: clear one-shots whose run died with a
-                        // previous process (D-020/D-022). Snapshot-first inside, so
+                        // previous process. Snapshot-first inside, so
                         // schedules issued after start() can't be swept by the
                         // async OS callback.
                         reconciliation.launch()

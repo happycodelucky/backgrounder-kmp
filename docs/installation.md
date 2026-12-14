@@ -13,7 +13,7 @@ delivered as a GitHub Release asset (see [Apple-side SPM](#apple-side-spm) below
 
 | Platform  | Floor                                                 |
 | --------- | ----------------------------------------------------- |
-| Android   | `arm64-v8a`, minSdk 30                                |
+| Android   | `arm64-v8a`, minSdk 30, compileSdk 36 or newer        |
 | iOS       | iOS 18.0                                              |
 | macOS     | macOS 15.0 (Apple Silicon)                            |
 | JVM       | Java 21 (desktop / server, any architecture)          |
@@ -158,10 +158,9 @@ no authentication. Under the hood this is built by
 [KMMBridge](https://kmmbridge.touchlab.co/) — GitHub *Releases*, not GitHub
 *Packages*, because Packages requires a PAT even to download from public repos.
 
-!!! note "First release"
-    SPM consumption starts at the first published version tag. Until the first
-    release runs, the committed `Package.swift` points at a local build path
-    (for the in-repo sample apps).
+!!! note "Use a release tag"
+    Each release tags a separate commit with the matching binary URL and checksum.
+    The manifest on `main` can reference an older binary.
 
 If you're working from a KMP project instead, the iOS / macOS targets are
 consumed transparently via the published `kotlinMultiplatform` metadata, as
@@ -178,12 +177,10 @@ When developing against an unpublished version of Backgrounder, flip the root
 mise run spm:dev          # → ./gradlew :backgrounder:spmDevBuild
 ```
 
-This rewrites `Package.swift` to point at
-`backgrounder/build/XCFrameworks/debug/Backgrounder.xcframework`, so the in-repo
-sample apps (and any app consuming this repo via `.package(path: "..")`) pick up
-local Kotlin edits — Xcode rebuilds against the new binary on the next build, no
-publish step needed. The rewrite is a working-tree convenience; **never commit
-it.** Restore the committed (released) manifest with `mise run spm:restore`.
+Apps that use the checkout as a local package now load
+`backgrounder/build/XCFrameworks/debug/Backgrounder.xcframework`.
+Keep the generated manifest local. Run `mise run spm:restore` to restore
+the manifest from the current checkout.
 
 For a KMP consumer, `./gradlew :backgrounder:publishToMavenLocal` plus
 `mavenLocal()` on the consumer's repository list works the same way.

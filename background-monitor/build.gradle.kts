@@ -73,6 +73,12 @@ kotlin {
             libs.versions.android.compile.sdk
                 .get()
                 .toInt()
+        aarMetadata {
+            minCompileSdk =
+                libs.versions.android.min.compile.sdk
+                    .get()
+                    .toInt()
+        }
         minSdk =
             libs.versions.android.min.sdk
                 .get()

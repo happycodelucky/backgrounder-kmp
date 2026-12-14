@@ -189,12 +189,9 @@ public class BackgroundTaskManager internal constructor(
      *    retries, no [ExecutionHint] gating;
      *  - does **not** consult [WorkerRegistry] — the [task] lambda *is* the work,
      *    and [taskId] does **not** need to be `register()`-ed first;
-     *  - is routed through the OS scheduling primitive on Android (`WorkManager`)
-     *    and iOS (`BGTaskScheduler`) so the work earns background runtime if
-     *    the app is suspended mid-call; on macOS and the JVM it runs on a
-     *    library-owned `SupervisorJob` scope (`NSBackgroundActivityScheduler`
-     *    is interval-shaped and a poor fit for one-shot work; the JVM has no
-     *    platform scheduler at all).
+     *  - uses WorkManager on Android and asks UIApplication for extra background time on iOS.
+     *    The iOS task ID needs no Info.plist entry. On macOS and the JVM the task runs in a
+     *    library-owned coroutine scope.
      *
      * **Pre-emption — "last call wins".** If a `runNow` is already in flight
      * for [taskId], or a scheduled run for [taskId] is pending or executing,
@@ -203,27 +200,19 @@ public class BackgroundTaskManager internal constructor(
      * This is necessary because `runNow` returns a typed result to a specific
      * caller — two concurrent runs for the same id would be ambiguous.
      *
-     * **Cancellation.** Caller cancellation flows through structured concurrency:
-     * the OS request is cancelled (best-effort on iOS — `BGTaskScheduler`
-     * cannot kill a *running* handler, only pending requests; an in-flight
-     * lambda is cancelled via the in-process bridge `Job`), the `task` lambda
-     * observes `CancellationException`, and `runNow` rethrows.
+     * **Cancellation.** Cancelling the caller requests cancellation of [task].
+     * The task should cooperate with coroutine cancellation.
      *
-     * **Exceptions.** A `Throwable` thrown by [task] propagates to the caller's
-     * `await`. The platform layer reports `WorkResult.Failure` to the OS so
-     * it doesn't treat the process as crashed. SKIE bridges this as Swift
-     * `async throws -> R`.
+     * **Exceptions.** The caller receives failures from [task]. Swift callers can catch
+     * exceptions from the supplied task through the generated async throwing method.
      *
-     * **iOS `Info.plist` requirement.** [taskId] *must* appear in the
-     * app's `BGTaskSchedulerPermittedIdentifiers` array. If it does not,
-     * `BGTaskScheduler.submit` rejects the request and `runNow` throws an
-     * `IllegalStateException` whose message names the missing identifier.
-     *
-     * @throws IllegalStateException if [start] has not been called yet, or
-     *   the platform refuses the request (iOS only — see above).
+     * @throws IllegalStateException if [start] has not been called yet.
+     * @throws IllegalArgumentException if [taskId] is invalid.
+     * @throws Exception if the caller-supplied [task] throws an exception.
      */
     @ObjCName(swiftName = "run")
-    @Throws(IllegalStateException::class, IllegalArgumentException::class)
+    // The caller defines the task's exception types. Undeclared exceptions abort Swift callers.
+    @Throws(Exception::class)
     public suspend fun <R> runNow(
         taskId: String,
         task: suspend () -> R,

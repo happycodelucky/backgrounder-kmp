@@ -203,7 +203,7 @@ sh scripts/release.sh $ARGS
 [tasks.check]
 description = "Full local check — what CI runs: every module's check (ktlint + ABI check + tests) plus the commonMain metadata compile"
 # `compileKotlinMetadata` compiles commonMain as a standalone metadata klib — the
-# compilation Maven Central publishing runs and `check` alone does not (LESSONS B-028).
+# compilation Maven Central publishing runs and `check` alone does not.
 run = "./gradlew check compileKotlinMetadata"
 
 [tasks.ci]

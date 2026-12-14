@@ -11,7 +11,7 @@ import kotlin.time.Duration
  *
  * This module is the pure math; the resubmit lives in [BGTaskBackedScheduler].
  *
- * Pure math means **no wall-clock reads** (N-011 / B-020): callers pass their
+ * Pure math means **no wall-clock reads**: callers pass their
  * injected `clock()` value as [nowMs], so `runTest` virtual time reaches every
  * timestamp this object produces.
  */

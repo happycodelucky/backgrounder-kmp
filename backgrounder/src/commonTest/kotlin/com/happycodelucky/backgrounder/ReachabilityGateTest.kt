@@ -47,7 +47,7 @@ private fun fakeOnline(
  * to drive reachability transitions deterministically under virtual time.
  *
  * `awaitReachable` receives the **raw** per-invocation budget and owns the
- * single `min(MAX_WAIT, budget / 4)` quartering (see LESSONS.md B-032). The
+ * single `min(MAX_WAIT, budget / 4)` quartering. The
  * tests below feed it realistic raw budgets — the 5-minute macOS
  * `maxExecutionTime`, an infinite foreground-feed / JVM budget, and a tight
  * App-Refresh-shaped budget — and assert both the elapsed virtual time and
@@ -202,7 +202,7 @@ class ReachabilityGateTest {
     @Test
     fun fiveMinuteMacOSBudgetWaitsFullMaxWaitEndToEnd() =
         runTest {
-            // Regression for the double-quartering bug (B-032). macOS hands the
+            // Regression for the double-quartering bug. macOS hands the
             // gate its 5-minute `PlatformCapabilities.maxExecutionTime`. The
             // effective wait must be the full MAX_WAIT (5s) —
             // `min(5s, 300s / 4) == min(5s, 75s) == 5s` — NOT the 1.25s that
@@ -232,7 +232,7 @@ class ReachabilityGateTest {
             // The foreground feed and the JVM scheduler both pass
             // `Duration.INFINITE`; the MAX_WAIT cap still bounds the wait so a
             // flaky network can't pin the dispatcher loop. `min(5s, INFINITE / 4)
-            // == 5s`. Before B-032 the JVM path double-quartered this INFINITE
+            // == 5s`. Previously the JVM path double-quartered this INFINITE
             // budget down to 1.25s too.
             val reachability = fakeOffline()
             val gate = ReachabilityGate(reachability)

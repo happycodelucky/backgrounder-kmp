@@ -24,11 +24,11 @@ import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 
 /**
- * Anchor for the N-011 fix: every schedule/retry timestamp the iOS scheduler
+ * Every schedule/retry timestamp the iOS scheduler
  * persists is computed from its *injected* clock, never from a direct
  * wall-clock read — so virtual-time tests can assert exact values. Before the
  * fix, `IOSBackoffEmulation` and `schedulePeriodic` read `Clock.System.now()`
- * directly and these assertions were impossible (see LESSONS.md B-020/N-011).
+ * directly and these assertions were impossible.
  */
 class IOSSchedulerVirtualClockTest {
     private val taskId = "com.happycodelucky.backgrounder.test.virtualclock"

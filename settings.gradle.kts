@@ -9,10 +9,8 @@
  * `com.happycodelucky.reachable:reachable` library — the redundant ":shared"
  * coordinate would only add noise once published.
  *
- * Platform apps (androidApp, iOSApp, macOSApp) live outside this Gradle build.
- * KMP consumers resolve via Maven Central; the in-repo sample apps consume the
- * debug XCFramework through the root Package.swift (local SPM). Remote SPM /
- * KMMBridge distribution is future work (CLAUDE.md §9).
+ * KMP consumers resolve via Maven Central. Swift consumers use a version
+ * tag whose Package.swift references the corresponding GitHub Release asset.
  */
 
 @file:Suppress("UnstableApiUsage")

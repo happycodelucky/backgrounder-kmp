@@ -121,7 +121,7 @@ internal class IOSStateStore(
 
     // `nowMs` is required (no wall-clock default): `lastRunEpochMs` feeds the
     // resurrection math in BGTaskHandlerRegistration (`lastRunMs + intervalMs`),
-    // so it must share a time base with the caller's injected clock (N-011).
+    // so it must share a time base with the caller's injected clock.
     fun recordRun(
         taskId: String,
         result: WorkResult,

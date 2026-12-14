@@ -88,6 +88,14 @@ jobs:
           mise run check
           mise run xcframework
 
+      - name: Test Swift error propagation against the macOS release slice
+        timeout-minutes: 2
+        run: |
+          xcrun swiftc -parse-as-library -target arm64-apple-macosx15.0 \
+            -F backgrounder/build/XCFrameworks/release/Backgrounder.xcframework/macos-arm64 \
+            -framework Backgrounder scripts/RunNowSmoke.swift -o "$RUNNER_TEMP/RunNowSmoke"
+          "$RUNNER_TEMP/RunNowSmoke"
+
       - name: Verify llms.txt ships in every artifact
         run: mise run llms:check
 

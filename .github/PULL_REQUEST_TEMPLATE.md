@@ -80,9 +80,7 @@ Closes #
 ## Decisions & trade-offs
 
 <!-- AI: Non-obvious choices made while implementing, each with the
-     alternative you rejected and why. If a decision is load-bearing beyond
-     this PR, also add it to .claude/lessons/LESSONS.md and cite its ID here.
-     Delete this section if there were none. -->
+     alternative you rejected and why. Delete this section if there were none. -->
 
 ## How it was verified
 
@@ -109,7 +107,6 @@ Closes #
 - [ ] New dependencies are Kotlin-first per §5, latest stable (web-searched, §2), and were added to `gradle/libs.versions.toml` only
 - [ ] A changeset is committed (`mise run changeset`) with its release note written in place of the Unfilled callout, or nothing in it reaches consumers: it changes no file in release scope (`.changeset/config.toml`) or is labelled `no-changeset` — the Changeset check enforces both
 - [ ] Docs updated (`docs/` + KDoc) for any public API or behavior change (`mise run docs:build` passes)
-- [ ] Anything non-obvious learned is recorded in `.claude/lessons/LESSONS.md` (§12)
 - [ ] No hard-rule violations (§13): no Compose MP, CocoaPods, x86, `GlobalScope`, `!!`, `java.time` in `commonMain`, `@Synchronized`/`volatile`, callback public APIs, EAP/RC/Beta deps
 
 ## AI assistance
