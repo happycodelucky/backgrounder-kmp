@@ -62,7 +62,7 @@ kermit = "2.2.0"
 # the first release to publish a `jvm` slice for both `:reachable` and
 # `:reachable-testing`, which is what lets this repo's `jvm()` target resolve its
 # transitive reachable dependency — API-compatible with 0.13.0, no source changes.
-reachable = "0.14.0"
+reachable = "0.15.0"
 
 # --- Testing ----------------------------------------------------------------
 turbine = "1.2.1"
