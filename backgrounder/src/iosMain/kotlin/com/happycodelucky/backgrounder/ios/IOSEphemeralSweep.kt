@@ -1,6 +1,5 @@
 package com.happycodelucky.backgrounder.ios
 
-import co.touchlab.kermit.Logger
 import com.happycodelucky.backgrounder.EphemeralRegistry
 import platform.BackgroundTasks.BGTaskScheduler
 
@@ -17,21 +16,23 @@ internal class IOSEphemeralSweep(
     private val ephemeral: EphemeralRegistry,
     private val state: IOSStateStore,
 ) {
-    private val log = Logger.withTag("Backgrounder/iOS/EphemeralSweep")
-
-    /** Snapshot at construction so a pre-start ephemeral schedule survives the sweep. */
-    private val ids: Set<String> = ephemeral.snapshot()
+    private val candidates =
+        state.knownTaskIds().mapNotNull { id ->
+            state.read(id)?.takeIf { it.ephemeral }?.let { id to it.generation }
+        }
 
     fun run() {
-        if (ids.isEmpty()) {
-            log.d { "no ephemeral entries to sweep" }
-            return
+        candidates.forEach { (id, generation) ->
+            state.transaction {
+                val current = state.read(id)
+                if (current?.generation == generation) {
+                    if (current.kind == IOSStateStore.Kind.OneShot) {
+                        BGTaskScheduler.sharedScheduler.cancelTaskRequestWithIdentifier(id)
+                    }
+                    state.clear(id)
+                    ephemeral.remove(id)
+                }
+            }
         }
-        log.i { "sweeping ${ids.size} ephemeral request(s)" }
-        ids.forEach { id ->
-            BGTaskScheduler.sharedScheduler.cancelTaskRequestWithIdentifier(id)
-            state.clear(id)
-        }
-        ids.forEach(ephemeral::remove)
     }
 }

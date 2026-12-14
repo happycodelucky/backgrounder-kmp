@@ -9,7 +9,6 @@ import kotlinx.cinterop.ExperimentalForeignApi
 import platform.BackgroundTasks.BGTask
 import platform.BackgroundTasks.BGTaskScheduler
 import platform.Foundation.NSBundle
-import kotlin.time.Clock
 
 /**
  * Backs `BackgroundTaskManager.start()` on iOS. Run from the iOS builder's `onStart`
@@ -58,6 +57,7 @@ internal class BGTaskHandlerRegistration(
             // we can't dispatch anyway, so skipping is correct.
             return
         }
+        require(tickIdentifier !in ids) { "The tick identifier is reserved for periodic dispatch" }
         validatePlistIdentifiers(ids)
         // Step 4: register the tick identifier alongside per-id handlers.
         // Both paths coexist transitionally — the per-id handlers still serve
@@ -147,20 +147,8 @@ internal class BGTaskHandlerRegistration(
         //  2. Have the background feed queue a single tick request for the
         //     soonest of those next-runs. iOS coalesces by identifier, so this
         //     is idempotent across multiple cold starts.
-        val nowMs = Clock.System.now().toEpochMilliseconds()
-        var resurrected = 0
-        state
-            .knownTaskIds()
-            .filter { state.readKind(it) == IOSStateStore.Kind.Periodic && state.readActive(it) }
-            .forEach { id ->
-                val intervalMs = state.readIntervalMs(id) ?: return@forEach
-                val lastRunMs = state.readLastRunEpochMs(id) ?: nowMs
-                val nextRunMs = maxOf(nowMs, lastRunMs + intervalMs)
-                state.setNextRunEpochMs(id, nextRunMs)
-                resurrected++
-                log.i { "resurrected periodic $id; next run at ${nextRunMs}ms" }
-            }
-        if (resurrected > 0) {
+        // Keep the persisted deadline across launches, including an outstanding backoff.
+        if (state.knownTaskIds().any { state.read(it)?.run { active && kind == IOSStateStore.Kind.Periodic } == true }) {
             backgroundFeed.submitNextTick()
         }
     }

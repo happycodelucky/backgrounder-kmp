@@ -35,13 +35,13 @@ class IOSOneShotReconciliationTest {
     @Test
     fun deadOneShotIsClearedAndPendingOneShotKept() {
         val state = IOSStateStore(MapSettings())
-        val mutexes = IOSTaskMutexes()
+
         state.writeOneShot(deadId)
         state.writeOneShot(pendingId)
-        val reconciliation = IOSOneShotReconciliation(state, mutexes)
+        val reconciliation = IOSOneShotReconciliation(state)
 
         val candidates = reconciliation.snapshotCandidates()
-        assertEquals(setOf(deadId, pendingId), candidates.toSet())
+        assertEquals(setOf(deadId, pendingId), candidates.keys)
 
         // Only `pendingId` has a pending OS request — `deadId`'s was consumed
         // by the BGTask launch that then died with the process.
@@ -64,7 +64,7 @@ class IOSOneShotReconciliationTest {
             nextRunEpochMs = 1_767_225_600_000L,
             networkRequired = NetworkRequirement.None,
         )
-        val reconciliation = IOSOneShotReconciliation(state, IOSTaskMutexes())
+        val reconciliation = IOSOneShotReconciliation(state)
 
         assertTrue(
             reconciliation.snapshotCandidates().isEmpty(),
@@ -75,9 +75,10 @@ class IOSOneShotReconciliationTest {
     @Test
     fun tasksScheduledAfterTheSnapshotAreNeverSwept() {
         val state = IOSStateStore(MapSettings())
-        val reconciliation = IOSOneShotReconciliation(state, IOSTaskMutexes())
+        val reconciliation = IOSOneShotReconciliation(state)
 
-        val candidates = reconciliation.snapshotCandidates() // empty snapshot
+        state.writeOneShot(pendingId)
+        val candidates = reconciliation.snapshotCandidates()
         state.writeOneShot(pendingId) // scheduled after the snapshot
         reconciliation.apply(candidates, pendingIdentifiers = emptySet())
 
