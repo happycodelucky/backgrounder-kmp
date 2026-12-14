@@ -70,6 +70,14 @@ abstract interface com.happycodelucky.backgrounder/BackgrounderEventListener { /
     }
 }
 
+abstract interface com.happycodelucky.backgrounder/Scheduler { // com.happycodelucky.backgrounder/Scheduler|null[0]
+    abstract fun cancel(kotlin/String): com.happycodelucky.backgrounder/CancelOutcome // com.happycodelucky.backgrounder/Scheduler.cancel|cancel(kotlin.String){}[0]
+    abstract fun cancelAll(): com.happycodelucky.backgrounder/CancelOutcome // com.happycodelucky.backgrounder/Scheduler.cancelAll|cancelAll(){}[0]
+    abstract fun guarantees(): com.happycodelucky.backgrounder/SchedulerGuarantees // com.happycodelucky.backgrounder/Scheduler.guarantees|guarantees(){}[0]
+    abstract fun schedule(com.happycodelucky.backgrounder/WorkRequest, com.happycodelucky.backgrounder/ConflictPolicy = ...): com.happycodelucky.backgrounder/ScheduleOutcome // com.happycodelucky.backgrounder/Scheduler.schedule|schedule(com.happycodelucky.backgrounder.WorkRequest;com.happycodelucky.backgrounder.ConflictPolicy){}[0]
+    abstract suspend fun scheduled(): kotlin.collections/List<com.happycodelucky.backgrounder/ScheduledTask> // com.happycodelucky.backgrounder/Scheduler.scheduled|scheduled(){}[0]
+}
+
 sealed interface com.happycodelucky.backgrounder/AttemptFailureReason { // com.happycodelucky.backgrounder/AttemptFailureReason|null[0]
     final class FactoryThrew : com.happycodelucky.backgrounder/AttemptFailureReason { // com.happycodelucky.backgrounder/AttemptFailureReason.FactoryThrew|null[0]
         constructor <init>(kotlin/Throwable, kotlin/String? = ..., kotlin/String? = ...) // com.happycodelucky.backgrounder/AttemptFailureReason.FactoryThrew.<init>|<init>(kotlin.Throwable;kotlin.String?;kotlin.String?){}[0]
@@ -1209,6 +1217,8 @@ final class com.happycodelucky.backgrounder/WorkInput { // com.happycodelucky.ba
 }
 
 final class com.happycodelucky.backgrounder/WorkerContext { // com.happycodelucky.backgrounder/WorkerContext|null[0]
+    constructor <init>(kotlin/String, kotlin/Int, com.happycodelucky.backgrounder/WorkInput, com.happycodelucky.backgrounder/PlatformCapabilities) // com.happycodelucky.backgrounder/WorkerContext.<init>|<init>(kotlin.String;kotlin.Int;com.happycodelucky.backgrounder.WorkInput;com.happycodelucky.backgrounder.PlatformCapabilities){}[0]
+
     final val attempt // com.happycodelucky.backgrounder/WorkerContext.attempt|{}attempt[0]
         final fun <get-attempt>(): kotlin/Int // com.happycodelucky.backgrounder/WorkerContext.attempt.<get-attempt>|<get-attempt>(){}[0]
     final val capabilities // com.happycodelucky.backgrounder/WorkerContext.capabilities|{}capabilities[0]
@@ -1243,6 +1253,7 @@ final class com.happycodelucky.backgrounder/WorkerRegistry { // com.happycodeluc
 final val com.happycodelucky.backgrounder/shared // com.happycodelucky.backgrounder/shared|@com.happycodelucky.backgrounder.BackgroundTaskManager.Companion{}shared[0]
     final fun (com.happycodelucky.backgrounder/BackgroundTaskManager.Companion).<get-shared>(): com.happycodelucky.backgrounder/BackgroundTaskManager // com.happycodelucky.backgrounder/shared.<get-shared>|<get-shared>@com.happycodelucky.backgrounder.BackgroundTaskManager.Companion(){}[0]
 
+final fun (com.happycodelucky.backgrounder/BackgroundTaskManager.Companion).com.happycodelucky.backgrounder/isolated(com.happycodelucky.backgrounder/Scheduler): com.happycodelucky.backgrounder/BackgroundTaskManager // com.happycodelucky.backgrounder/isolated|isolated@com.happycodelucky.backgrounder.BackgroundTaskManager.Companion(com.happycodelucky.backgrounder.Scheduler){}[0]
 final fun (com.happycodelucky.backgrounder/BackgroundTaskManager.Companion).com.happycodelucky.backgrounder/sharedInstance(): com.happycodelucky.backgrounder/BackgroundTaskManager // com.happycodelucky.backgrounder/sharedInstance|sharedInstance@com.happycodelucky.backgrounder.BackgroundTaskManager.Companion(){}[0]
 
 // Targets: [ios]

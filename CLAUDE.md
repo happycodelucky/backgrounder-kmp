@@ -314,7 +314,11 @@ Two channels ship from the release workflow, and they don't overlap:
 
 The KMP distribution channel is **Maven Central** via the vanniktech `maven-publish` plugin.
 
-**Coordinates:** `com.happycodelucky.backgrounder:backgrounder`
+**Coordinates:**
+- `com.happycodelucky.backgrounder:backgrounder` (core KMP library)
+- `com.happycodelucky.backgrounder:backgrounder-testing` (KMP test fixtures and `FakeBackgroundTaskManager`)
+- `com.happycodelucky.backgrounder:background-monitor` (optional KMP instrumentation layer)
+- `com.happycodelucky.backgrounder:backgrounder-gradle-plugin` (Gradle plugin for iOS `Info.plist` task IDs)
 
 **What gets published in one Gradle invocation:**
 
@@ -338,7 +342,7 @@ Releases are **changeset-driven** (`.changeset/README.md`, `.github/PUBLISHING.m
 
 1. Every PR changing a file in release scope (`.changeset/config.toml`) adds a changeset via `mise run changeset` (or is labelled `no-changeset` when nothing reaches consumers).
 2. Merges to `main` maintain one rolling **Release vX.Y.Z** PR (`release/next`) via `.github/workflows/release-pr.yml`, which bumps `version=` in `gradle.properties`, updates `x-release-version`-marked snippets (e.g. `README.md`), inserts the release section into `docs/changelog.md`, and deletes consumed changesets. Never edit `version=` in `gradle.properties` by hand.
-3. Merging the Release PR triggers `.github/workflows/release.yml`, which publishes `:backgrounder`, `:background-monitor`, and `:backgrounder-gradle-plugin` to Maven Central (each jar/AAR bundled with `llms.txt` + `llms-full.txt` under `META-INF/com.happycodelucky.backgrounder/<artifactId>/`), runs `:backgrounder:kmmBridgePublish` to upload `Backgrounder.xcframework.zip` to the `vX.Y.Z` GitHub Release (tagging a detached release commit carrying the remote-binary `Package.swift`), and deploys the docs site.
+3. Merging the Release PR triggers `.github/workflows/release.yml`, which publishes `:backgrounder`, `:backgrounder-testing`, `:background-monitor`, and `:backgrounder-gradle-plugin` to Maven Central (each jar/AAR bundled with `llms.txt` + `llms-full.txt` under `META-INF/com.happycodelucky.backgrounder/<artifactId>/`), runs `:backgrounder:kmmBridgePublish` to upload `Backgrounder.xcframework.zip` to the `vX.Y.Z` GitHub Release (tagging a detached release commit carrying the remote-binary `Package.swift`), and deploys the docs site.
 4. Manual `workflow_dispatch` on `.github/workflows/release.yml` (or `mise run publish:maven`) supports `dryRun=true` Central staging uploads, pre-releases (`X.Y.Z-rc.1`), and retries.
 
 The `automaticRelease = false` flag in `mavenPublishing { }` is what makes dry-run behaviour correct. Do not flip it without reading the comment there.
@@ -358,7 +362,7 @@ We use **Touchlab's KMMBridge** to publish the Apple framework to pure-Swift SPM
 
 **Rules:**
 
-- KMMBridge config lives in the `kmmbridge { }` block in `backgrounder/build.gradle.kts`; the version pin lives in `gradle/libs.versions.toml` like every other dependency. Only `:backgrounder` gets KMMBridge — `:background-monitor` ships klibs via Maven Central only (no SKIE, no framework binary).
+- KMMBridge config lives in the `kmmbridge { }` block in `backgrounder/build.gradle.kts`; the version pin lives in `gradle/libs.versions.toml` like every other dependency. Only `:backgrounder` gets KMMBridge — `:background-monitor` and `:backgrounder-testing` ship klibs via Maven Central only (no SKIE, no framework binary).
 - Do **not** redeclare `XCFramework("Backgrounder")` in the `kotlin { }` block: KMMBridge auto-creates the aggregator (`assembleBackgrounder{Debug,Release}XCFramework`) at config time, and a second declaration collides on those task names.
 - Versioning: the release workflow computes the version and passes `-Pversion=X.Y.Z`; KMMBridge tags `v${version}`. KMMBridge's own timestamp versioning is not used.
 - Publishing is CI-only: the `kmmBridgePublish` task only exists when `-PENABLE_PUBLISHING=true` is passed (the release workflow does).

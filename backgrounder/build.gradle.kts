@@ -126,7 +126,7 @@ kotlin {
     // Architecture-neutral bytecode — the one target where the ARM-only rule
     // has nothing to say. Scheduling is in-process coroutines (see
     // jvmMain/.../CoroutineBackedScheduler.kt); persistence of the ephemeral
-    // mirror is java.util.prefs via multiplatform-settings. No SKIE, no
+    // state is in memory. No SKIE, no
     // KMMBridge — the JVM ships through Maven Central only, like Android.
     jvm {
         compilerOptions {
@@ -151,11 +151,11 @@ kotlin {
 
     sourceSets {
         commonMain.dependencies {
-            implementation(libs.kotlinx.coroutines.core)
+            api(libs.kotlinx.coroutines.core)
+            api(libs.kotlinx.serialization.core)
             implementation(libs.kotlinx.serialization.json)
             implementation(libs.kotlinx.atomicfu)
             implementation(libs.multiplatform.settings)
-            implementation(libs.multiplatform.settings.coroutines)
             implementation(libs.kermit)
             // Drives the pre-execution `WorkConstraints.networkRequired` gate.
             // Apple platforms back this with `nw_path_monitor` (Network framework);
@@ -177,15 +177,9 @@ kotlin {
         }
 
         androidMain.dependencies {
-            implementation(libs.androidx.work.runtime)
-            implementation(libs.appcontext)
+            api(libs.androidx.work.runtime)
+            api(libs.appcontext)
             implementation(libs.kotlinx.coroutines.android)
-        }
-
-        // appleMain (iOS + macOS) needs the no-arg multiplatform-settings
-        // companion artifact for `NSUserDefaultsSettings(NSUserDefaults(suiteName:))`.
-        getByName("appleMain").dependencies {
-            implementation(libs.multiplatform.settings.no.arg)
         }
 
         // androidUnitTest source set is created by withHostTestBuilder above.
@@ -346,7 +340,7 @@ mavenPublishing {
         description.set(
             "Kotlin Multiplatform background-work scheduler for iOS, macOS, Android, and the JVM.",
         )
-        url.set("https://github.com/happycodelucky/backgrounder")
+        url.set("https://github.com/happycodelucky/backgrounder-kmp")
         inceptionYear.set("2026")
 
         licenses {
@@ -364,7 +358,7 @@ mavenPublishing {
             }
         }
         scm {
-            url.set("https://github.com/happycodelucky/backgrounder")
+            url.set("https://github.com/happycodelucky/backgrounder-kmp")
             connection.set("scm:git:https://github.com/happycodelucky/backgrounder-kmp.git")
             developerConnection.set("scm:git:ssh://git@github.com/happycodelucky/backgrounder-kmp.git")
         }

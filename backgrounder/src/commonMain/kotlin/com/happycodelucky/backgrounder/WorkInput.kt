@@ -23,10 +23,10 @@ public class WorkInput private constructor(
     public val isEmpty: Boolean get() = map.isEmpty()
 
     /** Returns the [WorkValue] for [key], or `null` if the key is absent. */
-    public operator fun get(key: String): WorkValue? = map[key]
+    public operator fun get(key: String): WorkValue? = map[key]?.snapshot()
 
     /**
-     * Read-only view of the underlying map; iteration order is insertion order.
+     * Detached snapshot of the underlying map; iteration order is insertion order.
      *
      * Hidden from the iOS / macOS surface: `Map.Entry<K, V>` is a Java
      * interface that doesn't bridge to a usable Swift form (no exhaustive
@@ -40,7 +40,7 @@ public class WorkInput private constructor(
      */
     @OptIn(kotlin.experimental.ExperimentalObjCRefinement::class)
     @HiddenFromObjC
-    public fun entries(): Set<Map.Entry<String, WorkValue>> = map.entries
+    public fun entries(): Set<Map.Entry<String, WorkValue>> = map.mapValues { it.value.snapshot() }.entries
 
     /**
      * Snapshot of the keys in this input. Swift-friendly alternative to
@@ -100,9 +100,11 @@ public class WorkInput private constructor(
          * @throws IllegalArgumentException if any key is empty or the serialized
          *   size exceeds [MAX_SERIALIZED_BYTES].
          */
+        @Throws(IllegalArgumentException::class)
         public fun ofMap(map: Map<String, WorkValue>): WorkInput {
             require(map.keys.all { it.isNotEmpty() }) { "WorkInput keys must be non-empty" }
-            val candidate = WorkInput(LinkedHashMap(map))
+            require(map.values.none { it is WorkValue.DoubleValue && !it.value.isFinite() }) { "Double values must be finite" }
+            val candidate = WorkInput(map.mapValues { it.value.snapshot() })
             val bytes = candidate.toJson().encodeToByteArray()
             require(bytes.size <= MAX_SERIALIZED_BYTES) {
                 "WorkInput exceeds the $MAX_SERIALIZED_BYTES-byte cap: ${bytes.size} bytes"
@@ -114,3 +116,5 @@ public class WorkInput private constructor(
         internal fun fromJson(text: String): WorkInput = json.decodeFromString(serializer(), text)
     }
 }
+
+private fun WorkValue.snapshot(): WorkValue = if (this is WorkValue.BytesValue) WorkValue.BytesValue(value.copyOf()) else this

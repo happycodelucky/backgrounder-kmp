@@ -146,7 +146,7 @@ mavenPublishing {
             "Optional monitor / inspector helpers for the Backgrounder KMP library. " +
                 "Layers `Monitor` and `SnapshotPoller` on top of `Backgrounder.events()` and the inspector APIs.",
         )
-        url.set("https://github.com/happycodelucky/backgrounder")
+        url.set("https://github.com/happycodelucky/backgrounder-kmp")
         inceptionYear.set("2026")
 
         licenses {
@@ -164,7 +164,7 @@ mavenPublishing {
             }
         }
         scm {
-            url.set("https://github.com/happycodelucky/backgrounder")
+            url.set("https://github.com/happycodelucky/backgrounder-kmp")
             connection.set("scm:git:https://github.com/happycodelucky/backgrounder-kmp.git")
             developerConnection.set("scm:git:ssh://git@github.com/happycodelucky/backgrounder-kmp.git")
         }

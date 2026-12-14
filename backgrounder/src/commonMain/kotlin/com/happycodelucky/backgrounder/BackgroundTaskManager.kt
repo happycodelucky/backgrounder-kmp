@@ -120,6 +120,7 @@ public class BackgroundTaskManager internal constructor(
      * routes coroutine cancellation through Swift's native `Task.cancel` /
      * `CancellationError` machinery (CLAUDE.md §8).
      */
+    @Throws(IllegalStateException::class)
     @ObjCName(swiftName = "scheduled")
     public suspend fun scheduled(): List<ScheduledTask> = if (engine.acceptsWork) engine.scheduler.scheduled() else emptyList()
 
@@ -295,4 +296,30 @@ public class BackgroundTaskManager internal constructor(
      * signature that doesn't leak `Any?`.
      */
     public companion object
+}
+
+/**
+ * Creates a manager backed by [scheduler] without registering a shared instance or contacting the OS.
+ * The caller owns [scheduler]. Call [BackgroundTaskManager.shutdown] to stop this manager's instant jobs.
+ * This Kotlin-only injection point supports the optional backgrounder-testing artifact.
+ *
+ * `@OptIn(ExperimentalObjCRefinement::class)`: hides this Kotlin-only testing seam from ObjC/Swift
+ * (`@HiddenFromObjC` is marked experimental in stdlib but stable in practice); rollback is removing
+ * `@HiddenFromObjC` if the annotation changes.
+ */
+@OptIn(kotlin.experimental.ExperimentalObjCRefinement::class)
+@kotlin.native.HiddenFromObjC
+public fun BackgroundTaskManager.Companion.isolated(scheduler: Scheduler): BackgroundTaskManager {
+    val runner = LibraryScopeInstantRunner(PendingInstantCalls(), "Isolated")
+    return BackgroundTaskManager(
+        BackgrounderEngine(
+            WorkerRegistry(),
+            scheduler,
+            runner,
+            MonitorEventEmitter(BackgrounderEventListener.Noop),
+            onStart = {},
+            onShutdown = runner::shutdown,
+            diagnostics = { _, _ -> PlatformDiagnostics.Healthy },
+        ),
+    )
 }

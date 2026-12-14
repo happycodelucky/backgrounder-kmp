@@ -76,6 +76,7 @@ dependencies {
     // :backgrounder-gradle-plugin is build tooling, not consumer API — left out.
     dokka(project(":backgrounder"))
     dokka(project(":background-monitor"))
+    dokka(project(":backgrounder-testing"))
 }
 
 /**

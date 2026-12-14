@@ -156,7 +156,7 @@ jobs:
           fi
 
           ESCAPED="${RELEASE_VERSION//./\\.}"
-          ARTIFACTS=(backgrounder background-monitor backgrounder-gradle-plugin)
+          ARTIFACTS=(backgrounder background-monitor backgrounder-testing backgrounder-gradle-plugin)
           FOUND=0
           for ARTIFACT in "${ARTIFACTS[@]}"; do
             METADATA_URL="https://repo1.maven.org/maven2/com/happycodelucky/backgrounder/${ARTIFACT}/maven-metadata.xml"

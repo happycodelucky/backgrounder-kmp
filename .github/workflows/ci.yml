@@ -48,6 +48,7 @@ jobs:
           path: |
             backgrounder/build/reports/
             background-monitor/build/reports/
+            backgrounder-testing/build/reports/
             backgrounder-gradle-plugin/build/reports/
           if-no-files-found: ignore
 
@@ -115,7 +116,9 @@ jobs:
             backgrounder/build/reports/tests/
             backgrounder/build/reports/ktlint/
             background-monitor/build/reports/tests/
+            backgrounder-testing/build/reports/tests/
             background-monitor/build/reports/ktlint/
+            backgrounder-testing/build/reports/ktlint/
             backgrounder-gradle-plugin/build/reports/tests/
             backgrounder-gradle-plugin/build/reports/ktlint/
           if-no-files-found: ignore
