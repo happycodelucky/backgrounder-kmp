@@ -32,7 +32,7 @@ If you want a callback-style attach API (and you don't want to manage the `colle
 
 ```kotlin
 // commonMain
-implementation("com.happycodelucky.backgrounder:background-monitor:X.Y.Z")
+implementation("com.happycodelucky.backgrounder:background-monitor:{{ version }}")
 ```
 
 ```kotlin
@@ -66,6 +66,6 @@ Don't poll more often than ~250 ms — Android's `WorkInfo` query is IPC-bound a
 ## What can go wrong
 
 - **Slow `Monitor.onEvent`.** The collector coroutine pauses while `onEvent` runs. If you do heavy work (HTTP, database) inside it, the core's 64-slot buffer can overflow under burst load and the oldest unread events get dropped. Forward to a `Channel` you drain elsewhere if your work is slow.
-- **Throwing `Monitor.onEvent`.** Uncaught exceptions propagate through the collector's job and may terminate the subscription. Catch and log inside `onEvent` if your work can fail.
+- **Throwing `Monitor.onEvent`.** `attachMonitor` catches ordinary `Exception`s, logs them, drops the failed event, and keeps collecting so user monitor code can't tear down the caller's scope. `CancellationException` propagates and ends the subscription. Catch and handle failures inside `onEvent` if you need custom recovery.
 - **Late attachers see nothing historical.** The flow doesn't replay. If you need history (e.g. for a debug screen that opens after the fact), persist events on your side as they arrive.
 - **`Cancelled` after `BackgroundTaskManager.shutdown()`.** Shutdown does not currently fan-out a synthetic `Cancelled` for each active task — collectors observing the flow see the scope cancel and the flow stop emitting. If you need a "library is shutting down" signal, watch for the scope's cancellation in your own collector.

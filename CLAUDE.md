@@ -85,17 +85,15 @@ Everything else we author — classes, files, top-level functions, top-level `va
 ## 4. Module layout
 
 ```
-/backgrounder         headless KMP module — business logic only.
-  /src/commonMain     Directory + Gradle module name + Maven artifact id all
-  /src/androidMain    match (`com.happycodelucky.backgrounder:backgrounder`).
+/backgrounder                headless KMP module — business logic only.
+  /src/commonMain            Directory + Gradle module name + Maven artifact id all
+  /src/androidMain           match (`com.happycodelucky.backgrounder:backgrounder`).
   /src/iosMain
   /src/macosMain
-  /src/jvmMain        desktop / server JVM (in-process coroutine scheduler)
-  /src/wasmJsMain     stretch
-/iOSApp               Xcode project, native SwiftUI, consumes /backgrounder via SPM
-/androidApp           Android entrypoint, native Jetpack Compose UI
-/macOSApp             macOS desktop, native SwiftUI/AppKit
-/webApp               native web (stretch)
+  /src/jvmMain               desktop / server JVM (in-process coroutine scheduler)
+/backgrounder-testing        KMP test fixtures (`FakeBackgroundTaskManager`, recording helpers)
+/background-monitor          optional KMP instrumentation layer (`Monitor`, `SnapshotPoller`)
+/backgrounder-gradle-plugin  Gradle plugin generating/validating iOS `BGTaskSchedulerPermittedIdentifiers`
 ```
 
 `applyDefaultHierarchyTemplate()`. Don't hand-roll source set wiring.
