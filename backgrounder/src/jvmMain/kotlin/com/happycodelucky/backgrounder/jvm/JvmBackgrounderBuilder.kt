@@ -3,7 +3,6 @@ package com.happycodelucky.backgrounder.jvm
 import com.happycodelucky.backgrounder.BackgroundTaskManager
 import com.happycodelucky.backgrounder.BackgrounderEngine
 import com.happycodelucky.backgrounder.BackgrounderEventListener
-import com.happycodelucky.backgrounder.EphemeralRegistry
 import com.happycodelucky.backgrounder.LibraryScopeInstantRunner
 import com.happycodelucky.backgrounder.MonitorEventEmitter
 import com.happycodelucky.backgrounder.PendingInstantCalls
@@ -11,34 +10,10 @@ import com.happycodelucky.backgrounder.ReachabilityGate
 import com.happycodelucky.backgrounder.SharedBackgroundTaskManager
 import com.happycodelucky.backgrounder.WorkerRegistry
 import com.happycodelucky.reachable.Reachability
-import com.russhwolf.settings.PreferencesSettings
-import java.util.prefs.Preferences
 
-/**
- * Constructor-injection wiring for the JVM [BackgroundTaskManager] graph.
- *
- * Mirrors `MacOSBackgrounderBuilder` — the JVM graph is the same shape because
- * both schedulers are in-process:
- *
- *  - no state store (the scheduler holds its own job map),
- *  - no coroutine-bridge object (the scheduler launches its own coroutines),
- *  - no plist / manifest validation step (no OS registry exists on the JVM).
- *
- * Persistence is `java.util.prefs.Preferences` via multiplatform-settings'
- * [PreferencesSettings] — the JVM analogue of the `NSUserDefaults` suite the
- * Apple builders use, under the same node name. Only the ephemeral-task mirror
- * lives there; schedules themselves are in-process and die with the JVM (see
- * `CoroutineBackedScheduler`'s guarantees).
- *
- * `start()` only needs to clear ephemeral entries from our mirror;
- * `shutdown()` cancels the scheduler's [kotlinx.coroutines.SupervisorJob]-rooted
- * scope and the instant runner's.
- */
+/** Desktop schedules exist only for the lifetime of the manager. */
 internal object JvmBackgrounderBuilder {
     fun build(eventListener: BackgrounderEventListener): BackgroundTaskManager {
-        val settings =
-            PreferencesSettings(Preferences.userRoot().node("com.happycodelucky.backgrounder.shared"))
-        val ephemeral = EphemeralRegistry(settings)
         val registry = WorkerRegistry()
 
         // Pre-execution network gate. Driven by `Reachability.shared` —
@@ -60,7 +35,7 @@ internal object JvmBackgrounderBuilder {
         val scheduler =
             CoroutineBackedScheduler(
                 registry = registry,
-                ephemeral = ephemeral,
+                ephemeral = mutableSetOf(),
                 emitter = emitter,
                 gate = gate,
             )
@@ -72,8 +47,6 @@ internal object JvmBackgrounderBuilder {
         val pendingInstantCalls = PendingInstantCalls()
         val instantRunner = LibraryScopeInstantRunner(pendingInstantCalls, platformLabel = "JVM")
 
-        // Snapshot at construction so a pre-start ephemeral schedule survives the sweep.
-        val leftoverEphemeral = ephemeral.snapshot()
         val backgrounder =
             BackgroundTaskManager(
                 BackgrounderEngine(
@@ -81,11 +54,7 @@ internal object JvmBackgrounderBuilder {
                     scheduler = scheduler,
                     instantRunner = instantRunner,
                     emitter = emitter,
-                    onStart = {
-                        // The JVM has no OS-level "registered task ids" concept; the
-                        // ephemeral sweep just clears our mirror — same as macOS.
-                        leftoverEphemeral.forEach(ephemeral::remove)
-                    },
+                    onStart = {},
                     onShutdown = {
                         scheduler.shutdown()
                         instantRunner.shutdown()

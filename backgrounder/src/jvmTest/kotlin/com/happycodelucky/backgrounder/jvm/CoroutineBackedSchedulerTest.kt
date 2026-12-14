@@ -7,7 +7,6 @@ import com.happycodelucky.backgrounder.BackoffPolicy
 import com.happycodelucky.backgrounder.CancelOutcome
 import com.happycodelucky.backgrounder.ConflictPolicy
 import com.happycodelucky.backgrounder.DeferralReason
-import com.happycodelucky.backgrounder.EphemeralRegistry
 import com.happycodelucky.backgrounder.MonitorEvent
 import com.happycodelucky.backgrounder.MonitorEventEmitter
 import com.happycodelucky.backgrounder.NetworkRequirement
@@ -24,7 +23,6 @@ import com.happycodelucky.backgrounder.WorkerRegistry
 import com.happycodelucky.reachable.ReachabilityStatus
 import com.happycodelucky.reachable.Transport
 import com.happycodelucky.reachable.testing.FakeReachability
-import com.russhwolf.settings.MapSettings
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -63,12 +61,12 @@ class CoroutineBackedSchedulerTest {
     private class Rig(
         val scheduler: CoroutineBackedScheduler,
         val registry: WorkerRegistry,
-        val ephemeral: EphemeralRegistry,
+        val ephemeral: MutableSet<String>,
         val emitter: MonitorEventEmitter,
     )
 
     private fun TestScope.newRig(reachability: FakeReachability = onlineFake()): Rig {
-        val ephemeral = EphemeralRegistry(MapSettings())
+        val ephemeral = mutableSetOf<String>()
         val registry = WorkerRegistry()
         val emitter = MonitorEventEmitter(BackgrounderEventListener.Noop)
         val clock =
@@ -115,7 +113,7 @@ class CoroutineBackedSchedulerTest {
             val pending = WorkRequest.OneTime(taskId, ephemeral = true, initialDelay = 5.minutes)
             rig.scheduler.schedule(pending)
             rig.scheduler.schedule(pending.copy(ephemeral = false))
-            assertTrue(rig.ephemeral.snapshot().isEmpty())
+            assertTrue(rig.ephemeral.toSet().isEmpty())
             rig.scheduler.shutdown()
             assertIs<ScheduleOutcome.Rejected>(rig.scheduler.schedule(pending))
             assertTrue(rig.scheduler.scheduled().isEmpty())
@@ -446,12 +444,12 @@ class CoroutineBackedSchedulerTest {
                 Instant.fromEpochMilliseconds(epochBase + 5.minutes.inWholeMilliseconds),
                 snapshot.nextRunHint,
             )
-            assertTrue(taskId in rig.ephemeral.snapshot())
+            assertTrue(taskId in rig.ephemeral.toSet())
 
             advanceUntilIdle()
             assertTrue(rig.scheduler.scheduled().isEmpty())
             assertTrue(
-                rig.ephemeral.snapshot().isEmpty(),
+                rig.ephemeral.toSet().isEmpty(),
                 "a terminal one-shot must not leave a ghost ephemeral marker",
             )
         }
