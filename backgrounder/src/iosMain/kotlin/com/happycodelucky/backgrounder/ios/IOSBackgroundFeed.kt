@@ -58,7 +58,7 @@ import kotlin.time.Duration.Companion.seconds
  * [IOSCoroutineBridge.handle]; the dispatcher pattern is periodic-only.
  */
 internal class IOSBackgroundFeed(
-    private val tickIdentifier: String,
+    val tickIdentifier: String,
     private val dispatcher: IOSPeriodicDispatcher,
 ) {
     private val log = Logger.withTag("Backgrounder/iOS/BackgroundFeed")
@@ -133,7 +133,7 @@ internal class IOSBackgroundFeed(
         val soonest =
             dispatcher.soonestUpcomingNextRun()
                 ?: run {
-                    log.d { "submitNextTick: no active periodics; skipping" }
+                    cancel()
                     return
                 }
         val request =

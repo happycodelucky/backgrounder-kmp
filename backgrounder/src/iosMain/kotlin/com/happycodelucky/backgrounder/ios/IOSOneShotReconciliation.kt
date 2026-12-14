@@ -1,6 +1,5 @@
 package com.happycodelucky.backgrounder.ios
 
-import co.touchlab.kermit.Logger
 import platform.BackgroundTasks.BGTaskRequest
 import platform.BackgroundTasks.BGTaskScheduler
 
@@ -30,10 +29,7 @@ import platform.BackgroundTasks.BGTaskScheduler
  */
 internal class IOSOneShotReconciliation(
     private val state: IOSStateStore,
-    private val mutexes: IOSTaskMutexes,
 ) {
-    private val log = Logger.withTag("Backgrounder/iOS/Reconcile")
-
     /** Query the OS and clear dead one-shots. Called once from `start()`. */
     fun launch() {
         val candidates = snapshotCandidates()
@@ -49,26 +45,19 @@ internal class IOSOneShotReconciliation(
     }
 
     /** Active one-shots known to the store at this instant. */
-    internal fun snapshotCandidates(): List<String> =
+    internal fun snapshotCandidates(): Map<String, IOSStateStore.Record> =
         state
             .knownTaskIds()
-            .filter { state.readKind(it) == IOSStateStore.Kind.OneShot && state.readActive(it) }
+            .mapNotNull { id ->
+                state.read(id)?.takeIf { it.active && it.kind == IOSStateStore.Kind.OneShot }?.let { id to it }
+            }.toMap()
 
-    /**
-     * Clear every [candidates] entry with no pending OS request. Split from
-     * [launch] so tests can drive it with a fake pending set — the real
-     * `BGTaskScheduler` query needs a live app host.
-     */
     internal fun apply(
-        candidates: List<String>,
+        candidates: Map<String, IOSStateStore.Record>,
         pendingIdentifiers: Set<String>,
     ) {
-        candidates
-            .filterNot { it in pendingIdentifiers }
-            .forEach { id ->
-                log.i { "one-shot $id died with a previous process (no pending OS request); clearing its state" }
-                state.clear(id)
-                mutexes.forget(id)
-            }
+        candidates.forEach { (id, candidate) ->
+            if (id !in pendingIdentifiers) state.reconcile(id, candidate)
+        }
     }
 }

@@ -86,7 +86,6 @@ class IOSSchedulerVirtualClockTest {
         val scheduler =
             BGTaskBackedScheduler(
                 state = store,
-                mutexes = mutexes,
                 ephemeral = ephemeral,
                 emitter = emitter,
                 backgroundFeed = IOSBackgroundFeed("com.happycodelucky.backgrounder.test.tick", dispatcher),

@@ -41,10 +41,10 @@ internal sealed interface BGSubmitResult {
 internal fun submitBGTaskRequest(request: BGTaskRequest): BGSubmitResult =
     memScoped {
         val errorPtr = alloc<ObjCObjectVar<NSError?>>()
-        BGTaskScheduler.sharedScheduler.submitTaskRequest(request, errorPtr.ptr)
+        val accepted = BGTaskScheduler.sharedScheduler.submitTaskRequest(request, errorPtr.ptr)
         val err = errorPtr.value
-        if (err != null) {
-            BGSubmitResult.Failure(err.localizedDescription)
+        if (!accepted) {
+            BGSubmitResult.Failure(err?.localizedDescription ?: "Request rejected")
         } else {
             BGSubmitResult.Success
         }
