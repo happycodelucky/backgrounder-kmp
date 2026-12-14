@@ -52,13 +52,20 @@ internal object SharedBackgroundTaskManager {
      *
      * @throws IllegalStateException if another instance is already live.
      */
-    fun install(backgrounder: BackgroundTaskManager): Unit =
+    fun install(
+        backgrounder: BackgroundTaskManager,
+        beforePublish: () -> Unit = {},
+    ): Unit =
         synchronized(lock) {
-            check(current.compareAndSet(expect = null, update = backgrounder)) {
+            check(current.value == null) {
                 "BackgroundTaskManager is already configured for this process; only one instance may be live at a time. " +
                     "Use BackgroundTaskManager.shared, or call shutdown() on the existing instance before creating another."
             }
+            beforePublish()
+            current.value = backgrounder
         }
+
+    fun getOrConfigure(create: () -> BackgroundTaskManager): BackgroundTaskManager = synchronized(lock) { current.value ?: create() }
 
     /** Release the slot if [backgrounder] holds it. No-op otherwise. */
     fun release(backgrounder: BackgroundTaskManager) {

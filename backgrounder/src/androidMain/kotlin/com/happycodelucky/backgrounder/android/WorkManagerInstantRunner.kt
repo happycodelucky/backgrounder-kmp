@@ -1,90 +1,105 @@
 package com.happycodelucky.backgrounder.android
 
-import androidx.work.ExistingWorkPolicy
 import androidx.work.OneTimeWorkRequestBuilder
+import androidx.work.WorkInfo
 import androidx.work.WorkManager
-import co.touchlab.kermit.Logger
+import androidx.work.await
 import com.happycodelucky.backgrounder.InstantRunner
 import com.happycodelucky.backgrounder.PendingInstantCalls
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import java.util.UUID
 import kotlin.coroutines.cancellation.CancellationException
 
-/**
- * Android [InstantRunner] backed by `WorkManager`. The lambda runs inside
- * an [InstantDispatchWorker] (a [androidx.work.CoroutineWorker]); the
- * caller suspends on a `CompletableDeferred<R>` that the worker completes.
- *
- * Pre-emption is enforced by `BackgroundTaskManager.runNow` *before* this method is
- * invoked, so when we install our entry into [PendingInstantCalls] the slot
- * should be empty. We still defensively replace any stale entry — the same
- * defense iOS and macOS apply.
- */
+/** Instant work has no persistent unique name. Its UUID is the only cancellation and claim key. */
+internal class InstantSubmission(
+    val id: UUID,
+    val submitAndObserve: suspend () -> WorkInfo.State?,
+    val cancel: () -> Unit,
+)
+
 internal class WorkManagerInstantRunner(
-    private val workManagerProvider: () -> WorkManager,
     private val pending: PendingInstantCalls,
+    private val prepare: (String) -> InstantSubmission,
 ) : InstantRunner {
-    private val log = Logger.withTag("Backgrounder/Android/InstantRunner")
-
-    override suspend fun <R> run(
-        taskId: String,
-        task: suspend () -> R,
-    ): R {
-        val deferred = CompletableDeferred<Any?>()
-        val erasedTask: suspend () -> Any? = { task() }
-        val entry = PendingInstantCalls.Entry(taskId, erasedTask, deferred)
-
-        // Defensive replace — see iOS / macOS runners for the rationale.
-        pending.put(entry)?.let { prior ->
-            prior.job?.cancel(CancellationException("pre-empted by newer runNow($taskId)"))
-            prior.deferred.cancel(CancellationException("pre-empted by newer runNow($taskId)"))
-        }
-
+    constructor(provider: () -> WorkManager, pending: PendingInstantCalls) : this(pending, { taskId ->
+        val manager = provider()
         val request =
             OneTimeWorkRequestBuilder<InstantDispatchWorker>()
                 .setInputData(AndroidWorkInputMapper.toInstantData(taskId))
                 .build()
-        // The work id is needed for caller-side cancellation — store it on the
-        // entry so the `try/finally` cleanup can reach it.
-        entry.platformHandle = request.id
+        InstantSubmission(
+            request.id,
+            {
+                manager.enqueue(request).await()
+                manager.getWorkInfoByIdFlow(request.id).first { it == null || it.state.isFinished }?.state
+            },
+            { manager.cancelWorkById(request.id) },
+        )
+    })
 
-        val workManager = workManagerProvider()
-        // `REPLACE` is defense-in-depth: pre-emption already cancelled the
-        // prior, but if a race lets one slip through, REPLACE wins it.
-        workManager.enqueueUniqueWork(uniqueWorkName(taskId), ExistingWorkPolicy.REPLACE, request)
+    override suspend fun <R> run(
+        taskId: String,
+        task: suspend () -> R,
+    ): R =
+        coroutineScope {
+            val submission = prepare(taskId)
+            val entry = PendingInstantCalls.Entry(taskId, task, CompletableDeferred())
+            entry.platformHandle = submission.id
+            pending.put(entry)?.let(::cancel)
+            val observer =
+                launch {
+                    try {
+                        val state = if (entry.deferred.isActive) submission.submitAndObserve() else null
+                        // A worker normally resolves its deferred before WorkManager sees the result.
+                        if (entry.deferred.isActive) {
+                            when (state) {
+                                WorkInfo.State.CANCELLED -> {
+                                    cancel(entry)
+                                }
 
-        return try {
-            @Suppress("UNCHECKED_CAST")
-            deferred.await() as R
-        } finally {
-            // If still in the slot (no pre-emption replaced us), drop it.
-            pending.removeIfSame(taskId, entry)
-            // Best-effort: cancel the WorkManager request. If it has already
-            // started, WorkManager will deliver a CancellationException via
-            // onStopped to the InstantDispatchWorker.
-            runCatching { workManager.cancelWorkById(request.id) }
-                .onFailure { log.d(it) { "cancelWorkById($taskId/${request.id}) failed in cleanup" } }
+                                else -> {
+                                    val detail = state?.name ?: "MISSING"
+                                    val error =
+                                        IllegalStateException(
+                                            "WorkManager finished instant request '$taskId' ($detail) " +
+                                                "without running the task; verify BackgroundTaskManager." +
+                                                "androidWorkerFactory() is installed in WorkManager.Configuration.",
+                                        )
+                                    entry.deferred.completeExceptionally(error)
+                                    entry.job?.cancel(CancellationException(error.message, error))
+                                }
+                            }
+                        }
+                    } catch (e: Exception) {
+                        entry.deferred.completeExceptionally(e)
+                    }
+                }
+            try {
+                @Suppress("UNCHECKED_CAST")
+                entry.deferred.await() as R
+            } finally {
+                observer.cancel()
+                pending.removeIfSame(taskId, entry)
+                if (!entry.deferred.isCompleted || entry.deferred.isCancelled) {
+                    cancel(entry)
+                    runCatching { submission.cancel() }
+                }
+            }
         }
+
+    private fun cancel(entry: PendingInstantCalls.Entry) {
+        val reason = CancellationException("Instant call cancelled: ${entry.taskId}")
+        entry.deferred.cancel(reason)
+        entry.job?.cancel(reason)
     }
 
     override fun cancelInFlight(taskId: String): Boolean {
-        val entry = pending.take(taskId) ?: return false
-        val workId = entry.platformHandle
-        entry.deferred.cancel(CancellationException("Backgrounder.cancel($taskId)"))
-        if (workId is java.util.UUID) {
-            runCatching { workManagerProvider().cancelWorkById(workId) }
-                .onFailure { log.d(it) { "cancelWorkById($taskId/$workId) failed" } }
-        }
+        cancel(pending.take(taskId) ?: return false)
         return true
     }
 
-    internal companion object {
-        /**
-         * The unique-work key for an instant dispatch under [taskId]. Distinct
-         * suffix (`::runNow`) keeps it disjoint from the scheduled path's
-         * unique-work key (which is just `taskId`), so a `runNow` and a
-         * `schedule` for the same task id don't collide at the WorkManager
-         * level.
-         */
-        internal fun uniqueWorkName(taskId: String): String = "$taskId::runNow"
-    }
+    fun shutdown() = pending.close().forEach(::cancel)
 }

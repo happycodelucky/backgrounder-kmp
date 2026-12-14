@@ -6,27 +6,7 @@ import kotlinx.atomicfu.locks.synchronized
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Job
 
-/**
- * In-process registry of in-flight `runNow` invocations, keyed by task id.
- *
- * Single-slot per task id: at most one [Entry] exists per id at any time. This
- * is safe because [BackgroundTaskManager.runNow] enforces pre-emption (a new `runNow`
- * for the same task id cancels the previous one before submitting), and
- * [InstantRunner.cancelInFlight] is the only other path that mutates the slot.
- *
- * Each [Entry] is a single-cell handle: the `runNow` caller registers the
- * entry, submits the platform request, then awaits [Entry.deferred]. The
- * platform handler (Android `InstantDispatchWorker`, iOS `IOSCoroutineBridge`,
- * macOS / JVM launched coroutine) [take]s the entry, runs the `task` lambda,
- * completes the deferred, and the caller resumes. Cancellation paths complete
- * the deferred with [kotlin.coroutines.cancellation.CancellationException].
- *
- * Locking rules (CLAUDE.md §3):
- * - The internal lock is a non-suspending [SynchronizedObject].
- * - **MUST NOT** call `suspend` functions inside the lock. The
- *   [CompletableDeferred] is *completed* outside the lock — [put], [take],
- *   [peek], and [remove] only mutate the map.
- */
+/** An entry stays cancellable through execution. Android claims the exact WorkManager request once. */
 internal class PendingInstantCalls {
     /**
      * One in-flight `runNow` invocation. Entries are unique per task id; the
@@ -76,6 +56,22 @@ internal class PendingInstantCalls {
     // MUST NOT call suspend functions inside this block — see CLAUDE.md §3.
     private val lock = SynchronizedObject()
     private val slots: MutableMap<String, Entry> = mutableMapOf()
+    private var closed = false
+
+    fun claim(
+        id: String,
+        handle: Any,
+        job: Job,
+    ): Entry? =
+        synchronized(lock) {
+            slots[id]?.takeIf { it.platformHandle == handle && it.job == null && it.deferred.isActive }?.also { it.job = job }
+        }
+
+    fun close(): List<Entry> =
+        synchronized(lock) {
+            closed = true
+            slots.values.toList().also { slots.clear() }
+        }
 
     /**
      * Insert [entry] for `entry.taskId`, returning any prior entry that was
@@ -84,12 +80,13 @@ internal class PendingInstantCalls {
      */
     fun put(entry: Entry): Entry? =
         synchronized(lock) {
+            check(!closed) { "BackgroundTaskManager is shut down" }
             slots.put(entry.taskId, entry)
         }
 
     /**
      * Remove and return the entry for [taskId], or `null` if none.
-     * Used by platform handlers when the OS dispatches the work.
+     * Used by cancellation to take ownership of cleanup.
      */
     fun take(taskId: String): Entry? =
         synchronized(lock) {

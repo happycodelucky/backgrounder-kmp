@@ -58,19 +58,16 @@ import com.happycodelucky.backgrounder.android.AndroidBackgrounderInternals
  */
 @Throws(IllegalStateException::class)
 public fun BackgroundTaskManager.Companion.configure(
-    application: Application = AppContext.application,
+    application: Application = AndroidBackgrounderInternals.application() ?: AppContext.application,
     eventListener: BackgrounderEventListener = BackgrounderEventListener.Noop,
     workManager: WorkManager? = null,
 ): BackgroundTaskManager {
-    val existing = SharedBackgroundTaskManager.peek()
-    if (existing != null && eventListener === BackgrounderEventListener.Noop && workManager == null) {
-        return existing
+    fun build() = AndroidBackgrounderBuilder.build(application, eventListener, workManager)
+    return if (eventListener === BackgrounderEventListener.Noop && workManager == null) {
+        SharedBackgroundTaskManager.getOrConfigure(::build)
+    } else {
+        build()
     }
-    return AndroidBackgrounderBuilder.build(
-        application = application,
-        eventListener = eventListener,
-        suppliedWorkManager = workManager,
-    )
 }
 
 /**
